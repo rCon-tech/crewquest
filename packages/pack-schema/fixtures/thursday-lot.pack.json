@@ -1,0 +1,434 @@
+{
+  "meta": {
+    "title": "The Thursday Lot",
+    "group": "The Thursday Lot",
+    "tone": "cheeky",
+    "language": "en-GB",
+    "schemaVersion": 1,
+    "generatorVersion": "fixture-1"
+  },
+  "cast": [
+    {
+      "id": "priya",
+      "friend": "Priya",
+      "name": "Priya Planwell",
+      "types": ["smarts", "grind"],
+      "base": {
+        "stamina": 80,
+        "banter": 90,
+        "composure": 75,
+        "initiative": 75
+      },
+      "moves": ["fun-fact", "spreadsheet-slam", "packed-lunch"],
+      "signature": {
+        "id": "colour-coded-itinerary",
+        "name": "Colour-Coded Itinerary",
+        "flavour": "Every minute accounted for. Raises Initiative.",
+        "type": "smarts",
+        "power": 50,
+        "cost": 2,
+        "priority": 0,
+        "effects": [
+          {
+            "kind": "stat",
+            "target": "self",
+            "stat": "initiative",
+            "stages": 1,
+            "chance": 1
+          }
+        ]
+      },
+      "bio": "Books the table, the taxi and the backup taxi. Has a shared doc for the shared doc.",
+      "colour": "#6c5ce7",
+      "look": {
+        "skin": "#c68a5a",
+        "hair": "long",
+        "hairColour": "#1d1410",
+        "faceHair": "none",
+        "eyes": "glasses",
+        "hat": "none",
+        "top": "#6c5ce7",
+        "outer": "jacket",
+        "neck": "crew",
+        "trousers": "#2c2c3a",
+        "shoes": "#3b2f2a",
+        "props": ["clipboard"],
+        "outerColour": "#2b2d42"
+      },
+      "glowUp": {
+        "name": "Priya Masterplan",
+        "bio": "Has a plan for the plan going wrong."
+      },
+      "traits": ["always books the restaurant", "owns a label maker"]
+    },
+    {
+      "id": "dev",
+      "friend": "Dev",
+      "name": "Dev Duvetstorm",
+      "types": ["chill"],
+      "base": {
+        "stamina": 100,
+        "banter": 75,
+        "composure": 85,
+        "initiative": 60
+      },
+      "moves": ["shrug", "lie-in", "slow-burn"],
+      "signature": {
+        "id": "ten-more-minutes",
+        "name": "Ten More Minutes",
+        "flavour": "Hits slowly and heals a little.",
+        "type": "chill",
+        "power": 60,
+        "cost": 2,
+        "priority": -1,
+        "effects": [
+          {
+            "kind": "heal",
+            "fraction": 0.15
+          }
+        ]
+      },
+      "bio": "Last to arrive, first to find the comfiest seat. Nothing has ever rushed him.",
+      "colour": "#3fa9d8",
+      "look": {
+        "skin": "#8d5a3b",
+        "hair": "curly",
+        "hairColour": "#0f0b08",
+        "faceHair": "stubble",
+        "eyes": "open",
+        "hat": "none",
+        "top": "#3fa9d8",
+        "outer": "none",
+        "neck": "hood",
+        "trousers": "#2c2c3a",
+        "shoes": "#3b2f2a",
+        "props": ["pillow"]
+      },
+      "glowUp": {
+        "name": "Dev Hibernator",
+        "bio": "Achieves a calm that bends time around him."
+      },
+      "traits": ["late to everything", "never stressed"]
+    },
+    {
+      "id": "marcus",
+      "friend": "Marcus",
+      "name": "Marcus Maxlift",
+      "types": ["muscle", "hype"],
+      "base": {
+        "stamina": 85,
+        "banter": 100,
+        "composure": 70,
+        "initiative": 65
+      },
+      "moves": ["shoulder-barge", "heavy-lift", "big-entrance"],
+      "signature": {
+        "id": "leg-day-legend",
+        "name": "Leg Day Legend",
+        "flavour": "Never skips it. Hits harder with Niamh about.",
+        "type": "muscle",
+        "power": 70,
+        "cost": 2,
+        "priority": 0,
+        "effects": [
+          {
+            "kind": "partner",
+            "partner": "niamh",
+            "factor": 1.3
+          }
+        ]
+      },
+      "bio": "Will carry your sofa up four flights and then talk about it for a month.",
+      "colour": "#e1663a",
+      "look": {
+        "skin": "#e0b48c",
+        "hair": "buzz",
+        "hairColour": "#6b4a2b",
+        "faceHair": "beard",
+        "eyes": "open",
+        "hat": "none",
+        "top": "#e1663a",
+        "outer": "none",
+        "neck": "v",
+        "trousers": "#2c2c3a",
+        "shoes": "#3b2f2a",
+        "props": ["dumbbell"]
+      },
+      "glowUp": {
+        "name": "Marcus Maximus",
+        "bio": "The arms have their own postcode now."
+      },
+      "traits": ["helps everyone move house", "loud gym playlists"]
+    },
+    {
+      "id": "jo",
+      "friend": "Jo",
+      "name": "Jo Wildcard",
+      "types": ["chaos"],
+      "base": {
+        "stamina": 75,
+        "banter": 95,
+        "composure": 60,
+        "initiative": 90
+      },
+      "moves": ["snack-thief", "plot-twist", "fire-drill"],
+      "signature": {
+        "id": "one-more-bar",
+        "name": "One More Bar",
+        "flavour": "Drags everyone onward. May Fluster.",
+        "type": "chaos",
+        "power": 65,
+        "cost": 2,
+        "priority": 0,
+        "effects": [
+          {
+            "kind": "status",
+            "status": "flustered",
+            "chance": 0.4
+          }
+        ]
+      },
+      "bio": "Every story worth retelling starts with Jo saying \"hear me out\".",
+      "colour": "#d63384",
+      "look": {
+        "skin": "#f1c9a5",
+        "hair": "swept",
+        "hairColour": "#c0392b",
+        "faceHair": "none",
+        "eyes": "shades",
+        "hat": "none",
+        "top": "#d63384",
+        "outer": "open",
+        "neck": "crew",
+        "trousers": "#2c2c3a",
+        "shoes": "#3b2f2a",
+        "props": [],
+        "outerColour": "#111111"
+      },
+      "glowUp": {
+        "name": "Jo Wreckingball",
+        "bio": "Plans? Jo has never heard of them."
+      },
+      "traits": ["suggests the next venue", "loses a shoe most nights"]
+    },
+    {
+      "id": "sam",
+      "friend": "Sam",
+      "name": "Sam Smoothtalk",
+      "types": ["charm", "swagger"],
+      "base": {
+        "stamina": 85,
+        "banter": 90,
+        "composure": 70,
+        "initiative": 75
+      },
+      "moves": ["wink", "compliment-storm", "cold-shoulder"],
+      "signature": {
+        "id": "front-of-the-queue",
+        "name": "Front of the Queue",
+        "flavour": "Talks past the door staff. Goes first.",
+        "type": "charm",
+        "power": 45,
+        "cost": 1,
+        "priority": 1,
+        "effects": []
+      },
+      "bio": "Somehow on first-name terms with every bouncer in the city.",
+      "colour": "#f28cb8",
+      "look": {
+        "skin": "#a0683f",
+        "hair": "quiff",
+        "hairColour": "#2b1a10",
+        "faceHair": "none",
+        "eyes": "open",
+        "hat": "none",
+        "top": "#ffffff",
+        "outer": "jacket",
+        "neck": "collar",
+        "trousers": "#2c2c3a",
+        "shoes": "#3b2f2a",
+        "props": [],
+        "outerColour": "#f28cb8"
+      },
+      "glowUp": {
+        "name": "Sam Silvertongue",
+        "bio": "Could talk their way into a closed restaurant."
+      },
+      "traits": ["knows every bouncer", "compliments strangers"]
+    },
+    {
+      "id": "niamh",
+      "friend": "Niamh",
+      "name": "Niamh Neon",
+      "types": ["flair", "hype"],
+      "base": {
+        "stamina": 75,
+        "banter": 95,
+        "composure": 65,
+        "initiative": 85
+      },
+      "moves": ["hot-take", "showstopper", "air-horn"],
+      "signature": {
+        "id": "dance-floor-takeover",
+        "name": "Dance Floor Takeover",
+        "flavour": "Clears a space. Raises Banter.",
+        "type": "flair",
+        "power": 60,
+        "cost": 2,
+        "priority": 0,
+        "effects": [
+          {
+            "kind": "stat",
+            "target": "self",
+            "stat": "banter",
+            "stages": 1,
+            "chance": 1
+          }
+        ]
+      },
+      "bio": "Brings glitter to a pub quiz and somehow it works.",
+      "colour": "#2a9d76",
+      "look": {
+        "skin": "#f3d2b5",
+        "hair": "long",
+        "hairColour": "#7d3cff",
+        "faceHair": "none",
+        "eyes": "open",
+        "hat": "beanie",
+        "top": "#2a9d76",
+        "outer": "none",
+        "neck": "crew",
+        "trousers": "#2c2c3a",
+        "shoes": "#3b2f2a",
+        "props": ["glitter"],
+        "hatColour": "#f4c430"
+      },
+      "glowUp": {
+        "name": "Niamh Supernova",
+        "bio": "Visible from space on a Saturday."
+      },
+      "traits": ["owns too much glitter", "first on the dance floor"]
+    },
+    {
+      "id": "tom",
+      "friend": "Tom",
+      "name": "Tom Topshelf",
+      "types": ["swagger"],
+      "base": {
+        "stamina": 85,
+        "banter": 80,
+        "composure": 95,
+        "initiative": 60
+      },
+      "moves": ["name-drop", "designer-strut", "disarming-smile"],
+      "signature": {
+        "id": "expense-account",
+        "name": "Expense Account",
+        "flavour": "Puts it on the card. Drains 1 energy from the other side.",
+        "type": "swagger",
+        "power": 55,
+        "cost": 1,
+        "priority": 0,
+        "effects": [
+          {
+            "kind": "energy",
+            "target": "foe",
+            "amount": -1
+          }
+        ]
+      },
+      "bio": "Orders the wine by region. Wears a scarf indoors on purpose.",
+      "colour": "#2f4b8f",
+      "look": {
+        "skin": "#e8c4a0",
+        "hair": "slick",
+        "hairColour": "#3a2a1a",
+        "faceHair": "none",
+        "eyes": "open",
+        "hat": "none",
+        "top": "#2f4b8f",
+        "outer": "jacket",
+        "neck": "turtle",
+        "trousers": "#2c2c3a",
+        "shoes": "#3b2f2a",
+        "props": ["wine glass"],
+        "outerColour": "#1c1c1c"
+      },
+      "glowUp": {
+        "name": "Tom Vintage",
+        "bio": "Improves with age, or so he says."
+      },
+      "traits": ["picks the wine", "very good coat"]
+    },
+    {
+      "id": "ade",
+      "friend": "Ade",
+      "name": "Ade Allnighter",
+      "types": ["grind", "flair"],
+      "base": {
+        "stamina": 90,
+        "banter": 85,
+        "composure": 80,
+        "initiative": 65
+      },
+      "moves": ["clock-in", "overtime", "mood-board"],
+      "signature": {
+        "id": "double-shift",
+        "name": "Double Shift",
+        "flavour": "Works through it. Hits twice.",
+        "type": "grind",
+        "power": 35,
+        "cost": 2,
+        "priority": 0,
+        "effects": [
+          {
+            "kind": "multi",
+            "hits": 2
+          }
+        ]
+      },
+      "bio": "Straight from a night shift to brunch, still the most awake person there.",
+      "colour": "#a86b32",
+      "look": {
+        "skin": "#5a3825",
+        "hair": "short",
+        "hairColour": "#0a0705",
+        "faceHair": "none",
+        "eyes": "open",
+        "hat": "cap",
+        "top": "#a86b32",
+        "outer": "none",
+        "neck": "crew",
+        "trousers": "#2c2c3a",
+        "shoes": "#3b2f2a",
+        "props": ["coffee"],
+        "hatColour": "#2a9d76"
+      },
+      "glowUp": {
+        "name": "Ade Unstoppable",
+        "bio": "Has not slept since 2019 and feels great."
+      },
+      "traits": ["works nights", "always has coffee"]
+    }
+  ],
+  "combos": [
+    {
+      "id": "plan-b",
+      "name": "Plan B",
+      "flavour": "Priya plans it, Dev makes it look effortless.",
+      "members": ["priya", "dev"],
+      "type": "smarts",
+      "power": 100,
+      "cost": 4
+    },
+    {
+      "id": "hype-squad",
+      "name": "Hype Squad",
+      "flavour": "Marcus lifts, Niamh shouts, the room shakes.",
+      "members": ["marcus", "niamh"],
+      "type": "hype",
+      "power": 100,
+      "cost": 4
+    }
+  ]
+}
