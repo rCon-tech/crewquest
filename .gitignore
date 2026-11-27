@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.env*
+*.log
+.DS_Store
+# Never commit real people's photos or chat exports.
+uploads/
+*.zip
