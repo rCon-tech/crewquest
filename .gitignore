@@ -7,3 +7,6 @@ coverage
 # Never commit real people's photos or chat exports.
 uploads/
 *.zip
+.next
+next-env.d.ts
+*.tsbuildinfo

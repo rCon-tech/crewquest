@@ -290,6 +290,26 @@ export function computeDamage(
   );
 }
 
+/**
+ * The total damage a move would do right now from `side`'s active creature to the other side's,
+ * counting multi-hits, crew hits and partner bonuses. Exact, because damage has no roll: the
+ * battle screen shows this number on the move button.
+ */
+export function moveDamage(rules: Ruleset, state: BattleState, side: Side, move: Move): number {
+  if (move.power === 0) return 0;
+  const user = activeBattler(state, side);
+  const target = activeBattler(state, other(side));
+  const multi = move.effects.find((e) => e.kind === 'multi');
+  const crew = move.effects.some((e) => e.kind === 'crew');
+  const hits = multi?.kind === 'multi' ? multi.hits : crew ? standing(state, side) : 1;
+  const partner = move.effects.find((e) => e.kind === 'partner');
+  const factor =
+    partner?.kind === 'partner' && partnerStanding(state.teams[side], user, partner.partner)
+      ? partner.factor
+      : 1;
+  return computeDamage(rules, user, target, move, { factor }) * hits;
+}
+
 class Turn {
   events: BattleEvent[] = [];
   rng: Rng;

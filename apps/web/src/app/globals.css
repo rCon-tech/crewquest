@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #14112b;
+  --color-panel: #1f1b3d;
+  --color-line: #36305f;
+  --color-glow: #ffcf4a;
+  --color-mint: #4ee6b0;
+  --color-coral: #ff6b6b;
+  --font-display: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: #f4f1ff;
+  font-family: var(--font-display);
+}
