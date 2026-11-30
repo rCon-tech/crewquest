@@ -5,13 +5,15 @@ import demo from '@crewquest/pack-schema/fixtures/thursday-lot.pack.json';
 export const GAME_ID = /^[a-z0-9-]{4,64}$/;
 
 /**
- * Finds a game's pack on the server. Phase 1 serves the invented demo crew only; generated
- * games will come from storage once the generation pipeline publishes them.
+ * Finds a game's pack on the server: the invented demo crew, or a published game from the
+ * database. Only games whose status is ready and whose pack validates are served.
  */
 export async function findPack(gameId: string): Promise<unknown | null> {
   if (!GAME_ID.test(gameId)) return null;
   if (gameId === 'demo') return demo;
-  return null;
+  const { db, hasDatabase, publishedPack } = await import('@crewquest/db');
+  if (!hasDatabase()) return null;
+  return publishedPack(db(), gameId);
 }
 
 export type LoadResult =

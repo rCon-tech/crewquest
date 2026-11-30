@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm --filter @crewquest/db migrate && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -15,7 +15,8 @@
     "@crewquest/pack-schema": "workspace:*",
     "next": "^16.4.0",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "@crewquest/db": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",

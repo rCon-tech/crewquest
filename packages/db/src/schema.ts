@@ -1,0 +1,208 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+/**
+ * The studio's database. Everything personal (photos, context docs, chat-derived traits) has a
+ * delete_after time so retention jobs can remove it (design doc, section 8). Photo and document
+ * bytes live in object storage; this database holds keys to them, never the bytes.
+ */
+
+const created = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
+const updated = () =>
+  timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+
+export const toneEnum = pgEnum('tone', ['gentle', 'cheeky', 'roast']);
+
+export const gameStatusEnum = pgEnum('game_status', [
+  'draft',
+  'awaiting_consent',
+  'checking',
+  'generating',
+  /** Something was flagged and waits for a human (up to 3 days). */
+  'in_review',
+  'ready',
+  'rejected',
+  'failed',
+  'hidden',
+]);
+
+export const consentStatusEnum = pgEnum('consent_status', [
+  'pending',
+  'approved',
+  'declined',
+  'withdrawn',
+]);
+
+export const checkStatusEnum = pgEnum('check_status', ['pending', 'passed', 'flagged', 'rejected']);
+
+export const flagStatusEnum = pgEnum('flag_status', ['open', 'approved', 'rejected']);
+
+export const runStatusEnum = pgEnum('run_status', ['running', 'succeeded', 'failed']);
+
+/** The person who builds games. Sign-in is Clerk; this row links to it. */
+export const organisers = pgTable('organisers', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clerkUserId: text('clerk_user_id').notNull().unique(),
+  email: text('email').notNull(),
+  /** When they declared they are 18 or over. Required before creating a game. */
+  adultConfirmedAt: timestamp('adult_confirmed_at', { withTimezone: true }),
+  /** Can work the review queue. */
+  isReviewer: boolean('is_reviewer').notNull().default(false),
+  createdAt: created(),
+});
+
+/** One generated game. The id is the unguessable token in its share link. */
+export const games = pgTable(
+  'games',
+  {
+    id: text('id').primaryKey(),
+    organiserId: uuid('organiser_id')
+      .notNull()
+      .references(() => organisers.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    groupName: text('group_name').notNull(),
+    tone: toneEnum('tone').notNull().default('cheeky'),
+    status: gameStatusEnum('status').notNull().default('draft'),
+    /** Optional passcode for players, stored hashed. */
+    passcodeHash: text('passcode_hash'),
+    /** The published content pack, valid against @crewquest/pack-schema. */
+    pack: jsonb('pack'),
+    packVersion: integer('pack_version').notNull().default(0),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    lastPlayedAt: timestamp('last_played_at', { withTimezone: true }),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [index('games_organiser_idx').on(t.organiserId)],
+);
+
+/** A friend in a game: their profile, and their own consent. */
+export const friends = pgTable(
+  'friends',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    gameId: text('game_id')
+      .notNull()
+      .references(() => games.id, { onDelete: 'cascade' }),
+    displayName: text('display_name').notNull(),
+    /** Answers to the optional prompts: known for, catchphrases, and so on. */
+    profile: jsonb('profile').$type<Record<string, string>>().notNull().default({}),
+    /** Things the game must never joke about for this friend. Always respected. */
+    offLimits: text('off_limits')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** A drawn look instead of photos. */
+    drawnOnly: boolean('drawn_only').notNull().default(false),
+    consentStatus: consentStatusEnum('consent_status').notNull().default('pending'),
+    /** SHA-256 of the magic-link token on their consent page. The token itself is never stored. */
+    consentTokenHash: text('consent_token_hash').notNull(),
+    consentedAt: timestamp('consented_at', { withTimezone: true }),
+    /** Declared on the consent page. */
+    adultDeclared: boolean('adult_declared').notNull().default(false),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [
+    index('friends_game_idx').on(t.gameId),
+    uniqueIndex('friends_consent_token_idx').on(t.consentTokenHash),
+  ],
+);
+
+export const photos = pgTable(
+  'photos',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    friendId: uuid('friend_id')
+      .notNull()
+      .references(() => friends.id, { onDelete: 'cascade' }),
+    storageKey: text('storage_key').notNull(),
+    check: checkStatusEnum('check').notNull().default('pending'),
+    /** What the checks returned: labels, face count, age range. No image data. */
+    checkResult: jsonb('check_result'),
+    deleteAfter: timestamp('delete_after', { withTimezone: true }),
+    createdAt: created(),
+  },
+  (t) => [index('photos_friend_idx').on(t.friendId)],
+);
+
+/** The context document or questionnaire answers for a game. */
+export const contextDocs = pgTable('context_docs', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  gameId: text('game_id')
+    .notNull()
+    .references(() => games.id, { onDelete: 'cascade' }),
+  kind: text('kind', { enum: ['text', 'file', 'questionnaire'] }).notNull(),
+  /** Pasted text or questionnaire answers. Files live in storage under storageKey. */
+  body: text('body'),
+  storageKey: text('storage_key'),
+  check: checkStatusEnum('check').notNull().default('pending'),
+  checkResult: jsonb('check_result'),
+  deleteAfter: timestamp('delete_after', { withTimezone: true }),
+  createdAt: created(),
+});
+
+/**
+ * Something a check flagged as borderline, waiting for a human. Rich reviews these; hard blocks
+ * never land here because they are rejected at once.
+ */
+export const reviewFlags = pgTable(
+  'review_flags',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    gameId: text('game_id')
+      .notNull()
+      .references(() => games.id, { onDelete: 'cascade' }),
+    subject: text('subject', {
+      enum: ['photo', 'context_doc', 'generated_text', 'edit', 'report'],
+    }).notNull(),
+    subjectId: text('subject_id'),
+    reason: text('reason').notNull(),
+    detail: jsonb('detail'),
+    status: flagStatusEnum('status').notNull().default('open'),
+    decidedBy: uuid('decided_by').references(() => organisers.id),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    note: text('note'),
+    createdAt: created(),
+  },
+  (t) => [index('review_flags_open_idx').on(t.status, t.createdAt)],
+);
+
+/** One step of a generation run, with its token use and cost, so cost per game is measured. */
+export const generationSteps = pgTable(
+  'generation_steps',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    gameId: text('game_id')
+      .notNull()
+      .references(() => games.id, { onDelete: 'cascade' }),
+    runId: text('run_id').notNull(),
+    step: text('step').notNull(),
+    status: runStatusEnum('status').notNull().default('running'),
+    model: text('model'),
+    inputTokens: integer('input_tokens').notNull().default(0),
+    outputTokens: integer('output_tokens').notNull().default(0),
+    cacheReadTokens: integer('cache_read_tokens').notNull().default(0),
+    costUsd: numeric('cost_usd', { precision: 10, scale: 4 }).notNull().default('0'),
+    output: jsonb('output'),
+    error: text('error'),
+    createdAt: created(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (t) => [index('generation_steps_game_idx').on(t.gameId, t.runId)],
+);
