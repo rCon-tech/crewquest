@@ -9,18 +9,19 @@ writes is ever run as code, and one shared runtime plays every pack.
 
 ## Layout
 
-| Path                         | What it is                                                                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `packages/pack-schema`       | The content pack: zod schema, name rules, the shared move library, type chart, and a fixture pack of 8 invented friends.                   |
-| `packages/engine`            | The battle engine (pure and seeded), the CPU, the simulator and the balance gate. Takes a `Ruleset` built from a pack; imports no content. |
-| `apps/web` (phase 1)         | Studio and player, Next.js.                                                                                                                |
-| `services/sprites` (phase 1) | Sprite service, Python on Cloud Run.                                                                                                       |
-| `docs/`                      | Battle rules and the content policy.                                                                                                       |
+| Path                         | What it is                                                                                                                                                                        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/pack-schema`       | The content pack: zod schema, name rules, the shared move library, type chart, and a fixture pack of 8 invented friends.                                                          |
+| `packages/engine`            | The battle engine (pure and seeded), the CPU, the simulator and the balance gate. Takes a `Ruleset` built from a pack; imports no content.                                        |
+| `apps/web`                   | The player (Next.js): `/play/<gameId>` loads a pack, then team select and battle mode against the CPU. `/play/demo` is the invented demo crew. The studio comes later in phase 1. |
+| `services/sprites` (phase 1) | Sprite service, Python on Cloud Run.                                                                                                                                              |
+| `docs/`                      | Battle rules and the content policy.                                                                                                                                              |
 
 ## Commands
 
 ```sh
 pnpm install
+pnpm --filter @crewquest/web dev   # then open http://localhost:3000/play/demo
 pnpm test        # unit tests in every package
 pnpm typecheck
 pnpm simulate    # thousands of CPU battles on the fixture pack; fails if the balance gate fails

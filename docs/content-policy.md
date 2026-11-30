@@ -34,7 +34,9 @@ doc.
 
 - Drinking and nights out. The game is 16+ in tone.
 - No drug references.
-- Roast-style humour that stays affectionate. The organiser picks a tone: gentle, cheeky or roast.
+- Roast-style humour. Roast mode can go far (Rich, 30 Nov 2026), but even a roast never touches
+  protected characteristics, is never sexual, and never crosses a friend's off-limits list. The
+  organiser picks a tone: gentle, cheeky or roast.
 - Each friend's off-limits list is always respected, in every tone.
 
 ## Photos
@@ -49,7 +51,14 @@ Every generated line and every organiser edit is checked against this policy and
 off-limits list. A failing line is regenerated, and dropped after 3 tries. A failing edit is
 rejected with a reason.
 
-## Open questions
+## Review
 
-- How far can roast mode go? (design doc, open questions)
-- Who works the human review queue, and within what time?
+- Games that pass every automatic check publish without a human. The organiser is told: "Your
+  game is usually ready in about 15 minutes. If anything needs a human check, it can take up to 3
+  days, and we'll email you when it's ready."
+- Only content Claude's checks flag as borderline goes to human review. Rich reviews it: each
+  flag sends him an email linking to the admin review queue, where he approves or rejects it.
+  Target: decided within 3 days.
+- Hard blocks never wait for review: they are rejected at once, and known child abuse imagery is
+  reported straight away.
+- A live game that is reported is hidden within 24 hours, then reviewed.

@@ -5,7 +5,7 @@ import {
   computeDamage,
   effectiveStat,
   legalActions,
-  standing,
+  moveDamage,
   switchTargets,
   type Action,
   type BattleState,
@@ -27,7 +27,7 @@ const other = (side: Side): Side => (side === 0 ? 1 : 0);
 /** What one point of energy is worth, as a share of the target's max Stamina. */
 const ENERGY_WORTH = 0.05;
 
-/** Total damage of one use, counting multi-hits, crew hits and partner bonuses. */
+/** Total damage of one use by `user` (on `side`) into `target`, whoever is out. */
 function expectedDamage(
   rules: Ruleset,
   state: BattleState,
@@ -36,23 +36,15 @@ function expectedDamage(
   target: Battler,
   move: Move,
 ): number {
-  if (move.power === 0) return 0;
-  const multi = move.effects.find((e) => e.kind === 'multi');
-  const hits =
-    multi?.kind === 'multi'
-      ? multi.hits
-      : move.effects.some((e) => e.kind === 'crew')
-        ? standing(state, side)
-        : 1;
-  const partner = move.effects.find((e) => e.kind === 'partner');
-  const factor =
-    partner?.kind === 'partner' &&
-    state.teams[side].battlers.some(
-      (b) => b !== user && b.member.id === partner.partner && b.hp > 0,
-    )
-      ? partner.factor
-      : 1;
-  return computeDamage(rules, user, target, move, { factor }) * hits;
+  // moveDamage works on the creatures that are out, so put these two out in a light copy.
+  const teams = state.teams.map((t) => ({ ...t })) as BattleState['teams'];
+  const place = (s: Side, b: Battler) => {
+    const i = teams[s].battlers.indexOf(b);
+    if (i >= 0) teams[s].active = i;
+  };
+  place(side, user);
+  place(side === 0 ? 1 : 0, target);
+  return moveDamage(rules, { ...state, teams }, side, move);
 }
 
 /** The most damage a battler can do to a target with a single move, ignoring energy. */
