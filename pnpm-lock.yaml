@@ -35,10 +35,7 @@ importers:
       '@crewquest/pack-schema':
         specifier: workspace:*
         version: link:../../packages/pack-schema
-      '@fontsource/press-start-2p':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource/vt323':
+      '@fontsource/jersey-10':
         specifier: ^5.3.1
         version: 5.3.1
       next:
@@ -624,11 +621,8 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource/press-start-2p@5.3.1':
-    resolution: {integrity: sha512-dyMnUtvCuQsIDrPk77UkTeqzw2YO+7wsmOJcxaGlf3s1WQ6WDXqVO3SBpkBfZZLvUtegLAKkbRoMyUZK7g+OSA==}
-
-  '@fontsource/vt323@5.3.1':
-    resolution: {integrity: sha512-UM/neITYKqD6cuuc12as+f0EMMWmBSGkMJJKkqvdknrV/GMccu7fgb/2oxKJbK5N/HV9Euln7FM1X65dPeAH0Q==}
+  '@fontsource/jersey-10@5.3.1':
+    resolution: {integrity: sha512-tJhUYIMt3QXXpifrnu30Vd3INe4Pp6ReY8oNITJeNDXlyyN+BXGclkRDnvBHpfaMonF1LDol3uWXaNuYxii2Uw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1987,9 +1981,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource/press-start-2p@5.3.1': {}
-
-  '@fontsource/vt323@5.3.1': {}
+  '@fontsource/jersey-10@5.3.1': {}
 
   '@img/colour@1.1.0':
     optional: true

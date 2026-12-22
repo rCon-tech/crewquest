@@ -36,8 +36,8 @@ export function TeamSelect({
   return (
     <main className="mx-auto max-w-5xl p-4 pb-32">
       <header className="mb-4">
-        <p className="uppercase text-fern">{pack.meta.group}</p>
-        <h1 className="text-base">{pack.meta.title}</h1>
+        <p className="text-slate">{pack.meta.group}</p>
+        <h1 className="text-3xl">{pack.meta.title}</h1>
         <p className="mt-1">Pick {size} for your crew. The first one you pick leads.</p>
       </header>
 
@@ -51,12 +51,12 @@ export function TeamSelect({
                 type="button"
                 onClick={() => toggle(c.id)}
                 aria-pressed={on}
-                className={`flex w-full flex-col gap-2 gb-frame h-full p-3 text-left ${on ? 'bg-moss' : 'hover:shadow-[inset_0_0_0_4px_var(--color-moss)]'}`}
+                className={`flex w-full flex-col gap-2 gb-frame h-full p-3 text-left ${on ? 'bg-gold shadow-[inset_0_0_0_2px_#fff,0_3px_0_rgb(40_40_72/0.35)]' : 'hover:bg-[#fff4c0]'}`}
               >
                 <div className="flex items-center gap-3">
                   <Avatar member={c} size={56} />
                   <div className="min-w-0 flex-1">
-                    <p className="font-display text-[0.75rem] leading-normal">{c.name}</p>
+                    <p className="text-lg leading-tight font-bold">{c.name}</p>
                     <p>{c.friend}</p>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {c.types.map((t) => (
@@ -65,7 +65,7 @@ export function TeamSelect({
                     </div>
                   </div>
                   {on && (
-                    <span className="flex h-8 w-8 items-center justify-center bg-ink font-display text-[0.75rem] text-lcd">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-ink bg-ember font-bold text-paper">
                       {order + 1}
                     </span>
                   )}
@@ -78,9 +78,9 @@ export function TeamSelect({
                         <span>{STAT_LABEL[s]}</span>
                         <span>{c.base[s]}</span>
                       </dt>
-                      <dd className="h-2.5 border-2 border-ink bg-lcd">
+                      <dd className="h-2.5 overflow-hidden rounded-full border-2 border-ink bg-paper">
                         <div
-                          className="h-full bg-fern"
+                          className="h-full bg-leaf"
                           style={{ width: `${(100 * c.base[s]) / BASE_MAX}%` }}
                         />
                       </dd>
@@ -88,7 +88,7 @@ export function TeamSelect({
                   ))}
                 </dl>
                 <p className="mt-auto text-xs">
-                  Signature: <span className="uppercase">{c.signature.name}</span>
+                  Signature: <span className="font-bold">{c.signature.name}</span>
                 </p>
               </button>
             </li>
@@ -96,7 +96,7 @@ export function TeamSelect({
         })}
       </ul>
 
-      <footer className="fixed inset-x-0 bottom-0 border-t-4 border-ink bg-lcd p-3">
+      <footer className="fixed inset-x-0 bottom-0 border-t-4 border-ink bg-mist p-3">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
           <div className="flex gap-1" role="radiogroup" aria-label="CPU difficulty">
             {DIFFICULTIES.map((d) => (

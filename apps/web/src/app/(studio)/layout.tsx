@@ -14,7 +14,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
   if (!studioReady()) {
     return (
       <Handheld>
-        <h1 className="text-xs">The studio isn’t open yet</h1>
+        <h1 className="text-2xl">The studio isn’t open yet</h1>
         <p>Sign-in or the database still needs connecting.</p>
       </Handheld>
     );

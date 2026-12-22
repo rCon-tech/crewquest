@@ -1,33 +1,66 @@
-/** A handheld console with the page on its screen. The buttons are drawn on and do nothing. */
+const SHOULDER =
+  'flex h-13 w-28 items-start justify-center border-4 border-ink bg-[#b8b8cc] pt-1 text-sm leading-none font-bold shadow-[inset_0_4px_0_#e0e0ec] sm:w-44';
+
+/**
+ * A landscape handheld console with the page on its screen. On a phone the controls move below
+ * the screen. The buttons are drawn on and do nothing.
+ */
 export function Handheld({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-fern p-3 sm:p-6">
-      <div className="w-full max-w-lg rounded-3xl rounded-br-[5rem] border-4 border-ink bg-[#c9c6ba] p-3 shadow-[inset_-8px_-8px_0_#a3a094,inset_8px_8px_0_#e4e1d6] sm:p-6">
-        <div className="rounded-xl rounded-br-[2.5rem] bg-[#4a4c5b] p-3 pt-0 sm:px-6 sm:pb-6">
-          <div aria-hidden className="flex h-9 items-center gap-3">
-            <span className="size-2.5 rounded-full bg-[#c2264b]" />
-            <span className="h-1 flex-1 bg-[#8c2f5f]" />
-            <span className="font-display text-[8px] text-[#c9c6ba]">FRIENDS INCLUDED</span>
-            <span className="h-1 flex-1 bg-[#8c2f5f]" />
-          </div>
-          <div className="flex min-h-80 flex-col items-center justify-center gap-6 border-4 border-ink bg-lcd px-3 py-8 text-center sm:px-5">
-            {children}
-          </div>
+    <main className="flex min-h-dvh items-center justify-center p-2 sm:p-6">
+      <div className="w-full max-w-md md:max-w-5xl">
+        <div aria-hidden className="-mb-4 flex justify-between px-6 md:px-10">
+          <span className={`${SHOULDER} rounded-tl-[2.5rem] rounded-tr-lg`}>L</span>
+          <span className={`${SHOULDER} rounded-tl-lg rounded-tr-[2.5rem]`}>R</span>
         </div>
-        <div aria-hidden className="flex items-center justify-between px-3 pt-6 pb-4 sm:px-6">
-          <div className="relative size-24">
-            <span className="absolute inset-y-0 left-8 w-8 rounded-sm bg-[#2b2c33]" />
-            <span className="absolute inset-x-0 top-8 h-8 rounded-sm bg-[#2b2c33]" />
-            <span className="absolute top-10 left-10 size-4 rounded-full bg-[#1c1d22]" />
+        <div className="relative grid grid-cols-2 items-center gap-y-5 rounded-[2.5rem] border-4 border-ink bg-[#6a60c8] p-3 pb-6 shadow-[inset_0_8px_0_#8c84e0,inset_0_-10px_0_#4a42a0,0_10px_0_rgb(40_40_72/0.3)] md:grid-cols-[9rem_minmax(0,1fr)_9rem] md:gap-x-5 md:rounded-[6rem_6rem_9rem_9rem] md:p-8 md:pb-10">
+          <div className="col-span-2 rounded-2xl border-4 border-ink bg-[#20202c] p-2.5 pb-0 md:col-span-1 md:col-start-2 md:row-start-1 md:px-5 md:pt-5">
+            <div className="gb-scene flex min-h-80 flex-col items-center justify-center gap-5 rounded-sm px-3 py-6 [&>p]:text-balance text-center md:min-h-96 md:px-6">
+              {children}
+            </div>
+            <p
+              aria-hidden
+              className="flex h-9 items-center justify-center gap-3 text-sm text-[#c8c8dc]"
+            >
+              <span className="size-2 rounded-full bg-[#60e880]" />
+              Friends included
+            </p>
           </div>
-          <div className="flex -rotate-25 gap-4">
-            <span className="size-12 rounded-full bg-[#8c2f5f] shadow-[inset_-4px_-4px_0_#671f44]" />
-            <span className="size-12 rounded-full bg-[#8c2f5f] shadow-[inset_-4px_-4px_0_#671f44]" />
+
+          <div
+            aria-hidden
+            className="flex flex-col items-center gap-6 md:col-start-1 md:row-start-1 md:gap-12"
+          >
+            <div className="relative size-28 rounded-full bg-[#5a50b4]">
+              <span className="absolute inset-y-3 left-10 w-8 rounded-md border-2 border-ink bg-[#d0d0dc]" />
+              <span className="absolute inset-x-3 top-10 h-8 rounded-md border-2 border-ink bg-[#d0d0dc]" />
+              <span className="absolute top-[2.625rem] left-[2.625rem] size-7 bg-[#d0d0dc]" />
+              <span className="absolute top-12 left-12 size-4 rounded-full bg-[#b0b0c4]" />
+            </div>
+            <div className="flex gap-4 md:flex-col md:self-end">
+              <span className="size-5 rounded-full border-2 border-ink bg-[#d0d0dc]" />
+              <span className="size-5 rounded-full border-2 border-ink bg-[#d0d0dc]" />
+            </div>
           </div>
-        </div>
-        <div aria-hidden className="flex justify-center gap-4 pb-3">
-          <span className="h-3 w-12 -rotate-25 rounded-full bg-[#77756c]" />
-          <span className="h-3 w-12 -rotate-25 rounded-full bg-[#77756c]" />
+
+          <div
+            aria-hidden
+            className="flex flex-col items-center gap-6 md:col-start-3 md:row-start-1 md:gap-12"
+          >
+            <div className="flex h-28 items-center gap-3 font-bold text-ink">
+              <span className="mt-10 flex size-13 items-center justify-center rounded-full border-2 border-ink bg-[#d0d0dc] shadow-[inset_0_-5px_0_#a8a8bc]">
+                B
+              </span>
+              <span className="mb-10 flex size-13 items-center justify-center rounded-full border-2 border-ink bg-[#d0d0dc] shadow-[inset_0_-5px_0_#a8a8bc]">
+                A
+              </span>
+            </div>
+            <div className="flex -rotate-20 gap-1.5">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <span key={i} className="h-9 w-1.5 rounded-full bg-[#40388c]" />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </main>

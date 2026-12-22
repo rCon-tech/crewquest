@@ -8,7 +8,7 @@ export default async function WelcomePage() {
   if (organiser.adultConfirmedAt) redirect('/studio');
   return (
     <div className="gb-panel mx-auto my-10 flex max-w-lg flex-col gap-5">
-      <h1 className="text-xs sm:text-base">Before you start</h1>
+      <h1 className="text-2xl">Before you start</h1>
       <p>
         You’re about to put real people in a game. Everyone in it must be 18 or over, and each
         friend has to approve their own part before the game gets made.

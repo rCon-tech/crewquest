@@ -40,7 +40,10 @@ export function Form({
         <button type="submit" disabled={pending} className="gb-button gb-button-primary">
           {pending ? 'Saving…' : submit}
         </button>
-        <p role="status" className={state.error && !pending ? 'bg-ink px-2 py-1 text-lcd' : ''}>
+        <p
+          role="status"
+          className={state.error && !pending ? 'rounded-md bg-ember px-3 py-1 text-paper' : ''}
+        >
           {pending ? '' : (state.error ?? (state.saved ? savedText : ''))}
         </p>
       </div>

@@ -6,7 +6,7 @@ export default function SignInPage() {
   return (
     <Handheld>
       <SignIn appearance={onScreen} routing="path" path="/sign-in" />
-      <p className="text-fern">The studio is invite-only for now.</p>
+      <p className="gb-tag">The studio is invite-only for now.</p>
     </Handheld>
   );
 }

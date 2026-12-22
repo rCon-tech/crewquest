@@ -9,7 +9,7 @@ export default async function StudioPage() {
   return (
     <>
       <div className="my-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-base">Your games</h1>
+        <h1 className="text-3xl">Your games</h1>
         <Link href="/studio/new" className="gb-button gb-button-primary">
           New game
         </Link>
@@ -26,10 +26,8 @@ export default async function StudioPage() {
               >
                 <span aria-hidden className="gb-cursor max-sm:hidden" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-xs leading-normal">
-                    {g.title}
-                  </span>
-                  <span className="block truncate text-fern">
+                  <span className="block truncate text-xl leading-tight font-bold">{g.title}</span>
+                  <span className="block truncate text-slate">
                     {g.groupName} · {g.friends} {g.friends === 1 ? 'friend' : 'friends'}
                   </span>
                 </span>

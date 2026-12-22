@@ -1,61 +1,72 @@
-@import '@fontsource/press-start-2p/index.css';
-@import '@fontsource/vt323/index.css';
+@import '@fontsource/jersey-10/index.css';
 @import 'tailwindcss';
 
 /*
- * The handheld look: four greens, two pixel fonts, square notched corners.
- * Text is ink on lcd or moss, fern on lcd, or lcd on fern or ink. Any other pairing is too faint
- * to read. The type sizes run larger than usual because VT323 is drawn small.
+ * The 16-bit handheld look: a bright sky, cream dialogue boxes, one pixel font.
+ * Text is ink or slate on paper, sky or gold, and paper on indigo, ember or ink. Any other pairing
+ * is too faint to read. The type sizes run larger than usual because Jersey 10 is drawn small.
  */
 @theme {
-  --color-lcd: #cadc9f;
-  --color-moss: #8bac0f;
-  --color-fern: #306230;
-  --color-ink: #0f380f;
+  --color-ink: #282848;
+  --color-slate: #505078;
+  --color-paper: #f8f8f0;
+  --color-mist: #d8e0f8;
+  --color-sky: #a8d8f8;
+  --color-indigo: #5048b0;
+  --color-gold: #f8d048;
+  --color-leaf: #48b868;
+  --color-ember: #c83048;
 
-  --font-display: 'Press Start 2P', ui-monospace, monospace;
-  --font-body: 'VT323', ui-monospace, monospace;
+  --font-display: 'Jersey 10', ui-monospace, monospace;
 
-  --text-xs: 1rem;
-  --text-xs--line-height: 1.25;
-  --text-sm: 1.125rem;
-  --text-sm--line-height: 1.25;
+  --text-xs: 1.125rem;
+  --text-xs--line-height: 1.15;
+  --text-sm: 1.25rem;
+  --text-sm--line-height: 1.15;
   --text-base: 1.375rem;
-  --text-base--line-height: 1.25;
+  --text-base--line-height: 1.2;
+  --text-lg: 1.5rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.375rem;
 }
 
 @layer base {
   html {
-    background: var(--color-lcd);
+    background: var(--color-sky);
     color: var(--color-ink);
     color-scheme: light;
   }
 
-  /* The faint pixel grid of an old LCD. */
+  /* Soft diagonal tiles, like a menu screen's backdrop. */
   body {
-    background-image:
-      linear-gradient(rgb(139 172 15 / 0.12) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(139 172 15 / 0.12) 1px, transparent 1px);
-    background-size: 4px 4px;
-    font-family: var(--font-body);
+    background: repeating-linear-gradient(
+        135deg,
+        rgb(255 255 255 / 0.22) 0 16px,
+        transparent 16px 32px
+      )
+      fixed;
+    font-family: var(--font-display);
     font-size: var(--text-base);
-    line-height: 1.25;
+    line-height: 1.2;
+    /* The font has one weight, and a faked bold smears its pixels. */
+    font-synthesis: none;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    line-height: 1.5;
+    font-weight: 700;
+    line-height: 1.2;
   }
 
   ::selection {
-    background: var(--color-ink);
-    color: var(--color-lcd);
+    background: var(--color-indigo);
+    color: var(--color-paper);
   }
 
   :focus-visible {
-    outline: 4px solid var(--color-fern);
+    outline: 3px solid var(--color-ember);
     outline-offset: 2px;
   }
 
@@ -65,82 +76,99 @@
 }
 
 @layer components {
-  /* A 4px border with its corner pixels missing. */
+  /* A dialogue box, drawn in 2px pixels: dark edge, coloured band, light line, paper. */
+  .gb-panel {
+    padding: 0.5rem;
+    border: 12px solid transparent;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Cpath fill='%23282848' d='M3 0H15V1H17V3H18V15H17V17H15V18H3V17H1V15H0V3H1V1H3z'/%3E%3Cpath fill='%236878d8' d='M3 1H15V2H16V3H17V15H16V16H15V17H3V16H2V15H1V3H2V2H3z'/%3E%3Cpath fill='%23c0d0f8' d='M4 3H14V4H15V14H14V15H4V14H3V4H4z'/%3E%3Cpath fill='%23f8f8f0' d='M4 4H14V14H4z'/%3E%3C/svg%3E")
+      6 fill / 12px / 0 stretch;
+  }
+
+  .gb-menu-item:is(:hover, :focus-visible) {
+    border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Cpath fill='%23282848' d='M3 0H15V1H17V3H18V15H17V17H15V18H3V17H1V15H0V3H1V1H3z'/%3E%3Cpath fill='%23f8b830' d='M3 1H15V2H16V3H17V15H16V16H15V17H3V16H2V15H1V3H2V2H3z'/%3E%3Cpath fill='%23f8e8a0' d='M4 3H14V4H15V14H14V15H4V14H3V4H4z'/%3E%3Cpath fill='%23fffce8' d='M4 4H14V14H4z'/%3E%3C/svg%3E");
+  }
+
   .gb-frame,
-  .gb-panel,
   .gb-button,
   .gb-input {
-    border: 4px solid var(--color-ink);
-    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%230f380f' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v4H4zM4 8h4v4H4zM0 4h4v4H0zM8 4h4v4H8z'/%3E%3C/svg%3E")
-      4;
-    background-color: var(--color-lcd);
-    background-clip: padding-box;
+    border: 2px solid var(--color-ink);
+    border-radius: 8px;
+    background-color: var(--color-paper);
   }
 
-  /* A dialogue box: the frame with a thinner line inside it. */
-  .gb-panel {
-    padding: 1.25rem;
+  .gb-frame {
     box-shadow:
-      inset 0 0 0 4px var(--color-lcd),
-      inset 0 0 0 6px var(--color-moss);
+      inset 0 0 0 2px #fff,
+      inset 0 -5px 0 var(--color-mist),
+      0 3px 0 rgb(40 40 72 / 0.35);
   }
 
+  /* Glossy: a light top half and a darker lip along the bottom. */
   .gb-button {
     display: inline-block;
-    padding: 0.875rem 1rem;
-    background-color: var(--color-lcd);
-    box-shadow: inset -4px -4px 0 var(--color-moss);
-    color: var(--color-ink);
-    font-family: var(--font-display);
-    font-size: 0.75rem;
-    line-height: 1.5;
+    padding: 0.5rem 1.125rem 0.625rem;
+    background-image: linear-gradient(rgb(255 255 255 / 0.28) 50%, transparent 50%);
+    background-color: var(--color-mist);
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.55),
+      inset 0 -5px 0 rgb(40 40 72 / 0.2),
+      0 3px 0 rgb(40 40 72 / 0.45);
+    font-weight: 600;
     text-align: center;
   }
 
   .gb-button:hover:not(:disabled) {
-    background-color: var(--color-moss);
-    box-shadow: inset -4px -4px 0 var(--color-lcd);
+    background-color: var(--color-gold);
   }
 
   .gb-button-primary {
-    background-color: var(--color-fern);
-    box-shadow: inset -4px -4px 0 var(--color-ink);
-    color: var(--color-lcd);
+    background-image: linear-gradient(rgb(255 255 255 / 0.1) 50%, transparent 50%);
+    background-color: var(--color-indigo);
+    color: var(--color-paper);
   }
 
   .gb-button-primary:hover:not(:disabled) {
+    background-color: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  .gb-button-danger {
+    background-image: none;
+    background-color: var(--color-ember);
+    color: var(--color-paper);
+  }
+
+  .gb-button-danger:hover:not(:disabled) {
     background-color: var(--color-ink);
-    box-shadow: inset -4px -4px 0 var(--color-fern);
   }
 
   .gb-button:active:not(:disabled) {
-    box-shadow: inset 4px 4px 0 var(--color-moss);
-    transform: translateY(2px);
-  }
-
-  .gb-button-primary:active:not(:disabled) {
-    box-shadow: inset 4px 4px 0 var(--color-ink);
+    box-shadow: inset 0 3px 0 rgb(40 40 72 / 0.3);
+    transform: translateY(3px);
   }
 
   .gb-button:disabled {
-    background-color: var(--color-lcd);
+    background-image: none;
+    background-color: var(--color-mist);
     box-shadow: none;
-    color: var(--color-fern);
+    color: var(--color-slate);
   }
 
   .gb-input {
     width: 100%;
     padding: 0.5rem 0.75rem;
-    box-shadow: inset 4px 4px 0 rgb(139 172 15 / 0.45);
+    background-color: #fff;
+    box-shadow: inset 0 3px 0 var(--color-mist);
   }
 
   .gb-input::placeholder {
-    color: var(--color-fern);
+    color: #68688c;
     opacity: 1;
   }
 
   .gb-input:focus {
-    outline: 4px solid var(--color-fern);
+    border-color: var(--color-indigo);
+    outline: 3px solid var(--color-gold);
     outline-offset: 0;
   }
 
@@ -149,30 +177,40 @@
     width: 1.5rem;
     height: 1.5rem;
     appearance: none;
-    border: 4px solid var(--color-ink);
-    background: var(--color-lcd);
+    border: 2px solid var(--color-ink);
+    border-radius: 5px;
+    background: #fff;
   }
 
   .gb-check:checked {
-    background: var(--color-ink);
-    box-shadow: inset 0 0 0 4px var(--color-lcd);
+    background: var(--color-indigo);
+    box-shadow: inset 0 0 0 4px #fff;
   }
 
-  /* A small label. Dark ones mark the state worth noticing. */
+  /* A small label. A pack's type colours can sit behind it, so white text gets a dark edge. */
   .gb-tag {
     display: inline-block;
     border: 2px solid var(--color-ink);
-    padding: 0 0.375rem;
-    background: var(--color-lcd);
+    border-radius: 6px;
+    padding: 0 0.5rem;
+    background: var(--color-mist);
     color: var(--color-ink);
     font-size: var(--text-xs);
-    line-height: 1.25;
-    text-transform: uppercase;
+    font-weight: 600;
+    line-height: 1.35;
   }
 
-  .gb-tag-dark {
-    background: var(--color-ink);
-    color: var(--color-lcd);
+  .gb-outlined {
+    color: #fff;
+    text-shadow:
+      1px 0 var(--color-ink),
+      -1px 0 var(--color-ink),
+      0 1px var(--color-ink),
+      0 -1px var(--color-ink),
+      1px 1px var(--color-ink),
+      -1px 1px var(--color-ink),
+      1px -1px var(--color-ink),
+      -1px -1px var(--color-ink);
   }
 
   /* The menu arrow. Inside a .gb-menu-item it shows only for the item you're on. */
@@ -180,7 +218,7 @@
     flex-shrink: 0;
     width: 12px;
     height: 16px;
-    background: currentColor;
+    background: var(--color-ember);
     clip-path: polygon(
       0 0,
       33% 0,
@@ -218,16 +256,28 @@
     display: none;
   }
 
+  /* The title-screen backdrop: sky, clouds and two rows of hills. */
+  .gb-scene {
+    background:
+      radial-gradient(ellipse 45% 90px at 20% 100%, #48b868 98%, transparent) no-repeat,
+      radial-gradient(ellipse 50% 70px at 80% 100%, #60c878 98%, transparent) no-repeat,
+      radial-gradient(ellipse 60% 130px at 60% 100%, #88d8a0 98%, transparent) no-repeat,
+      radial-gradient(ellipse 60px 14px at 18% 48px, #fff 96%, transparent) no-repeat,
+      radial-gradient(ellipse 30px 20px at 21% 40px, #fff 96%, transparent) no-repeat,
+      radial-gradient(ellipse 70px 14px at 84% 84px, #fff 96%, transparent) no-repeat,
+      radial-gradient(ellipse 34px 22px at 80% 74px, #fff 96%, transparent) no-repeat,
+      linear-gradient(#78c0f8, #c8ecff);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .gb-menu-item:is(:hover, :focus-visible) .gb-cursor,
-    .gb-blink {
-      animation: gb-blink 1s steps(1) infinite;
+    .gb-menu-item:is(:hover, :focus-visible) .gb-cursor {
+      animation: gb-nudge 0.8s steps(2) infinite;
     }
   }
 }
 
-@keyframes gb-blink {
+@keyframes gb-nudge {
   50% {
-    opacity: 0;
+    transform: translateX(4px);
   }
 }

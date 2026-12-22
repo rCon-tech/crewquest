@@ -16,7 +16,7 @@ import {
 /** The heading of a panel that opens, with the menu arrow that turns when it does. */
 function Opener({ children }: { children: React.ReactNode }) {
   return (
-    <summary className="flex items-center gap-3 font-display text-[0.75rem] leading-normal sm:text-xs">
+    <summary className="flex items-center gap-3 text-xl leading-tight font-bold">
       <span aria-hidden className="gb-cursor" />
       {children}
     </summary>
@@ -36,16 +36,16 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
     <div className="flex flex-col gap-6 py-6">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-fern">{game.groupName}</p>
-          <h1 className="text-base break-words">{game.title}</h1>
+          <p className="text-slate">{game.groupName}</p>
+          <h1 className="text-3xl break-words">{game.title}</h1>
         </div>
         <GameStatus status={game.status} />
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xs">
+        <h2 className="text-2xl">
           Friends{' '}
-          <span className="text-fern">
+          <span className="text-slate">
             {friends.length} of {CAST_MAX}
           </span>
         </h2>
@@ -72,7 +72,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                       <FriendFields friend={f} />
                     </Form>
                     <form action={removeFriendAction.bind(null, game.id, f.id)}>
-                      <button type="submit" className="gb-button">
+                      <button type="submit" className="gb-button gb-button-danger">
                         Remove {f.displayName}
                       </button>
                     </form>
@@ -84,7 +84,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
         </ul>
         {canEdit && friends.length < CAST_MAX && (
           <div className="gb-panel">
-            <h3 className="mb-4 text-xs">Add a friend</h3>
+            <h3 className="mb-4 text-xl">Add a friend</h3>
             <Form
               action={addFriendAction.bind(null, game.id)}
               submit="Add friend"
@@ -115,7 +115,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           undone.
         </p>
         <form action={deleteGameAction.bind(null, game.id)}>
-          <button type="submit" className="gb-button">
+          <button type="submit" className="gb-button gb-button-danger">
             Delete for good
           </button>
         </form>

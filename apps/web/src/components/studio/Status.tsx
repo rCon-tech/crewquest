@@ -20,9 +20,7 @@ const CONSENT: Record<Friend['consentStatus'], string> = {
 };
 
 function Pill({ good, children }: { good: boolean; children: React.ReactNode }) {
-  return (
-    <span className={`gb-tag shrink-0 font-body ${good ? 'gb-tag-dark' : ''}`}>{children}</span>
-  );
+  return <span className={`gb-tag shrink-0 ${good ? 'bg-leaf' : ''}`}>{children}</span>;
 }
 
 export const GameStatus = ({ status }: { status: Game['status'] }) => (

@@ -18,9 +18,9 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-2">
-      <span className="font-display text-[0.75rem] leading-normal">{label}</span>
-      {help && <span className="text-fern">{help}</span>}
+    <label className="flex flex-col gap-1">
+      <span className="font-bold">{label}</span>
+      {help && <span className="text-slate">{help}</span>}
       {children}
     </label>
   );
@@ -50,12 +50,12 @@ export function GameFields({ game }: { game?: GameInput }) {
         />
       </Field>
       <fieldset>
-        <legend className="mb-2 font-display text-[0.75rem] leading-normal">Tone</legend>
+        <legend className="mb-2 font-bold">Tone</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {TONES.map((t) => (
             <label
               key={t.id}
-              className="group gb-frame cursor-pointer p-3 has-checked:bg-ink has-checked:text-lcd has-focus-visible:outline-4 has-focus-visible:outline-offset-2 has-focus-visible:outline-fern"
+              className="group gb-frame cursor-pointer p-3 has-checked:bg-gold has-focus-visible:outline-4 has-focus-visible:outline-offset-2 has-focus-visible:outline-ember"
             >
               <input
                 type="radio"
@@ -64,8 +64,8 @@ export function GameFields({ game }: { game?: GameInput }) {
                 defaultChecked={(game?.tone ?? 'cheeky') === t.id}
                 className="sr-only"
               />
-              <span className="font-display text-[0.75rem]">{t.label}</span>
-              <span className="mt-1 block text-fern group-has-checked:text-lcd">{t.hint}</span>
+              <span className="font-bold">{t.label}</span>
+              <span className="mt-1 block text-slate group-has-checked:text-ink">{t.hint}</span>
             </label>
           ))}
         </div>
@@ -117,10 +117,8 @@ export function FriendFields({ friend }: { friend?: FriendInput }) {
           className="gb-check"
         />
         <span>
-          <span className="block font-display text-[0.75rem] leading-6">
-            Draw them instead of using a photo
-          </span>
-          <span className="block text-fern">
+          <span className="block font-bold">Draw them instead of using a photo</span>
+          <span className="block text-slate">
             We’ll go by your description of what they look like.
           </span>
         </span>
