@@ -42,8 +42,13 @@ doc.
 ## Photos
 
 - Exactly one clear face per photo.
-- We use face detection only to count faces and estimate age. We never use face recognition: we
-  never compare faces with each other or with any database.
+- Claude checks each photo. It counts faces and judges whether anyone could be under 18, and we never
+  use face recognition: we never identify anyone, or compare faces with each other or with any
+  database.
+- "Brands" means adverts, publicity shots and screen images. A logo on someone's clothes is fine.
+- A photo that is refused is deleted at once, and only the reason is kept.
+- A sexual photo that might show someone under 18 is locked, not deleted: nobody can open it, its game
+  is frozen, and the reviewer is told to report it.
 
 ## Generated and edited text
 

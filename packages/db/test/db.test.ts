@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { allConsented, hashToken, newConsentToken, newGameId, publishedPack, schema } from '../src';
+import { hashToken, newConsentToken, newGameId, publishedPack, schema } from '../src';
 
 const db = drizzle(new PGlite(), { schema });
 
@@ -50,23 +50,7 @@ describe('published packs', () => {
   });
 });
 
-describe('consent', () => {
-  it('blocks generation until every friend has approved', async () => {
-    const o = await organiser();
-    const id = newGameId();
-    await db.insert(schema.games).values({ id, organiserId: o.id, title: 'T', groupName: 'G' });
-    expect(await allConsented(db, id)).toBe(false);
-    const a = newConsentToken();
-    const b = newConsentToken();
-    await db.insert(schema.friends).values([
-      { gameId: id, displayName: 'A', consentTokenHash: a.hash, consentStatus: 'approved' },
-      { gameId: id, displayName: 'B', consentTokenHash: b.hash },
-    ]);
-    expect(await allConsented(db, id)).toBe(false);
-    await db.update(schema.friends).set({ consentStatus: 'approved' });
-    expect(await allConsented(db, id)).toBe(true);
-  });
-
+describe('consent tokens', () => {
   it('stores only a hash of the magic-link token', () => {
     const { token, hash } = newConsentToken();
     expect(hash).toBe(hashToken(token));

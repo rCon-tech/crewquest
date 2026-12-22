@@ -56,6 +56,26 @@ access mode. Every studio page and server action starts with `requireOrganiser()
 (`apps/web/src/lib/organiser.ts`), and the queries in `packages/db/src/studio.ts` only match the
 signed-in organiser's own rows. Clerk never loads on `/play`.
 
+## Photos and friends' approval
+
+- **Friends say yes themselves.** The organiser makes each friend a private link (`/friend/<token>`).
+  There they see everything the game would use, change it, say yes, or say no. Only a hash of the
+  token is stored. Any later change to what they saw needs a new yes. A no deletes their photos and
+  profile, and takes down a finished game.
+- **Nothing is made early.** `generationBlockers` (`packages/db/src/consent.ts`) must return an empty
+  list before anything is generated. It covers every friend's yes and every photo's check.
+- **Storage** is a _private_ Vercel Blob store (`apps/web/src/lib/photo-store.ts`). Connecting one to
+  the Vercel project sets `BLOB_STORE_ID`. In `next dev` without a store, files go in
+  `apps/web/.local-photos`. Photos are only ever served through routes that check who is asking.
+- **Checks** use Claude and need `ANTHROPIC_API_KEY`. Claude reports what a photo shows, and `decide`
+  in `apps/web/src/lib/photo-check.ts` applies the content policy. If a check can't be done the photo
+  stays unchecked and blocks the game. Without the key, uploads are off and friends can still be drawn.
+- **Review.** Photos Claude isn't sure about wait at `/studio/review` for the person whose sign-in
+  email is `REVIEWER_EMAIL`, or anyone with `is_reviewer` set in the database.
+
+Matching against known child abuse imagery (Thorn Safer or PhotoDNA) isn't built. Add it before
+anyone outside the invite list can upload.
+
 ## Ground rules
 
 - **No real people's data in this repo.** Fixtures are invented. Never commit photos, chat exports

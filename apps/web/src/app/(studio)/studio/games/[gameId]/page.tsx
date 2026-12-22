@@ -1,27 +1,26 @@
-import { db, gameWithFriends, isEditable } from '@crewquest/db';
+import { db, gamePhotos, gameWithFriends, generationBlockers, isEditable } from '@crewquest/db';
 import { CAST_MAX, CAST_MIN } from '@crewquest/pack-schema';
 import { notFound } from 'next/navigation';
+import { Checklist } from '@/components/studio/Checklist';
 import { Form } from '@/components/studio/Form';
+import { FriendLink } from '@/components/studio/FriendLink';
+import { FriendPhotos } from '@/components/studio/FriendPhotos';
+import { Opener } from '@/components/studio/Opener';
 import { FriendFields, GameFields } from '@/components/studio/fields';
 import { ConsentStatus, GameStatus } from '@/components/studio/Status';
 import { requireOrganiser } from '@/lib/organiser';
+import { photosReady } from '@/lib/photos';
 import {
   addFriendAction,
   deleteGameAction,
+  makeLinkAction,
   removeFriendAction,
   updateFriendAction,
   updateGameAction,
 } from '@/lib/studio-actions';
 
-/** The heading of a panel that opens, with the menu arrow that turns when it does. */
-function Opener({ children }: { children: React.ReactNode }) {
-  return (
-    <summary className="flex items-center gap-3 text-xl leading-tight font-bold">
-      <span aria-hidden className="gb-cursor" />
-      {children}
-    </summary>
-  );
-}
+// Uploading a photo waits for its check. Two tries fit (src/lib/photo-check.ts).
+export const maxDuration = 60;
 
 export default async function GamePage({ params }: { params: Promise<{ gameId: string }> }) {
   const organiser = await requireOrganiser();
@@ -30,7 +29,8 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   if (!found) notFound();
   const { game, friends } = found;
   const canEdit = isEditable(game);
-  const missing = CAST_MIN - friends.length;
+  const photos = await gamePhotos(db(), organiser.id, gameId);
+  const uploads = photosReady();
 
   return (
     <div className="flex flex-col gap-6 py-6">
@@ -42,6 +42,13 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
         <GameStatus status={game.status} />
       </header>
 
+      {game.status === 'hidden' && (
+        <p className="gb-panel">
+          This game is on hold while we look into something in it. Nothing in it can be changed.
+        </p>
+      )}
+      {canEdit && <Checklist blockers={await generationBlockers(db(), game.id)} />}
+
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl">
           Friends{' '}
@@ -50,9 +57,8 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           </span>
         </h2>
         <p>
-          {missing > 0
-            ? `Add at least ${missing} more. A game needs ${CAST_MIN} to ${CAST_MAX} friends.`
-            : 'That’s enough for a game. Photos and approval links are the next part we’re building.'}
+          A game needs {CAST_MIN} to {CAST_MAX} friends. Open a friend to add photos and get the
+          link where they say yes or no.
         </p>
         <ul className="flex flex-col gap-3">
           {friends.map((f) => (
@@ -63,14 +69,41 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                   <ConsentStatus status={f.consentStatus} />
                 </Opener>
                 {canEdit && (
-                  <div className="mt-4 flex flex-col gap-4">
-                    <Form
-                      action={updateFriendAction.bind(null, game.id, f.id)}
-                      submit="Save"
-                      savedText="Saved"
-                    >
-                      <FriendFields friend={f} />
-                    </Form>
+                  <div className="mt-4 flex flex-col gap-6">
+                    {f.consentStatus === 'declined' || f.consentStatus === 'withdrawn' ? (
+                      <p>
+                        {f.displayName} doesn’t want to be in the game, so we’ve deleted what you
+                        added about them. Remove them to carry on without them.
+                      </p>
+                    ) : (
+                      <>
+                        <FriendPhotos
+                          gameId={game.id}
+                          friend={f}
+                          photos={photos.filter((p) => p.friendId === f.id)}
+                          uploads={uploads}
+                        />
+                        {f.consentStatus === 'pending' ? (
+                          <FriendLink
+                            action={makeLinkAction.bind(null, game.id, f.id)}
+                            friendName={f.displayName}
+                            groupName={game.groupName}
+                          />
+                        ) : (
+                          <p>
+                            {f.displayName} said yes. If you change anything below or add a photo,
+                            they’ll need to open their link and say yes again.
+                          </p>
+                        )}
+                        <Form
+                          action={updateFriendAction.bind(null, game.id, f.id)}
+                          submit="Save"
+                          savedText="Saved"
+                        >
+                          <FriendFields friend={f} />
+                        </Form>
+                      </>
+                    )}
                     <form action={removeFriendAction.bind(null, game.id, f.id)}>
                       <button type="submit" className="gb-button gb-red">
                         Remove {f.displayName}
@@ -108,18 +141,20 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
         </details>
       )}
 
-      <details className="gb-panel">
-        <Opener>Delete this game</Opener>
-        <p className="my-4">
-          This removes the game and everything you’ve written about your friends. It can’t be
-          undone.
-        </p>
-        <form action={deleteGameAction.bind(null, game.id)}>
-          <button type="submit" className="gb-button gb-red">
-            Delete for good
-          </button>
-        </form>
-      </details>
+      {game.status !== 'hidden' && (
+        <details className="gb-panel">
+          <Opener>Delete this game</Opener>
+          <p className="my-4">
+            This removes the game and everything about your friends, photos included. It can’t be
+            undone.
+          </p>
+          <form action={deleteGameAction.bind(null, game.id)}>
+            <button type="submit" className="gb-button gb-red">
+              Delete for good
+            </button>
+          </form>
+        </details>
+      )}
     </div>
   );
 }

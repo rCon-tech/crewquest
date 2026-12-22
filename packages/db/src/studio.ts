@@ -1,5 +1,5 @@
 import { CAST_MAX } from '@crewquest/pack-schema';
-import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, exists, inArray, ne, sql } from 'drizzle-orm';
 import type { AnyDb } from './games';
 import { newConsentToken, newGameId } from './ids';
 import * as schema from './schema';
@@ -112,6 +112,22 @@ export async function updateGame(
   gameId: string,
   input: GameInput,
 ): Promise<boolean> {
+  // Friends approve the tone along with everything else, so a new tone means asking again.
+  await db
+    .update(schema.friends)
+    .set({ consentStatus: 'pending', consentedAt: null })
+    .where(
+      and(
+        eq(schema.friends.gameId, gameId),
+        inArray(schema.friends.consentStatus, ['pending', 'approved']),
+        exists(
+          db
+            .select({ id: schema.games.id })
+            .from(schema.games)
+            .where(and(editable(organiserId, gameId), ne(schema.games.tone, input.tone))),
+        ),
+      ),
+    );
   const rows = await db
     .update(schema.games)
     .set(input)
@@ -120,11 +136,14 @@ export async function updateGame(
   return rows.length > 0;
 }
 
-/** Deletes a game and, by cascade, everything recorded about its friends. */
+/**
+ * Deletes a game and, by cascade, everything recorded about its friends. The caller deletes the
+ * photo files first. A frozen game (status hidden) holds something under investigation and stays.
+ */
 export async function deleteGame(db: AnyDb, organiserId: string, gameId: string): Promise<boolean> {
   const rows = await db
     .delete(schema.games)
-    .where(owned(organiserId, gameId))
+    .where(and(owned(organiserId, gameId), ne(schema.games.status, 'hidden')))
     .returning({ id: schema.games.id });
   return rows.length > 0;
 }
@@ -146,7 +165,7 @@ export async function addFriend(
   if (!game) return 'not_found';
   if (game.friends >= CAST_MAX) return 'full';
   // The column needs a hash from the start. This token is thrown away, so no link works until
-  // the consent step issues a real one.
+  // makeConsentLink issues a real one.
   await db
     .insert(schema.friends)
     .values({ gameId, ...input, consentTokenHash: newConsentToken().hash });
@@ -164,7 +183,7 @@ const editableFriend = (db: AnyDb, organiserId: string, gameId: string, friendId
 
 /**
  * Edits a friend. They approved exactly what they were shown, so an edit sends an approval back
- * to pending. A friend who declined or withdrew stays that way whatever the organiser edits.
+ * to pending. Nothing can be written about a friend who declined or withdrew.
  */
 export async function updateFriend(
   db: AnyDb,
@@ -173,15 +192,15 @@ export async function updateFriend(
   friendId: string,
   input: FriendInput,
 ): Promise<boolean> {
-  const { consentStatus, consentedAt } = schema.friends;
   const rows = await db
     .update(schema.friends)
-    .set({
-      ...input,
-      consentStatus: sql`case when ${consentStatus} = 'approved' then 'pending'::consent_status else ${consentStatus} end`,
-      consentedAt: sql`case when ${consentStatus} = 'approved' then null else ${consentedAt} end`,
-    })
-    .where(editableFriend(db, organiserId, gameId, friendId))
+    .set({ ...input, consentStatus: 'pending', consentedAt: null })
+    .where(
+      and(
+        editableFriend(db, organiserId, gameId, friendId),
+        inArray(schema.friends.consentStatus, ['pending', 'approved']),
+      ),
+    )
     .returning({ id: schema.friends.id });
   return rows.length > 0;
 }

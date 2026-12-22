@@ -10,3 +10,6 @@ uploads/
 .next
 next-env.d.ts
 *.tsbuildinfo
+
+# Photos uploaded on a developer's machine.
+.local-photos/

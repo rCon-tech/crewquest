@@ -16,12 +16,3 @@ export async function publishedPack(db: AnyDb, gameId: string): Promise<Pack | n
   const parsed = parsePack(row.pack);
   return parsed.ok ? parsed.pack : null;
 }
-
-/** Whether every friend in a game has approved, so generation may start (design doc, section 8). */
-export async function allConsented(db: AnyDb, gameId: string): Promise<boolean> {
-  const rows = await db
-    .select({ status: schema.friends.consentStatus })
-    .from(schema.friends)
-    .where(eq(schema.friends.gameId, gameId));
-  return rows.length > 0 && rows.every((r) => r.status === 'approved');
-}

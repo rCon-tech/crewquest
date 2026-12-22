@@ -5,7 +5,15 @@ import {
   confirmAdult,
   createGame,
   db,
+  decidePhoto,
   deleteGame,
+  flaggedPhoto,
+  gamePhotos,
+  gameWithFriends,
+  isEditable,
+  isQuarantined,
+  makeConsentLink,
+  ownPhoto,
   removeFriend,
   updateFriend,
   updateGame,
@@ -13,7 +21,8 @@ import {
 import { CAST_MAX } from '@crewquest/pack-schema';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { requireOrganiser, signedInOrganiser } from './organiser';
+import { requireOrganiser, requireReviewer, signedInOrganiser } from './organiser';
+import { deletePhotos, deleteRejectedFile, photosReady, recheckPhoto, takePhoto } from './photos';
 import { readFriend, readGame } from './studio-input';
 
 /**
@@ -60,6 +69,10 @@ export async function updateGameAction(
 
 export async function deleteGameAction(gameId: string): Promise<void> {
   const organiser = await requireOrganiser();
+  const photos = await gamePhotos(db(), organiser.id, gameId);
+  // A quarantined photo has frozen the game, so there's nothing here to delete.
+  if (photos.some(isQuarantined)) redirect(`/studio/games/${gameId}`);
+  await deletePhotos(photos);
   await deleteGame(db(), organiser.id, gameId);
   redirect('/studio');
 }
@@ -87,11 +100,70 @@ export async function updateFriendAction(
   const input = readFriend(form);
   if (!input.ok) return { error: input.error };
   const done = await updateFriend(db(), organiser.id, gameId, friendId, input.value);
-  return done ? saved(gameId) : { error: LOCKED };
+  if (!done) return { error: LOCKED };
+  if (input.value.drawnOnly) {
+    const photos = await gamePhotos(db(), organiser.id, gameId);
+    await deletePhotos(photos.filter((p) => p.friendId === friendId));
+  }
+  return saved(gameId);
 }
 
 export async function removeFriendAction(gameId: string, friendId: string): Promise<void> {
   const organiser = await requireOrganiser();
-  await removeFriend(db(), organiser.id, gameId, friendId);
+  const found = await gameWithFriends(db(), organiser.id, gameId);
+  if (found && isEditable(found.game)) {
+    const photos = await gamePhotos(db(), organiser.id, gameId);
+    await deletePhotos(photos.filter((p) => p.friendId === friendId));
+    await removeFriend(db(), organiser.id, gameId, friendId);
+  }
   revalidatePath(`/studio/games/${gameId}`);
+}
+
+export async function uploadPhotoAction(
+  gameId: string,
+  friendId: string,
+  form: FormData,
+): Promise<FormState> {
+  const organiser = await requireOrganiser();
+  if (!photosReady()) return { error: 'Photo uploads aren’t switched on yet.' };
+  const file = form.get('photo');
+  if (!(file instanceof File) || file.size === 0) return { error: 'Pick a photo first.' };
+  const upload = Buffer.from(await file.arrayBuffer());
+  const error = await takePhoto(organiser.id, gameId, friendId, upload);
+  return error ? { error } : saved(gameId);
+}
+
+export async function recheckPhotoAction(gameId: string, photoId: string): Promise<void> {
+  const organiser = await requireOrganiser();
+  const photo = await ownPhoto(db(), organiser.id, photoId, { editable: true });
+  if (photo && photosReady()) await recheckPhoto(photo);
+  revalidatePath(`/studio/games/${gameId}`);
+}
+
+export async function removePhotoAction(gameId: string, photoId: string): Promise<void> {
+  const organiser = await requireOrganiser();
+  const photo = await ownPhoto(db(), organiser.id, photoId, { editable: true });
+  if (photo) await deletePhotos([photo]);
+  revalidatePath(`/studio/games/${gameId}`);
+}
+
+/** Makes a friend's link and returns its path. This is the only time the link can be read. */
+export async function makeLinkAction(
+  gameId: string,
+  friendId: string,
+): Promise<{ path?: string; error?: string }> {
+  const organiser = await requireOrganiser();
+  const token = await makeConsentLink(db(), organiser.id, gameId, friendId);
+  if (!token) return { error: LOCKED };
+  revalidatePath(`/studio/games/${gameId}`);
+  return { path: `/friend/${token}` };
+}
+
+export async function decidePhotoAction(photoId: string, approve: boolean): Promise<void> {
+  const reviewer = await requireReviewer();
+  const photo = await flaggedPhoto(db(), photoId);
+  if (photo && (await decidePhoto(db(), reviewer.id, photoId, approve)) && !approve) {
+    await deleteRejectedFile(photo);
+  }
+  revalidatePath('/studio/review');
 }

@@ -74,7 +74,8 @@ export function GameFields({ game }: { game?: GameInput }) {
   );
 }
 
-export function FriendFields({ friend }: { friend?: FriendInput }) {
+/** `own` words the questions for the friend filling them in about themselves. */
+export function FriendFields({ friend, own = false }: { friend?: FriendInput; own?: boolean }) {
   return (
     <>
       <Field label="Name or nickname">
@@ -87,7 +88,7 @@ export function FriendFields({ friend }: { friend?: FriendInput }) {
         />
       </Field>
       {PROMPTS.map((p) => (
-        <Field key={p.id} label={p.label}>
+        <Field key={p.id} label={own ? p.you : p.label}>
           <textarea
             name={p.id}
             rows={2}
@@ -100,7 +101,7 @@ export function FriendFields({ friend }: { friend?: FriendInput }) {
       ))}
       <Field
         label="Anything off limits?"
-        help="One per line. The game will never joke about these. They can add their own later."
+        help={`One per line. The game will never joke about these.${own ? '' : ' They can add their own later.'}`}
       >
         <textarea
           name="offLimits"
@@ -117,9 +118,12 @@ export function FriendFields({ friend }: { friend?: FriendInput }) {
           className="gb-check"
         />
         <span>
-          <span className="block font-bold">Draw them instead of using a photo</span>
+          <span className="block font-bold">
+            Draw {own ? 'me' : 'them'} instead of using a photo
+          </span>
           <span className="block text-slate">
-            We’ll go by your description of what they look like.
+            We’ll go by your description of what {own ? 'you' : 'they'} look like. Any photos of{' '}
+            {own ? 'you' : 'them'} are deleted.
           </span>
         </span>
       </label>

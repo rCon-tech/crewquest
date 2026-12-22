@@ -131,6 +131,7 @@ export const photos = pgTable(
     friendId: uuid('friend_id')
       .notNull()
       .references(() => friends.id, { onDelete: 'cascade' }),
+    /** Where the file is. Empty once the file has been deleted. */
     storageKey: text('storage_key').notNull(),
     check: checkStatusEnum('check').notNull().default('pending'),
     /** What the checks returned: labels, face count, age range. No image data. */

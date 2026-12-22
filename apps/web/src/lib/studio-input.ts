@@ -16,17 +16,30 @@ export const TONES: { id: GameInput['tone']; label: string; hint: string }[] = [
   { id: 'roast', label: 'Roast', hint: 'No mercy, but off-limits lists still count.' },
 ];
 
+/** `you` is the same question put to the friend themselves. */
 export const PROMPTS = [
-  { id: 'knownFor', label: 'What are they known for?', hint: 'Always late, always has snacks' },
-  { id: 'catchphrases', label: 'Any catchphrases?', hint: '“One more, then home”' },
+  {
+    id: 'knownFor',
+    label: 'What are they known for?',
+    you: 'What are you known for?',
+    hint: 'Always late, always has snacks',
+  },
+  {
+    id: 'catchphrases',
+    label: 'Any catchphrases?',
+    you: 'Any catchphrases?',
+    hint: '“One more, then home”',
+  },
   {
     id: 'jokes',
     label: 'Running jokes about them?',
+    you: 'Running jokes about you?',
     hint: 'The tent. Everyone remembers the tent.',
   },
   {
     id: 'look',
     label: 'What do they look like?',
+    you: 'What do you look like?',
     hint: 'Curly red hair, round glasses, green hoodie',
   },
 ] as const;
@@ -86,7 +99,7 @@ export function readFriend(form: FormData): Checked<FriendInput> {
   }
   const drawnOnly = form.get('drawnOnly') === 'on';
   if (drawnOnly && !profile.look) {
-    return fail('Describe what they look like, so we can draw them without a photo.');
+    return fail('To be drawn without a photo, fill in the question about how they look.');
   }
   return { ok: true, value: { displayName, profile, offLimits, drawnOnly } };
 }
