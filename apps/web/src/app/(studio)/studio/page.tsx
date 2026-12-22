@@ -10,7 +10,7 @@ export default async function StudioPage() {
     <>
       <div className="my-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">Your games</h1>
-        <Link href="/studio/new" className="gb-button gb-button-primary">
+        <Link href="/studio/new" className="gb-button gb-green">
           New game
         </Link>
       </div>
@@ -24,7 +24,7 @@ export default async function StudioPage() {
                 href={`/studio/games/${g.id}`}
                 className="gb-panel gb-menu-item flex flex-wrap items-center gap-3"
               >
-                <span aria-hidden className="gb-cursor max-sm:hidden" />
+                <span aria-hidden className="gb-cursor" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xl leading-tight font-bold">{g.title}</span>
                   <span className="block truncate text-slate">

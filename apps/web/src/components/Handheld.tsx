@@ -1,68 +1,67 @@
-const SHOULDER =
-  'flex h-13 w-28 items-start justify-center border-4 border-ink bg-[#b8b8cc] pt-1 text-sm leading-none font-bold shadow-[inset_0_4px_0_#e0e0ec] sm:w-44';
+import { Friend } from './Friend';
 
-/**
- * A landscape handheld console with the page on its screen. On a phone the controls move below
- * the screen. The buttons are drawn on and do nothing.
- */
-export function Handheld({ children }: { children: React.ReactNode }) {
+/** The console's dark, glossy screen surround with its power light. Whatever's inside is on screen. */
+export function Screen({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <main className="flex min-h-dvh items-center justify-center p-2 sm:p-6">
-      <div className="w-full max-w-md md:max-w-5xl">
-        <div aria-hidden className="-mb-4 flex justify-between px-6 md:px-10">
-          <span className={`${SHOULDER} rounded-tl-[2.5rem] rounded-tr-lg`}>L</span>
-          <span className={`${SHOULDER} rounded-tl-lg rounded-tr-[2.5rem]`}>R</span>
-        </div>
-        <div className="relative grid grid-cols-2 items-center gap-y-5 rounded-[2.5rem] border-4 border-ink bg-[#6a60c8] p-3 pb-6 shadow-[inset_0_8px_0_#8c84e0,inset_0_-10px_0_#4a42a0,0_10px_0_rgb(40_40_72/0.3)] md:grid-cols-[9rem_minmax(0,1fr)_9rem] md:gap-x-5 md:rounded-[6rem_6rem_9rem_9rem] md:p-8 md:pb-10">
-          <div className="col-span-2 rounded-2xl border-4 border-ink bg-[#20202c] p-2.5 pb-0 md:col-span-1 md:col-start-2 md:row-start-1 md:px-5 md:pt-5">
-            <div className="gb-scene flex min-h-80 flex-col items-center justify-center gap-5 rounded-sm px-3 py-6 [&>p]:text-balance text-center md:min-h-96 md:px-6">
-              {children}
-            </div>
-            <p
-              aria-hidden
-              className="flex h-9 items-center justify-center gap-3 text-sm text-[#c8c8dc]"
-            >
-              <span className="size-2 rounded-full bg-[#60e880]" />
-              Friends included
-            </p>
-          </div>
+    <div className="gb-bezel relative py-4 pr-4 pl-8">
+      <span
+        aria-hidden
+        className="absolute top-1/2 left-3 size-2.5 rounded-full bg-[#78f878] shadow-[0_0_8px_#78f878]"
+      />
+      <div className={`gb-scene overflow-hidden rounded-lg ${className}`}>{children}</div>
+    </div>
+  );
+}
 
-          <div
-            aria-hidden
-            className="flex flex-col items-center gap-6 md:col-start-1 md:row-start-1 md:gap-12"
-          >
-            <div className="relative size-28 rounded-full bg-[#5a50b4]">
-              <span className="absolute inset-y-3 left-10 w-8 rounded-md border-2 border-ink bg-[#d0d0dc]" />
-              <span className="absolute inset-x-3 top-10 h-8 rounded-md border-2 border-ink bg-[#d0d0dc]" />
-              <span className="absolute top-[2.625rem] left-[2.625rem] size-7 bg-[#d0d0dc]" />
-              <span className="absolute top-12 left-12 size-4 rounded-full bg-[#b0b0c4]" />
-            </div>
-            <div className="flex gap-4 md:flex-col md:self-end">
-              <span className="size-5 rounded-full border-2 border-ink bg-[#d0d0dc]" />
-              <span className="size-5 rounded-full border-2 border-ink bg-[#d0d0dc]" />
-            </div>
-          </div>
-
-          <div
-            aria-hidden
-            className="flex flex-col items-center gap-6 md:col-start-3 md:row-start-1 md:gap-12"
-          >
-            <div className="flex h-28 items-center gap-3 font-bold text-ink">
-              <span className="mt-10 flex size-13 items-center justify-center rounded-full border-2 border-ink bg-[#d0d0dc] shadow-[inset_0_-5px_0_#a8a8bc]">
-                B
-              </span>
-              <span className="mb-10 flex size-13 items-center justify-center rounded-full border-2 border-ink bg-[#d0d0dc] shadow-[inset_0_-5px_0_#a8a8bc]">
-                A
-              </span>
-            </div>
-            <div className="flex -rotate-20 gap-1.5">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <span key={i} className="h-9 w-1.5 rounded-full bg-[#40388c]" />
-              ))}
-            </div>
-          </div>
-        </div>
+/** The D-pad and A and B buttons. They're drawn on and do nothing. */
+function Controls() {
+  const round =
+    'flex size-14 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#5c5a6c,#24222e_70%)] text-lg text-[#a8a4bc] shadow-[0_4px_0_#16142c]';
+  return (
+    <div aria-hidden className="flex items-center justify-between px-6">
+      <div className="relative size-24 drop-shadow-[0_4px_0_#16142c]">
+        <span className="absolute inset-y-0 left-8 w-8 rounded-sm bg-[#2a2834]" />
+        <span className="absolute inset-x-0 top-8 h-8 rounded-sm bg-[#2a2834]" />
       </div>
+      <div className="flex gap-4">
+        <span className={`${round} mt-7`}>B</span>
+        <span className={`${round} mb-7`}>A</span>
+      </div>
+    </div>
+  );
+}
+
+/** The title screen on a handheld console, with the page's own content below it. */
+export function Handheld({
+  children,
+  controls = false,
+}: {
+  children: React.ReactNode;
+  controls?: boolean;
+}) {
+  return (
+    <main className="flex flex-col gap-6 px-5 pt-8 pb-10">
+      <Screen>
+        <div className="flex flex-col items-center gap-4 pt-7 text-center">
+          <h1 className="gb-logo text-[clamp(2.75rem,16.5vw,5rem)]">CrewQuest</h1>
+          <p className="rounded-full bg-ink px-4 py-1 text-sm text-paper">
+            A game starring your friends
+          </p>
+          <div aria-hidden className="flex w-full justify-between px-5 pt-3 pb-3">
+            <Friend hair="#5a3420" skin="#f0b890" top="#d85040" />
+            <Friend hair="#282030" skin="#9c6440" top="#f0c040" />
+            <Friend hair="#e07830" skin="#f8d0b0" top="#4880d8" />
+          </div>
+        </div>
+      </Screen>
+      {controls && <Controls />}
+      {children}
     </main>
   );
 }

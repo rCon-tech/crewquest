@@ -3,21 +3,32 @@ import { Handheld } from '@/components/Handheld';
 
 export default function Home() {
   return (
-    <Handheld>
-      <h1 className="gb-outlined text-5xl sm:text-6xl">
-        Crew<span className="text-gold">Quest</span>
-      </h1>
-      <p>
-        Turn your friend group into a game. Every friend is a character, with moves made from their
-        own running jokes.
+    <Handheld controls>
+      <nav aria-label="Main menu" className="flex flex-col gap-4 text-center uppercase">
+        <Link href="/play/demo" className="gb-button gb-red py-4">
+          <span className="block text-4xl leading-none">Battle mode</span>
+          <span className="mt-1 block text-lg">▶ Play the demo crew</span>
+        </Link>
+        <Link href="/studio/new" className="gb-button gb-amber">
+          <span className="block text-2xl leading-tight">Make a game</span>
+          <span className="block text-sm">Starring your own friends</span>
+        </Link>
+        <p className="gb-button gb-violet opacity-55">
+          <span className="block text-2xl leading-tight">Story mode</span>
+          <span className="block text-sm">Coming soon</span>
+        </p>
+        <div className="grid grid-cols-2 gap-4">
+          <Link href="/studio" className="gb-button gb-blue text-xl">
+            Your games
+          </Link>
+          <Link href="/sign-in" className="gb-button gb-green text-xl">
+            Sign in
+          </Link>
+        </div>
+      </nav>
+      <p className="text-center text-sm text-lilac">
+        The demo crew is invented. No real people are in it.
       </p>
-      <Link href="/play/demo" className="gb-button gb-button-primary">
-        Try the demo crew
-      </Link>
-      <Link href="/studio" className="gb-button">
-        Open the studio
-      </Link>
-      <p className="text-sm">The demo crew is invented. No real people are in it.</p>
     </Handheld>
   );
 }

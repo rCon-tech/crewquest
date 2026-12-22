@@ -1,16 +1,19 @@
 import { COLOURS } from './palette';
 
 const { ink, slate, paper, mist, indigo, gold, ember } = COLOURS;
+const GLOSS = 'linear-gradient(rgb(255 255 255 / 0.32) 50%, transparent 50%)';
 
-const button = {
-  border: `2px solid ${ink}`,
-  borderRadius: '8px',
-  background: mist,
-  boxShadow: 'inset 0 -5px 0 rgb(40 40 72 / 0.2), 0 3px 0 rgb(40 40 72 / 0.45)',
-  color: ink,
-  '&:hover': { background: gold, color: ink },
+/** The `.gb-button` look, for a button face and its darker edge. */
+const glossy = (face: string, edge: string) => ({
+  border: `3px solid ${edge}`,
+  borderRadius: '12px',
+  background: `${GLOSS} ${face}`,
+  boxShadow: `0 5px 0 ${edge}`,
+  color: '#ffffff',
+  textShadow: 'var(--outline)',
+  '&:hover': { background: `${GLOSS} ${face}`, color: '#ffffff', filter: 'brightness(1.1)' },
   '&:focus-visible': { outline: `3px solid ${ember}`, outlineOffset: '2px' },
-};
+});
 
 const input = {
   border: `2px solid ${ink}`,
@@ -48,9 +51,9 @@ export const clerkAppearance = {
   },
   elements: {
     headerTitle: { fontSize: '1.75rem', fontWeight: 700 },
-    socialButtonsBlockButton: button,
-    socialButtonsIconButton: button,
-    formButtonPrimary: { ...button, background: indigo, color: paper },
+    socialButtonsBlockButton: glossy('#4880d8', '#284677'),
+    socialButtonsIconButton: glossy('#4880d8', '#284677'),
+    formButtonPrimary: { ...glossy('#58a854', '#305c2e'), fontSize: '1.375rem' },
     formFieldInput: input,
     otpCodeFieldInput: input,
     footerActionLink: { color: indigo, textDecoration: 'underline' },
@@ -61,10 +64,10 @@ export const clerkAppearance = {
   },
 };
 
-/** The sign-in and sign-up forms fill the drawn console's screen. */
+/** The sign-in and sign-up forms run the width of the column. */
 export const onScreen = {
   elements: {
-    rootBox: { width: '100%', maxWidth: '25rem' },
+    rootBox: { width: '100%' },
     cardBox: {
       width: '100%',
       maxWidth: '100%',

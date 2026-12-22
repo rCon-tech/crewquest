@@ -51,7 +51,7 @@ export function GameFields({ game }: { game?: GameInput }) {
       </Field>
       <fieldset>
         <legend className="mb-2 font-bold">Tone</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-3">
           {TONES.map((t) => (
             <label
               key={t.id}

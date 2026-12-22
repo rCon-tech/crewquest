@@ -36,7 +36,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
     <div className="flex flex-col gap-6 py-6">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-slate">{game.groupName}</p>
+          <p className="text-lilac">{game.groupName}</p>
           <h1 className="text-3xl break-words">{game.title}</h1>
         </div>
         <GameStatus status={game.status} />
@@ -45,7 +45,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl">
           Friends{' '}
-          <span className="text-slate">
+          <span className="text-lilac">
             {friends.length} of {CAST_MAX}
           </span>
         </h2>
@@ -72,7 +72,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                       <FriendFields friend={f} />
                     </Form>
                     <form action={removeFriendAction.bind(null, game.id, f.id)}>
-                      <button type="submit" className="gb-button gb-button-danger">
+                      <button type="submit" className="gb-button gb-red">
                         Remove {f.displayName}
                       </button>
                     </form>
@@ -115,7 +115,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           undone.
         </p>
         <form action={deleteGameAction.bind(null, game.id)}>
-          <button type="submit" className="gb-button gb-button-danger">
+          <button type="submit" className="gb-button gb-red">
             Delete for good
           </button>
         </form>

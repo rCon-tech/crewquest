@@ -30,10 +30,11 @@ pnpm simulate    # thousands of CPU battles on the fixture pack; fails if the ba
 
 ## The look
 
-Every page looks like a 16-bit handheld game: a bright sky, cream dialogue boxes and one pixel font.
-The colours and the `gb-` classes are in `apps/web/src/app/globals.css`, and
-`apps/web/src/lib/clerk-appearance.ts` gives Clerk's own forms the same look. The console on the home
-and sign-in pages is our own drawing; keep real console names and logos off it.
+CrewQuest is a phone app first. Every page is one phone-width column, centred on bigger screens, and
+looks like a 16-bit handheld game: a purple console, cream dialogue boxes, glossy buttons and one pixel
+font. The colours and the `gb-` classes are in `apps/web/src/app/globals.css`, and
+`apps/web/src/lib/clerk-appearance.ts` gives Clerk's own forms the same look. The console is our own
+drawing; keep real console names and logos off it.
 
 ## Studio sign-in
 

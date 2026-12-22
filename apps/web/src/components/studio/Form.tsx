@@ -37,7 +37,7 @@ export function Form({
     >
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className="gb-button gb-button-primary">
+        <button type="submit" disabled={pending} className="gb-button gb-green">
           {pending ? 'Saving…' : submit}
         </button>
         <p

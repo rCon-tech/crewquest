@@ -24,13 +24,14 @@ import {
   type Ruleset,
   type Side,
 } from '@crewquest/engine';
-import { type Move } from '@crewquest/pack-schema';
-import { useMemo, useState } from 'react';
+import { TYPE_COLOUR, TYPE_LABEL, type Move } from '@crewquest/pack-schema';
+import { useEffect, useMemo, useState } from 'react';
 import { narrate } from '@/lib/narrate';
 import { Avatar } from './Avatar';
+import { Screen } from './Handheld';
 import { TypeBadge } from './TypeBadge';
 
-const LOG_LINES = 5;
+const LOG_LINES = 4;
 
 export function Battle({
   rules,
@@ -57,6 +58,9 @@ export function Battle({
     const start = startBattle(rules, [team, foes], seed);
     return { state: start.state, log: lines(start.events, start.state, rules) };
   });
+
+  // Team select is a long page on a phone. Without this the battle would open part-way down.
+  useEffect(() => window.scrollTo(0, 0), []);
 
   /** Applies the player's step, then whatever the CPU must do before the player's next choice. */
   const advance = (step: (s: BattleState) => { state: BattleState; events: BattleEvent[] }) => {
@@ -97,26 +101,26 @@ export function Battle({
 
   const phase = state.phase;
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-3 p-3">
+    <main className="flex min-h-dvh flex-col gap-2 p-3">
       <header className="flex items-center justify-between gap-2">
-        <button type="button" onClick={onExit} className="gb-button">
+        <button type="button" onClick={onExit} className="gb-button shrink-0 py-1">
           ← Crew
         </button>
-        <h1 className="truncate text-xl max-sm:sr-only">{title}</h1>
+        <h1 className="sr-only">{title}</h1>
         <span
-          className="gb-tag"
+          className="gb-tag shrink-0"
           title="On an exact Initiative tie, this side goes first. Then it passes to the other side."
         >
           Ties: {state.firstOnTie === 0 ? 'you' : 'them'} first
         </span>
       </header>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <Screen className="flex flex-col gap-5 p-2.5 pb-4">
         <SidePanel rules={rules} state={state} side={1} />
         <SidePanel rules={rules} state={state} side={0} />
-      </div>
+      </Screen>
 
-      <section aria-live="polite" className="gb-panel min-h-44">
+      <section aria-live="polite" className="gb-panel min-h-32 text-sm">
         {log.slice(-LOG_LINES).map((line, i, shown) => (
           <p
             key={log.length - shown.length + i}
@@ -133,7 +137,7 @@ export function Battle({
             {phase.winner === 0 ? 'You win!' : phase.winner === 1 ? 'They win.' : 'A draw.'}
           </p>
           <div className="flex gap-2">
-            <button type="button" onClick={onExit} className="gb-button gb-button-primary">
+            <button type="button" onClick={onExit} className="gb-button gb-green">
               Pick a new crew
             </button>
           </div>
@@ -162,50 +166,53 @@ function SidePanel({ rules, state, side }: { rules: Ruleset; state: BattleState;
   return (
     <section
       aria-label={side === 0 ? 'Your crew' : 'Their crew'}
-      className="gb-panel flex flex-col gap-3"
+      className={`flex items-end gap-2 ${side === 0 ? 'flex-row-reverse' : ''}`}
     >
-      <div className="flex items-center justify-between font-bold">
-        <span className={side === 0 ? 'text-indigo' : 'text-ember'}>
-          {side === 0 ? 'You' : 'Them'}
-        </span>
-        <Energy amount={team.energy} />
-      </div>
-      <div className="flex items-center gap-3">
-        <Avatar member={b.member} size={88} dim={b.hp === 0} />
-        <div className="min-w-0 flex-1">
-          <p className="text-xl leading-tight font-bold">{b.member.name}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-1">
-            {b.member.types.map((t) => (
-              <TypeBadge key={t} type={t} />
-            ))}
-            {b.status && (
-              <span className="gb-tag bg-ink text-paper">
-                {b.status} · {b.statusTurns}
-              </span>
-            )}
-            {b.streak > 0 && (
-              <span className="gb-tag bg-gold" title="Hot streak: +10% damage a step">
-                Hot ×{b.streak}
-              </span>
-            )}
-          </div>
-          <StaminaBar b={b} />
-          <Stages b={b} />
+      <div className="gb-frame min-w-0 flex-1 p-2 pb-2.5">
+        <div className="flex flex-wrap items-center justify-between text-sm">
+          <span className={side === 0 ? 'text-indigo' : 'text-ember'}>
+            {side === 0 ? 'You' : 'Them'}
+          </span>
+          <Energy amount={team.energy} />
         </div>
+        <p className="text-lg leading-tight">{b.member.name}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-1">
+          {b.member.types.map((t) => (
+            <TypeBadge key={t} type={t} />
+          ))}
+          {b.status && (
+            <span className="gb-tag bg-ink text-paper">
+              {b.status} · {b.statusTurns}
+            </span>
+          )}
+          {b.streak > 0 && (
+            <span className="gb-tag bg-gold" title="Hot streak: +10% damage a step">
+              Hot ×{b.streak}
+            </span>
+          )}
+        </div>
+        <StaminaBar b={b} />
+        <Stages b={b} />
       </div>
-      <ul className="flex gap-2" aria-label="Bench">
-        {team.battlers.map((x, i) =>
-          i === team.active ? null : (
-            <li key={i} className="flex items-center gap-2">
-              <Avatar member={x.member} size={32} dim={x.hp === 0} />
-              <div className="w-16">
-                <p className="truncate text-xs">{x.member.friend}</p>
+      <div className="flex w-24 shrink-0 flex-col items-center gap-2">
+        <div className="relative">
+          <span aria-hidden className="absolute -inset-x-2 -bottom-2 h-6 rounded-[50%] bg-ink/25" />
+          <Avatar member={b.member} size={72} dim={b.hp === 0} />
+        </div>
+        <ul className="flex gap-2" aria-label="Bench">
+          {team.battlers.map((x, i) =>
+            i === team.active ? null : (
+              <li key={i} className="w-10" title={x.member.friend}>
+                <span className="sr-only">{x.member.friend}</span>
+                <span className="flex justify-center">
+                  <Avatar member={x.member} size={30} dim={x.hp === 0} />
+                </span>
                 <Bar value={x.hp} max={x.stats.stamina} />
-              </div>
-            </li>
-          ),
-        )}
-      </ul>
+              </li>
+            ),
+          )}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -256,11 +263,11 @@ function Stages({ b }: { b: Battler }) {
 
 function Energy({ amount }: { amount: number }) {
   return (
-    <span className="flex items-center gap-1" aria-label={`${amount} energy`}>
+    <span className="flex items-center gap-0.5" aria-label={`${amount} energy`}>
       {Array.from({ length: ENERGY_MAX }, (_, i) => (
         <span
           key={i}
-          className={`h-3.5 w-3.5 rounded-full border-2 border-ink ${i < amount ? 'bg-gold' : 'bg-paper'}`}
+          className={`size-3 rounded-full border-2 border-ink ${i < amount ? 'bg-gold' : 'bg-paper'}`}
         />
       ))}
     </span>
@@ -301,15 +308,15 @@ function Actions({
         <button
           type="button"
           onClick={() => onAct({ kind: 'combo', id: combo.combo.id })}
-          className="gb-button gb-button-primary text-left"
+          className="gb-button gb-amber"
         >
           Team up with {state.teams[0].battlers[combo.partner].member.friend}: {combo.combo.name}
-          <span className="ml-2 text-sm font-normal">
+          <span className="block text-sm">
             Power {combo.combo.power} · costs {combo.combo.cost} · once a battle
           </span>
         </button>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {switchTargets(state, 0).map((to) => (
           <button
             key={to}
@@ -323,7 +330,7 @@ function Actions({
         <button
           type="button"
           onClick={() => onAct({ kind: 'rest' })}
-          className="gb-button"
+          className="gb-button gb-violet col-span-2"
           title="Skip your move for 1 extra energy"
         >
           Catch your breath (+1 energy)
@@ -357,16 +364,23 @@ function MoveButton({
       disabled={disabled}
       onClick={onClick}
       title={move.flavour}
-      className="gb-frame flex flex-col gap-1 p-3 text-left enabled:hover:bg-[#fff4c0] disabled:opacity-50"
+      className="gb-button flex flex-col px-2.5 py-1.5 text-left"
+      style={{ '--gloss': move.type ? TYPE_COLOUR[move.type] : '#787898' } as React.CSSProperties}
     >
-      <span className="flex items-center justify-between gap-2">
-        <span className="min-w-0 leading-tight font-bold">
-          {signature && <span className="mr-1 text-indigo">★</span>}
-          {move.name}
-        </span>
-        <span className="flex shrink-0 gap-0.5" aria-label={`costs ${cost} energy`}>
+      <span className="leading-tight">
+        {signature && <span className="mr-1 text-gold">★</span>}
+        {move.name}
+      </span>
+      <span className="flex flex-wrap items-center gap-x-2 text-sm">
+        {move.type && <span>{TYPE_LABEL[move.type]}</span>}
+        {move.power > 0 && (
+          <span className={multiplier >= 2 ? 'rounded bg-ink px-1.5 text-gold' : ''}>
+            {damage} dmg{tag ? ` ${tag}` : ''}
+          </span>
+        )}
+        <span className="ml-auto flex shrink-0 gap-0.5" aria-label={`costs ${cost} energy`}>
           {cost === 0 ? (
-            <span className="text-sm font-bold text-[#207040]">FREE</span>
+            <span className="text-sm">FREE</span>
           ) : (
             Array.from({ length: cost }, (_, i) => (
               <span key={i} className="h-3.5 w-3.5 rounded-full border-2 border-ink bg-gold" />
@@ -374,17 +388,7 @@ function MoveButton({
           )}
         </span>
       </span>
-      <span className="flex items-center flex-wrap justify-between gap-x-2 text-sm">
-        {move.type && <TypeBadge type={move.type} />}
-        <span className="min-w-0 flex-1 truncate max-sm:hidden">{move.flavour}</span>
-        {move.power > 0 && (
-          <span
-            className={`shrink-0 ${multiplier >= 2 ? 'rounded bg-ember px-1.5 font-bold text-paper' : multiplier < 1 ? 'text-slate' : ''}`}
-          >
-            {damage} dmg{tag ? ` ${tag}` : ''}
-          </span>
-        )}
-      </span>
+      {move.power === 0 && <span className="text-xs">{move.flavour}</span>}
     </button>
   );
 }

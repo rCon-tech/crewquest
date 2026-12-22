@@ -34,14 +34,14 @@ export function TeamSelect({
     );
 
   return (
-    <main className="mx-auto max-w-5xl p-4 pb-32">
+    <main className="p-4 pb-44">
       <header className="mb-4">
-        <p className="text-slate">{pack.meta.group}</p>
+        <p className="text-lilac">{pack.meta.group}</p>
         <h1 className="text-3xl">{pack.meta.title}</h1>
         <p className="mt-1">Pick {size} for your crew. The first one you pick leads.</p>
       </header>
 
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="flex flex-col gap-3">
         {pack.cast.map((c) => {
           const order = picked.indexOf(c.id);
           const on = order >= 0;
@@ -96,9 +96,9 @@ export function TeamSelect({
         })}
       </ul>
 
-      <footer className="fixed inset-x-0 bottom-0 border-t-4 border-ink bg-mist p-3">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-1" role="radiogroup" aria-label="CPU difficulty">
+      <footer className="fixed inset-x-0 bottom-0 mx-auto max-w-phone border-t-4 border-[#241c5c] bg-[#362a80] p-3">
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="CPU difficulty">
             {DIFFICULTIES.map((d) => (
               <button
                 key={d.id}
@@ -106,7 +106,7 @@ export function TeamSelect({
                 role="radio"
                 aria-checked={difficulty === d.id}
                 onClick={() => setDifficulty(d.id)}
-                className={`gb-button ${difficulty === d.id ? 'gb-button-primary' : ''}`}
+                className={`gb-button ${difficulty === d.id ? 'gb-amber' : 'gb-violet'}`}
               >
                 {d.label}
               </button>
@@ -116,7 +116,7 @@ export function TeamSelect({
             type="button"
             disabled={picked.length !== size}
             onClick={() => onStart(picked, difficulty)}
-            className="gb-button gb-button-primary"
+            className="gb-button gb-red text-2xl uppercase"
           >
             {picked.length === size ? 'Battle!' : `Pick ${size - picked.length} more`}
           </button>

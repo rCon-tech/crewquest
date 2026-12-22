@@ -7,7 +7,7 @@ export default async function WelcomePage() {
   const organiser = await signedInOrganiser();
   if (organiser.adultConfirmedAt) redirect('/studio');
   return (
-    <div className="gb-panel mx-auto my-10 flex max-w-lg flex-col gap-5">
+    <div className="gb-panel my-6 flex flex-col gap-5">
       <h1 className="text-2xl">Before you start</h1>
       <p>
         You’re about to put real people in a game. Everyone in it must be 18 or over, and each
