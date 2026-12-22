@@ -5,6 +5,7 @@ import { cleanPhoto } from '@/lib/photo-image';
 
 const files = new Map<string, Buffer>();
 const check = vi.hoisted(() => vi.fn<() => Promise<PhotoVerdict>>());
+const setup = vi.hoisted(() => ({ store: true, checks: true }));
 const data = vi.hoisted(() => ({
   addPhoto: vi.fn(),
   savePhotoVerdict: vi.fn(async () => true),
@@ -17,15 +18,16 @@ vi.mock('@crewquest/db', async (original) => ({
   ...data,
   db: () => ({}),
 }));
-vi.mock('@/lib/photo-check', () => ({ checkPhoto: check, hasPhotoChecks: () => true }));
+vi.mock('@/lib/photo-check', () => ({ checkPhoto: check, hasPhotoChecks: () => setup.checks }));
 vi.mock('@/lib/photo-store', () => ({
-  hasPhotoStore: () => true,
+  hasPhotoStore: () => setup.store,
   storePhoto: async (key: string, bytes: Buffer) => void files.set(key, bytes),
   readPhoto: async (key: string) => files.get(key) ?? null,
   deletePhotoFiles: async (keys: string[]) => keys.forEach((k) => files.delete(k)),
 }));
 
-const { deletePhotos, photoResponse, takePhoto } = await import('@/lib/photos');
+const { deletePhotos, missingPhotoSettings, photoResponse, takePhoto } =
+  await import('@/lib/photos');
 
 const picture = (width = 800, height = 600) =>
   sharp({ create: { width, height, channels: 3, background: '#888' } });
@@ -68,6 +70,13 @@ describe('an uploaded file', () => {
     expect((await cleanPhoto(Buffer.from('<script>'))).ok).toBe(false);
     expect((await cleanPhoto(await picture(50, 50).png().toBuffer())).ok).toBe(false);
   });
+});
+
+it('names the settings a deployment is missing', () => {
+  expect(missingPhotoSettings()).toEqual([]);
+  Object.assign(setup, { store: false, checks: false });
+  expect(missingPhotoSettings()).toEqual(['BLOB_STORE_ID', 'ANTHROPIC_API_KEY']);
+  Object.assign(setup, { store: true, checks: true });
 });
 
 describe('taking a photo', () => {

@@ -8,14 +8,15 @@ export function FriendPhotos({
   gameId,
   friend,
   photos,
-  uploads,
+  missing,
 }: {
   gameId: string;
   friend: Friend;
   photos: Photo[];
-  /** Whether photo storage and checks are set up. */
-  uploads: boolean;
+  /** Settings that photos need and this deployment lacks. */
+  missing: string[];
 }) {
+  const uploads = missing.length === 0;
   if (friend.drawnOnly) return <p>We’ll draw {friend.displayName} without a photo.</p>;
   return (
     <section className="flex flex-col gap-3">
@@ -64,8 +65,8 @@ export function FriendPhotos({
       )}
       {!uploads && (
         <p>
-          Photo uploads aren’t switched on yet. You can tick “Draw them instead of using a photo”
-          below.
+          Photo uploads aren’t switched on. This version of the site is missing{' '}
+          {missing.join(' and ')}. For now you can tick “Draw them instead of using a photo” below.
         </p>
       )}
       {uploads && photos.length < PHOTOS_MAX && (

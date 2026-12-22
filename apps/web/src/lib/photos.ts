@@ -15,8 +15,16 @@ import { deletePhotoFiles, hasPhotoStore, readPhoto, storePhoto } from './photo-
 
 /** Keeps photo files and their database rows in step. Callers decide who may do what. */
 
-/** Whether photos can be taken. Never without the checks: an unchecked photo is no use. */
-export const photosReady = () => hasPhotoStore() && hasPhotoChecks();
+/**
+ * The settings this deployment is running without, by name only. Photos can't be taken until both
+ * are there. Vercel gives a deployment the settings that existed when it was built.
+ */
+export const missingPhotoSettings = (): string[] => [
+  ...(hasPhotoStore() ? [] : ['BLOB_STORE_ID']),
+  ...(hasPhotoChecks() ? [] : ['ANTHROPIC_API_KEY']),
+];
+
+export const photosReady = () => missingPhotoSettings().length === 0;
 
 const REFUSED: Record<Exclude<AddPhotoResult, { ok: true }>['why'], string> = {
   full: 'That’s as many photos as we need for one friend.',

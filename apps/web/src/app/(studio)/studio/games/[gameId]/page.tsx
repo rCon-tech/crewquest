@@ -10,7 +10,7 @@ import { FriendFields, GameFields } from '@/components/studio/fields';
 import { nextStep } from '@/lib/next-step';
 import { ConsentStatus, GameStatus } from '@/components/studio/Status';
 import { requireOrganiser } from '@/lib/organiser';
-import { photosReady } from '@/lib/photos';
+import { missingPhotoSettings } from '@/lib/photos';
 import {
   addFriendAction,
   deleteGameAction,
@@ -31,7 +31,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const { game, friends } = found;
   const canEdit = isEditable(game);
   const photos = await gamePhotos(db(), organiser.id, gameId);
-  const uploads = photosReady();
+  const missing = missingPhotoSettings();
 
   return (
     <div className="flex flex-col gap-6 py-6">
@@ -73,7 +73,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                         {nextStep(
                           f,
                           photos.filter((p) => p.friendId === f.id),
-                          uploads,
+                          missing.length === 0,
                         )}
                       </span>
                     )}
@@ -93,7 +93,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                           gameId={game.id}
                           friend={f}
                           photos={photos.filter((p) => p.friendId === f.id)}
-                          uploads={uploads}
+                          missing={missing}
                         />
                         {f.consentStatus === 'pending' ? (
                           <FriendLink
