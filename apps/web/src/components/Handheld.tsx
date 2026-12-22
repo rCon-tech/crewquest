@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Friend } from './Friend';
 
 /** The console's dark, glossy screen surround with its power light. Whatever's inside is on screen. */
@@ -37,16 +38,30 @@ function Controls() {
   );
 }
 
+/**
+ * The way back to the home screen. An installed app has no browser back button, so every page that
+ * isn't the home screen needs one.
+ */
+export function HomeLink() {
+  return (
+    <Link href="/" className="gb-button shrink-0 self-start py-1">
+      ← Home
+    </Link>
+  );
+}
+
 /** The title screen on a handheld console, with the page's own content below it. */
 export function Handheld({
   children,
-  controls = false,
+  home = false,
 }: {
   children: React.ReactNode;
-  controls?: boolean;
+  /** The home screen itself: it has the console's buttons and needs no link back. */
+  home?: boolean;
 }) {
   return (
     <main className="flex flex-col gap-6 px-5 pt-8 pb-10">
+      {!home && <HomeLink />}
       <Screen>
         <div className="flex flex-col items-center gap-4 pt-7 text-center">
           <h1 className="gb-logo text-[clamp(2.75rem,16.5vw,5rem)]">CrewQuest</h1>
@@ -60,7 +75,7 @@ export function Handheld({
           </div>
         </div>
       </Screen>
-      {controls && <Controls />}
+      {home && <Controls />}
       {children}
     </main>
   );

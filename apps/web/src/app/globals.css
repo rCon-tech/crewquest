@@ -51,6 +51,7 @@
   body {
     max-width: var(--container-phone);
     margin-inline: auto;
+    padding-bottom: env(safe-area-inset-bottom);
     background: linear-gradient(168deg, #7468bc, #483c9c 22rem, #2c2070 60rem);
     color: var(--color-paper);
     font-family: var(--font-display);

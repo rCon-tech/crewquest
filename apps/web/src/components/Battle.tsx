@@ -27,8 +27,9 @@ import {
 import { TYPE_COLOUR, TYPE_LABEL, type Move } from '@crewquest/pack-schema';
 import { useEffect, useMemo, useState } from 'react';
 import { narrate } from '@/lib/narrate';
+import { saveResult } from '@/lib/record';
 import { Avatar } from './Avatar';
-import { Screen } from './Handheld';
+import { HomeLink, Screen } from './Handheld';
 import { TypeBadge } from './TypeBadge';
 
 const LOG_LINES = 4;
@@ -77,6 +78,7 @@ export function Battle({
       next = r.state;
       out.push(...lines(r.events, next, rules));
     }
+    if (next.phase.kind === 'over') saveResult(next.phase.winner);
     setBattle({ state: next, log: [...log, ...out].slice(-40) });
   };
 
@@ -140,6 +142,7 @@ export function Battle({
             <button type="button" onClick={onExit} className="gb-button gb-green">
               Pick a new crew
             </button>
+            <HomeLink />
           </div>
         </div>
       )}

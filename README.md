@@ -36,6 +36,15 @@ font. The colours and the `gb-` classes are in `apps/web/src/app/globals.css`, a
 `apps/web/src/lib/clerk-appearance.ts` gives Clerk's own forms the same look. The console is our own
 drawing; keep real console names and logos off it.
 
+## On a phone
+
+The web app installs to a phone's home screen (`apps/web/src/app/manifest.ts`). A service worker
+(`apps/web/public/sw.js`) saves the home screen and the demo game so they play with no signal. The
+studio and real games are never saved. It only runs in a production build, so to try it use
+`pnpm --filter @crewquest/web build` and then `start`. The win/loss record lives in the browser's
+own storage (`apps/web/src/lib/record.ts`) and is never sent anywhere. After changing the icon's
+character, run `node scripts/icons.ts` in `apps/web`.
+
 ## Studio sign-in
 
 Clerk handles sign-in, using the `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` that

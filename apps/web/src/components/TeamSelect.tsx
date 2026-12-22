@@ -4,6 +4,7 @@ import { TEAM_SIZE, type Difficulty } from '@crewquest/engine';
 import { BASE_MAX, STATS, type Pack } from '@crewquest/pack-schema';
 import { useState } from 'react';
 import { Avatar } from './Avatar';
+import { HomeLink } from './Handheld';
 import { TypeBadge } from './TypeBadge';
 
 const STAT_LABEL = {
@@ -36,7 +37,8 @@ export function TeamSelect({
   return (
     <main className="p-4 pb-44">
       <header className="mb-4">
-        <p className="text-lilac">{pack.meta.group}</p>
+        <HomeLink />
+        <p className="mt-3 text-lilac">{pack.meta.group}</p>
         <h1 className="text-3xl">{pack.meta.title}</h1>
         <p className="mt-1">Pick {size} for your crew. The first one you pick leads.</p>
       </header>
@@ -96,7 +98,7 @@ export function TeamSelect({
         })}
       </ul>
 
-      <footer className="fixed inset-x-0 bottom-0 mx-auto max-w-phone border-t-4 border-[#241c5c] bg-[#362a80] p-3">
+      <footer className="fixed inset-x-0 bottom-0 mx-auto max-w-phone border-t-4 border-[#241c5c] bg-[#362a80] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="CPU difficulty">
             {DIFFICULTIES.map((d) => (
