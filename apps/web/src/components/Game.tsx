@@ -5,7 +5,9 @@ import type { Pack } from '@crewquest/pack-schema';
 import { useEffect, useMemo, useState } from 'react';
 import { pickFoes } from '@/lib/foes';
 import { loadPack } from '@/lib/packs';
+import { prepareOffline } from '@/lib/offline';
 import { Battle } from './Battle';
+import { HomeLink } from './Handheld';
 import { TeamSelect } from './TeamSelect';
 
 type Stage =
@@ -39,11 +41,19 @@ export function Game({ gameId }: { gameId: string }) {
     };
   }, [gameId]);
 
+  // Someone sent straight here can install the app without ever seeing the home screen.
+  useEffect(() => void prepareOffline(), []);
+
   const rules = useMemo(() => (pack ? buildRuleset(pack) : null), [pack]);
 
   if (stage.kind === 'loading') return <Centered>Loading your crew…</Centered>;
   if (stage.kind === 'error' || !pack || !rules) {
-    return <Centered>{stage.kind === 'error' ? stage.message : 'Something went wrong.'}</Centered>;
+    return (
+      <Centered>
+        <p>{stage.kind === 'error' ? stage.message : 'Something went wrong.'}</p>
+        <HomeLink />
+      </Centered>
+    );
   }
   if (stage.kind === 'select') {
     return (
@@ -71,5 +81,9 @@ export function Game({ gameId }: { gameId: string }) {
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
-  return <main className="flex min-h-dvh items-center justify-center p-6">{children}</main>;
+  return (
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center *:self-center">
+      {children}
+    </main>
+  );
 }
