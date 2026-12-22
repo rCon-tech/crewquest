@@ -7,6 +7,7 @@ import { FriendLink } from '@/components/studio/FriendLink';
 import { FriendPhotos } from '@/components/studio/FriendPhotos';
 import { Opener } from '@/components/studio/Opener';
 import { FriendFields, GameFields } from '@/components/studio/fields';
+import { nextStep } from '@/lib/next-step';
 import { ConsentStatus, GameStatus } from '@/components/studio/Status';
 import { requireOrganiser } from '@/lib/organiser';
 import { photosReady } from '@/lib/photos';
@@ -57,15 +58,26 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           </span>
         </h2>
         <p>
-          A game needs {CAST_MIN} to {CAST_MAX} friends. Open a friend to add photos and get the
-          link where they say yes or no.
+          A game needs {CAST_MIN} to {CAST_MAX} friends. Tap a friend to add their photos and get
+          the link where they say yes or no.
         </p>
         <ul className="flex flex-col gap-3">
           {friends.map((f) => (
             <li key={f.id} className="gb-panel">
               <details>
                 <Opener>
-                  <span className="min-w-0 flex-1 truncate">{f.displayName}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{f.displayName}</span>
+                    {canEdit && (
+                      <span className="block text-base font-normal text-indigo underline">
+                        {nextStep(
+                          f,
+                          photos.filter((p) => p.friendId === f.id),
+                          uploads,
+                        )}
+                      </span>
+                    )}
+                  </span>
                   <ConsentStatus status={f.consentStatus} />
                 </Opener>
                 {canEdit && (
@@ -117,7 +129,8 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
         </ul>
         {canEdit && friends.length < CAST_MAX && (
           <div className="gb-panel">
-            <h3 className="mb-4 text-xl">Add a friend</h3>
+            <h3 className="text-xl">Add a friend</h3>
+            <p className="mb-4 text-slate">You’ll add their photos after this.</p>
             <Form
               action={addFriendAction.bind(null, game.id)}
               submit="Add friend"
