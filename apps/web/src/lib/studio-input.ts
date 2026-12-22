@@ -1,0 +1,92 @@
+import type { FriendInput, GameInput } from '@crewquest/db';
+import { metaSchema, nameProblems } from '@crewquest/pack-schema';
+
+/** Checks what an organiser types before it reaches the database. */
+
+export const TITLE_MAX = 40;
+export const GROUP_MAX = 40;
+export const FRIEND_NAME_MAX = 30;
+export const ANSWER_MAX = 300;
+export const OFF_LIMITS_MAX = 10;
+export const OFF_LIMIT_LENGTH = 80;
+
+export const TONES: { id: GameInput['tone']; label: string; hint: string }[] = [
+  { id: 'gentle', label: 'Gentle', hint: 'Warm and kind. Safe for the in-laws.' },
+  { id: 'cheeky', label: 'Cheeky', hint: 'Teasing, like a good night out.' },
+  { id: 'roast', label: 'Roast', hint: 'No mercy, but off-limits lists still count.' },
+];
+
+export const PROMPTS = [
+  { id: 'knownFor', label: 'What are they known for?', hint: 'Always late, always has snacks' },
+  { id: 'catchphrases', label: 'Any catchphrases?', hint: '“One more, then home”' },
+  {
+    id: 'jokes',
+    label: 'Running jokes about them?',
+    hint: 'The tent. Everyone remembers the tent.',
+  },
+  {
+    id: 'look',
+    label: 'What do they look like?',
+    hint: 'Curly red hair, round glasses, green hoodie',
+  },
+] as const;
+
+export type Checked<T> = { ok: true; value: T } | { ok: false; error: string };
+
+const fail = (error: string) => ({ ok: false as const, error });
+
+function field(form: FormData, name: string): string {
+  const value = form.get(name);
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+export function readGame(form: FormData): Checked<GameInput> {
+  const title = field(form, 'title');
+  const groupName = field(form, 'groupName');
+  if (title.length < 2 || title.length > TITLE_MAX) {
+    return fail(`Give the game a title of 2 to ${TITLE_MAX} characters.`);
+  }
+  if (nameProblems(title).length > 0) {
+    return fail('That title is too close to another game’s names. Please try a different one.');
+  }
+  if (!groupName || groupName.length > GROUP_MAX) {
+    return fail(`Give the group a name of up to ${GROUP_MAX} characters.`);
+  }
+  const tone = metaSchema.shape.tone.safeParse(form.get('tone'));
+  if (!tone.success) return fail('Pick a tone.');
+  return { ok: true, value: { title, groupName, tone: tone.data } };
+}
+
+export function readFriend(form: FormData): Checked<FriendInput> {
+  const displayName = field(form, 'displayName');
+  if (!displayName || displayName.length > FRIEND_NAME_MAX) {
+    return fail(`Give your friend a name of up to ${FRIEND_NAME_MAX} characters.`);
+  }
+  const profile: Record<string, string> = {};
+  for (const prompt of PROMPTS) {
+    const answer = field(form, prompt.id);
+    if (answer.length > ANSWER_MAX) {
+      return fail(`Keep each answer to ${ANSWER_MAX} characters.`);
+    }
+    if (answer) profile[prompt.id] = answer;
+  }
+  const offLimits = [
+    ...new Set(
+      field(form, 'offLimits')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
+    ),
+  ];
+  // Never trimmed to fit: a dropped line would be a boundary the game doesn't know about.
+  if (offLimits.length > OFF_LIMITS_MAX || offLimits.some((l) => l.length > OFF_LIMIT_LENGTH)) {
+    return fail(
+      `Keep off-limits to ${OFF_LIMITS_MAX} lines of up to ${OFF_LIMIT_LENGTH} characters each.`,
+    );
+  }
+  const drawnOnly = form.get('drawnOnly') === 'on';
+  if (drawnOnly && !profile.look) {
+    return fail('Describe what they look like, so we can draw them without a photo.');
+  }
+  return { ok: true, value: { displayName, profile, offLimits, drawnOnly } };
+}

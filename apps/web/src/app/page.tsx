@@ -16,6 +16,9 @@ export default function Home() {
       >
         Try the demo crew
       </Link>
+      <Link href="/studio" className="font-bold text-white/80 underline underline-offset-4">
+        Open the studio
+      </Link>
       <p className="text-sm text-white/50">The demo crew is invented. No real people are in it.</p>
     </main>
   );

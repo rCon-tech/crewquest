@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from './schema';
 
-type AnyDb = PgDatabase<PgQueryResultHKT, typeof schema>;
+export type AnyDb = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 /** A published game's pack, or null if it isn't ready or doesn't validate. */
 export async function publishedPack(db: AnyDb, gameId: string): Promise<Pack | null> {

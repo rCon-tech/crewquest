@@ -1,0 +1,28 @@
+import { auth, currentUser } from '@clerk/nextjs/server';
+import { db, ensureOrganiser, findOrganiser, type Organiser } from '@crewquest/db';
+import { notFound, redirect } from 'next/navigation';
+import { cache } from 'react';
+import { studioReady } from './studio-config';
+
+/** The signed-in organiser, creating their row on a first visit. Sends anyone else to sign in. */
+export const signedInOrganiser = cache(async (): Promise<Organiser> => {
+  if (!studioReady()) notFound();
+  const { userId, redirectToSignIn } = await auth();
+  if (!userId) return redirectToSignIn({ returnBackUrl: '/studio' });
+  const existing = await findOrganiser(db(), userId);
+  if (existing) return existing;
+  const user = await currentUser();
+  const email = user?.primaryEmailAddress?.emailAddress;
+  if (!email) throw new Error('This account has no email address');
+  return ensureOrganiser(db(), userId, email);
+});
+
+/**
+ * The organiser, once they've declared they are 18 or over. Every studio page and every studio
+ * action starts with this call; it is the only thing standing between a request and the data.
+ */
+export async function requireOrganiser(): Promise<Organiser> {
+  const organiser = await signedInOrganiser();
+  if (!organiser.adultConfirmedAt) redirect('/studio/welcome');
+  return organiser;
+}
