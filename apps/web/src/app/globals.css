@@ -1,18 +1,233 @@
+@import '@fontsource/press-start-2p/index.css';
+@import '@fontsource/vt323/index.css';
 @import 'tailwindcss';
 
+/*
+ * The handheld look: four greens, two pixel fonts, square notched corners.
+ * Text is ink on lcd or moss, fern on lcd, or lcd on fern or ink. Any other pairing is too faint
+ * to read. The type sizes run larger than usual because VT323 is drawn small.
+ */
 @theme {
-  --color-ink: #14112b;
-  --color-panel: #1f1b3d;
-  --color-line: #36305f;
-  --color-glow: #ffcf4a;
-  --color-mint: #4ee6b0;
-  --color-coral: #ff6b6b;
-  --font-display: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  --color-lcd: #cadc9f;
+  --color-moss: #8bac0f;
+  --color-fern: #306230;
+  --color-ink: #0f380f;
+
+  --font-display: 'Press Start 2P', ui-monospace, monospace;
+  --font-body: 'VT323', ui-monospace, monospace;
+
+  --text-xs: 1rem;
+  --text-xs--line-height: 1.25;
+  --text-sm: 1.125rem;
+  --text-sm--line-height: 1.25;
+  --text-base: 1.375rem;
+  --text-base--line-height: 1.25;
 }
 
-html,
-body {
-  background: var(--color-ink);
-  color: #f4f1ff;
-  font-family: var(--font-display);
+@layer base {
+  html {
+    background: var(--color-lcd);
+    color: var(--color-ink);
+    color-scheme: light;
+  }
+
+  /* The faint pixel grid of an old LCD. */
+  body {
+    background-image:
+      linear-gradient(rgb(139 172 15 / 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(139 172 15 / 0.12) 1px, transparent 1px);
+    background-size: 4px 4px;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.25;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.5;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-lcd);
+  }
+
+  :focus-visible {
+    outline: 4px solid var(--color-fern);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* A 4px border with its corner pixels missing. */
+  .gb-frame,
+  .gb-panel,
+  .gb-button,
+  .gb-input {
+    border: 4px solid var(--color-ink);
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%230f380f' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v4H4zM4 8h4v4H4zM0 4h4v4H0zM8 4h4v4H8z'/%3E%3C/svg%3E")
+      4;
+    background-color: var(--color-lcd);
+    background-clip: padding-box;
+  }
+
+  /* A dialogue box: the frame with a thinner line inside it. */
+  .gb-panel {
+    padding: 1.25rem;
+    box-shadow:
+      inset 0 0 0 4px var(--color-lcd),
+      inset 0 0 0 6px var(--color-moss);
+  }
+
+  .gb-button {
+    display: inline-block;
+    padding: 0.875rem 1rem;
+    background-color: var(--color-lcd);
+    box-shadow: inset -4px -4px 0 var(--color-moss);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .gb-button:hover:not(:disabled) {
+    background-color: var(--color-moss);
+    box-shadow: inset -4px -4px 0 var(--color-lcd);
+  }
+
+  .gb-button-primary {
+    background-color: var(--color-fern);
+    box-shadow: inset -4px -4px 0 var(--color-ink);
+    color: var(--color-lcd);
+  }
+
+  .gb-button-primary:hover:not(:disabled) {
+    background-color: var(--color-ink);
+    box-shadow: inset -4px -4px 0 var(--color-fern);
+  }
+
+  .gb-button:active:not(:disabled) {
+    box-shadow: inset 4px 4px 0 var(--color-moss);
+    transform: translateY(2px);
+  }
+
+  .gb-button-primary:active:not(:disabled) {
+    box-shadow: inset 4px 4px 0 var(--color-ink);
+  }
+
+  .gb-button:disabled {
+    background-color: var(--color-lcd);
+    box-shadow: none;
+    color: var(--color-fern);
+  }
+
+  .gb-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    box-shadow: inset 4px 4px 0 rgb(139 172 15 / 0.45);
+  }
+
+  .gb-input::placeholder {
+    color: var(--color-fern);
+    opacity: 1;
+  }
+
+  .gb-input:focus {
+    outline: 4px solid var(--color-fern);
+    outline-offset: 0;
+  }
+
+  .gb-check {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    appearance: none;
+    border: 4px solid var(--color-ink);
+    background: var(--color-lcd);
+  }
+
+  .gb-check:checked {
+    background: var(--color-ink);
+    box-shadow: inset 0 0 0 4px var(--color-lcd);
+  }
+
+  /* A small label. Dark ones mark the state worth noticing. */
+  .gb-tag {
+    display: inline-block;
+    border: 2px solid var(--color-ink);
+    padding: 0 0.375rem;
+    background: var(--color-lcd);
+    color: var(--color-ink);
+    font-size: var(--text-xs);
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  .gb-tag-dark {
+    background: var(--color-ink);
+    color: var(--color-lcd);
+  }
+
+  /* The menu arrow. Inside a .gb-menu-item it shows only for the item you're on. */
+  .gb-cursor {
+    flex-shrink: 0;
+    width: 12px;
+    height: 16px;
+    background: currentColor;
+    clip-path: polygon(
+      0 0,
+      33% 0,
+      33% 12.5%,
+      66% 12.5%,
+      66% 37.5%,
+      100% 37.5%,
+      100% 62.5%,
+      66% 62.5%,
+      66% 87.5%,
+      33% 87.5%,
+      33% 100%,
+      0 100%
+    );
+  }
+
+  .gb-menu-item .gb-cursor {
+    visibility: hidden;
+  }
+
+  .gb-menu-item:is(:hover, :focus-visible) .gb-cursor {
+    visibility: visible;
+  }
+
+  details[open] > summary .gb-cursor {
+    transform: rotate(90deg);
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gb-menu-item:is(:hover, :focus-visible) .gb-cursor,
+    .gb-blink {
+      animation: gb-blink 1s steps(1) infinite;
+    }
+  }
+}
+
+@keyframes gb-blink {
+  50% {
+    opacity: 0;
+  }
 }

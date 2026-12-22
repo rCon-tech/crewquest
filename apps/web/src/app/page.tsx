@@ -1,25 +1,23 @@
 import Link from 'next/link';
+import { Handheld } from '@/components/Handheld';
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-6 p-6 text-center">
-      <h1 className="text-5xl font-black tracking-tight">
-        Crew<span className="text-glow">Quest</span>
+    <Handheld>
+      <h1 className="text-base sm:text-2xl">
+        Crew<span className="text-fern">Quest</span>
       </h1>
-      <p className="text-lg text-white/80">
+      <p>
         Turn your friend group into a game. Every friend is a character, with moves made from their
         own running jokes.
       </p>
-      <Link
-        href="/play/demo"
-        className="rounded-full bg-glow px-6 py-3 font-bold text-ink shadow-lg transition hover:scale-105"
-      >
+      <Link href="/play/demo" className="gb-button gb-button-primary">
         Try the demo crew
       </Link>
-      <Link href="/studio" className="font-bold text-white/80 underline underline-offset-4">
+      <Link href="/studio" className="gb-button">
         Open the studio
       </Link>
-      <p className="text-sm text-white/50">The demo crew is invented. No real people are in it.</p>
-    </main>
+      <p className="text-sm text-fern">The demo crew is invented. No real people are in it.</p>
+    </Handheld>
   );
 }

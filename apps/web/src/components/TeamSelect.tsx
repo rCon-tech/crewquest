@@ -36,11 +36,9 @@ export function TeamSelect({
   return (
     <main className="mx-auto max-w-5xl p-4 pb-32">
       <header className="mb-4">
-        <p className="text-sm uppercase tracking-widest text-white/50">{pack.meta.group}</p>
-        <h1 className="text-3xl font-black">{pack.meta.title}</h1>
-        <p className="mt-1 text-white/70">
-          Pick {size} for your crew. The first one you pick leads.
-        </p>
+        <p className="uppercase text-fern">{pack.meta.group}</p>
+        <h1 className="text-base">{pack.meta.title}</h1>
+        <p className="mt-1">Pick {size} for your crew. The first one you pick leads.</p>
       </header>
 
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -53,44 +51,44 @@ export function TeamSelect({
                 type="button"
                 onClick={() => toggle(c.id)}
                 aria-pressed={on}
-                className={`flex w-full flex-col gap-2 rounded-3xl border-2 bg-panel p-3 text-left transition ${on ? 'border-glow shadow-[0_0_0_3px_rgba(255,207,74,0.25)]' : 'border-line hover:border-white/40'}`}
+                className={`flex w-full flex-col gap-2 gb-frame h-full p-3 text-left ${on ? 'bg-moss' : 'hover:shadow-[inset_0_0_0_4px_var(--color-moss)]'}`}
               >
                 <div className="flex items-center gap-3">
                   <Avatar member={c} size={56} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-lg font-black">{c.name}</p>
-                    <p className="text-sm text-white/60">{c.friend}</p>
-                    <div className="mt-1 flex gap-1">
+                    <p className="font-display text-[0.75rem] leading-normal">{c.name}</p>
+                    <p>{c.friend}</p>
+                    <div className="mt-1 flex flex-wrap gap-1">
                       {c.types.map((t) => (
                         <TypeBadge key={t} type={t} />
                       ))}
                     </div>
                   </div>
                   {on && (
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-glow font-black text-ink">
+                    <span className="flex h-8 w-8 items-center justify-center bg-ink font-display text-[0.75rem] text-lcd">
                       {order + 1}
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-white/75">{c.bio}</p>
+                <p className="text-sm">{c.bio}</p>
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                   {STATS.map((s) => (
                     <div key={s}>
-                      <dt className="flex justify-between text-white/60">
+                      <dt className="flex justify-between">
                         <span>{STAT_LABEL[s]}</span>
                         <span>{c.base[s]}</span>
                       </dt>
-                      <dd className="h-1.5 rounded-full bg-white/10">
+                      <dd className="h-2.5 border-2 border-ink bg-lcd">
                         <div
-                          className="h-full rounded-full bg-mint"
+                          className="h-full bg-fern"
                           style={{ width: `${(100 * c.base[s]) / BASE_MAX}%` }}
                         />
                       </dd>
                     </div>
                   ))}
                 </dl>
-                <p className="text-xs text-white/60">
-                  Signature: <span className="font-bold text-white">{c.signature.name}</span>
+                <p className="mt-auto text-xs">
+                  Signature: <span className="uppercase">{c.signature.name}</span>
                 </p>
               </button>
             </li>
@@ -98,7 +96,7 @@ export function TeamSelect({
         })}
       </ul>
 
-      <footer className="fixed inset-x-0 bottom-0 border-t border-line bg-ink/95 p-3 backdrop-blur">
+      <footer className="fixed inset-x-0 bottom-0 border-t-4 border-ink bg-lcd p-3">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
           <div className="flex gap-1" role="radiogroup" aria-label="CPU difficulty">
             {DIFFICULTIES.map((d) => (
@@ -108,7 +106,7 @@ export function TeamSelect({
                 role="radio"
                 aria-checked={difficulty === d.id}
                 onClick={() => setDifficulty(d.id)}
-                className={`rounded-full px-3 py-1.5 text-sm font-bold ${difficulty === d.id ? 'bg-white text-ink' : 'bg-panel text-white/70'}`}
+                className={`gb-button ${difficulty === d.id ? 'gb-button-primary' : ''}`}
               >
                 {d.label}
               </button>
@@ -118,7 +116,7 @@ export function TeamSelect({
             type="button"
             disabled={picked.length !== size}
             onClick={() => onStart(picked, difficulty)}
-            className="rounded-full bg-glow px-6 py-3 font-black text-ink disabled:opacity-40"
+            className="gb-button gb-button-primary"
           >
             {picked.length === size ? 'Battle!' : `Pick ${size - picked.length} more`}
           </button>

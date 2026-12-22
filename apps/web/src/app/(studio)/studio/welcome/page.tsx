@@ -7,15 +7,15 @@ export default async function WelcomePage() {
   const organiser = await signedInOrganiser();
   if (organiser.adultConfirmedAt) redirect('/studio');
   return (
-    <div className="mx-auto my-10 flex max-w-md flex-col gap-5">
-      <h1 className="text-3xl font-black">Before you start</h1>
-      <p className="text-white/75">
+    <div className="gb-panel mx-auto my-10 flex max-w-lg flex-col gap-5">
+      <h1 className="text-xs sm:text-base">Before you start</h1>
+      <p>
         You’re about to put real people in a game. Everyone in it must be 18 or over, and each
         friend has to approve their own part before the game gets made.
       </p>
       <Form action={confirmAdultAction} submit="Carry on">
-        <label className="flex items-start gap-2">
-          <input type="checkbox" name="adult" required className="mt-1 size-4 accent-glow" />
+        <label className="flex items-start gap-3">
+          <input type="checkbox" name="adult" required className="gb-check" />
           <span>I’m 18 or over, and so is everyone I’ll add.</span>
         </label>
       </Form>

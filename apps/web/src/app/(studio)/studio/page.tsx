@@ -9,26 +9,27 @@ export default async function StudioPage() {
   return (
     <>
       <div className="my-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-black">Your games</h1>
-        <Link href="/studio/new" className="rounded-full bg-glow px-5 py-2.5 font-black text-ink">
+        <h1 className="text-base">Your games</h1>
+        <Link href="/studio/new" className="gb-button gb-button-primary">
           New game
         </Link>
       </div>
       {games.length === 0 ? (
-        <p className="rounded-3xl border border-line bg-panel p-6 text-white/75">
-          Nothing here yet. Start a game, then add 4 to 12 friends to it.
-        </p>
+        <p className="gb-panel">Nothing here yet. Start a game, then add 4 to 12 friends to it.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {games.map((g) => (
             <li key={g.id}>
               <Link
                 href={`/studio/games/${g.id}`}
-                className="flex items-center justify-between gap-3 rounded-3xl border border-line bg-panel p-4 hover:border-white/40"
+                className="gb-panel gb-menu-item flex flex-wrap items-center gap-3"
               >
-                <span className="min-w-0">
-                  <span className="block truncate text-lg font-black">{g.title}</span>
-                  <span className="block truncate text-sm text-white/60">
+                <span aria-hidden className="gb-cursor max-sm:hidden" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-display text-xs leading-normal">
+                    {g.title}
+                  </span>
+                  <span className="block truncate text-fern">
                     {g.groupName} · {g.friends} {g.friends === 1 ? 'friend' : 'friends'}
                   </span>
                 </span>

@@ -7,10 +7,12 @@ export default async function NewGamePage() {
   await requireOrganiser();
   return (
     <>
-      <h1 className="my-6 text-3xl font-black">New game</h1>
-      <Form action={createGameAction} submit="Create game">
-        <GameFields />
-      </Form>
+      <h1 className="my-6 text-base">New game</h1>
+      <div className="gb-panel">
+        <Form action={createGameAction} submit="Create game">
+          <GameFields />
+        </Form>
+      </div>
     </>
   );
 }

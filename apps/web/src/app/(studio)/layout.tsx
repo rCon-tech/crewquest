@@ -1,5 +1,7 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata } from 'next';
+import { Handheld } from '@/components/Handheld';
+import { clerkAppearance } from '@/lib/clerk-appearance';
 import { studioReady } from '@/lib/studio-config';
 
 export const metadata: Metadata = { title: 'CrewQuest studio' };
@@ -11,14 +13,15 @@ export const dynamic = 'force-dynamic';
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
   if (!studioReady()) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-3 p-6 text-center">
-        <h1 className="text-2xl font-black">The studio isn’t open yet</h1>
-        <p className="text-white/70">Sign-in or the database still needs connecting.</p>
-      </main>
+      <Handheld>
+        <h1 className="text-xs">The studio isn’t open yet</h1>
+        <p>Sign-in or the database still needs connecting.</p>
+      </Handheld>
     );
   }
   return (
     <ClerkProvider
+      appearance={clerkAppearance}
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
       signInFallbackRedirectUrl="/studio"

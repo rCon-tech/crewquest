@@ -37,14 +37,10 @@ export function Form({
     >
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-full bg-glow px-5 py-2.5 font-black text-ink disabled:opacity-50"
-        >
+        <button type="submit" disabled={pending} className="gb-button gb-button-primary">
           {pending ? 'Saving…' : submit}
         </button>
-        <p role="status" className={state.error ? 'text-sm text-coral' : 'text-sm text-mint'}>
+        <p role="status" className={state.error && !pending ? 'bg-ink px-2 py-1 text-lcd' : ''}>
           {pending ? '' : (state.error ?? (state.saved ? savedText : ''))}
         </p>
       </div>
