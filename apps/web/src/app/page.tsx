@@ -1,25 +1,34 @@
 import Link from 'next/link';
+import { Handheld } from '@/components/Handheld';
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-6 p-6 text-center">
-      <h1 className="text-5xl font-black tracking-tight">
-        Crew<span className="text-glow">Quest</span>
-      </h1>
-      <p className="text-lg text-white/80">
-        Turn your friend group into a game. Every friend is a character, with moves made from their
-        own running jokes.
+    <Handheld controls>
+      <nav aria-label="Main menu" className="flex flex-col gap-4 text-center uppercase">
+        <Link href="/play/demo" className="gb-button gb-red py-4">
+          <span className="block text-4xl leading-none">Battle mode</span>
+          <span className="mt-1 block text-lg">▶ Play the demo crew</span>
+        </Link>
+        <Link href="/studio/new" className="gb-button gb-amber">
+          <span className="block text-2xl leading-tight">Make a game</span>
+          <span className="block text-sm">Starring your own friends</span>
+        </Link>
+        <p className="gb-button gb-violet opacity-55">
+          <span className="block text-2xl leading-tight">Story mode</span>
+          <span className="block text-sm">Coming soon</span>
+        </p>
+        <div className="grid grid-cols-2 gap-4">
+          <Link href="/studio" className="gb-button gb-blue text-xl">
+            Your games
+          </Link>
+          <Link href="/sign-in" className="gb-button gb-green text-xl">
+            Sign in
+          </Link>
+        </div>
+      </nav>
+      <p className="text-center text-sm text-lilac">
+        The demo crew is invented. No real people are in it.
       </p>
-      <Link
-        href="/play/demo"
-        className="rounded-full bg-glow px-6 py-3 font-bold text-ink shadow-lg transition hover:scale-105"
-      >
-        Try the demo crew
-      </Link>
-      <Link href="/studio" className="font-bold text-white/80 underline underline-offset-4">
-        Open the studio
-      </Link>
-      <p className="text-sm text-white/50">The demo crew is invented. No real people are in it.</p>
-    </main>
+    </Handheld>
   );
 }

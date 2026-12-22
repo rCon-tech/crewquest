@@ -13,8 +13,15 @@ import {
   updateGameAction,
 } from '@/lib/studio-actions';
 
-const card = 'rounded-3xl border border-line bg-panel p-4';
-const danger = 'rounded-full border border-coral px-4 py-2 text-sm font-bold text-coral';
+/** The heading of a panel that opens, with the menu arrow that turns when it does. */
+function Opener({ children }: { children: React.ReactNode }) {
+  return (
+    <summary className="flex items-center gap-3 text-xl leading-tight font-bold">
+      <span aria-hidden className="gb-cursor" />
+      {children}
+    </summary>
+  );
+}
 
 export default async function GamePage({ params }: { params: Promise<{ gameId: string }> }) {
   const organiser = await requireOrganiser();
@@ -29,32 +36,32 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
     <div className="flex flex-col gap-6 py-6">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm text-white/60">{game.groupName}</p>
-          <h1 className="text-3xl font-black break-words">{game.title}</h1>
+          <p className="text-lilac">{game.groupName}</p>
+          <h1 className="text-3xl break-words">{game.title}</h1>
         </div>
         <GameStatus status={game.status} />
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-black">
+        <h2 className="text-2xl">
           Friends{' '}
-          <span className="font-normal text-white/60">
+          <span className="text-lilac">
             {friends.length} of {CAST_MAX}
           </span>
         </h2>
-        <p className="text-white/75">
+        <p>
           {missing > 0
             ? `Add at least ${missing} more. A game needs ${CAST_MIN} to ${CAST_MAX} friends.`
             : 'That’s enough for a game. Photos and approval links are the next part we’re building.'}
         </p>
         <ul className="flex flex-col gap-3">
           {friends.map((f) => (
-            <li key={f.id} className={card}>
+            <li key={f.id} className="gb-panel">
               <details>
-                <summary className="flex cursor-pointer items-center justify-between gap-3">
-                  <span className="truncate text-lg font-black">{f.displayName}</span>
+                <Opener>
+                  <span className="min-w-0 flex-1 truncate">{f.displayName}</span>
                   <ConsentStatus status={f.consentStatus} />
-                </summary>
+                </Opener>
                 {canEdit && (
                   <div className="mt-4 flex flex-col gap-4">
                     <Form
@@ -65,7 +72,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                       <FriendFields friend={f} />
                     </Form>
                     <form action={removeFriendAction.bind(null, game.id, f.id)}>
-                      <button type="submit" className={danger}>
+                      <button type="submit" className="gb-button gb-red">
                         Remove {f.displayName}
                       </button>
                     </form>
@@ -76,8 +83,8 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           ))}
         </ul>
         {canEdit && friends.length < CAST_MAX && (
-          <div className={card}>
-            <h3 className="mb-3 text-lg font-black">Add a friend</h3>
+          <div className="gb-panel">
+            <h3 className="mb-4 text-xl">Add a friend</h3>
             <Form
               action={addFriendAction.bind(null, game.id)}
               submit="Add friend"
@@ -91,8 +98,8 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
       </section>
 
       {canEdit && (
-        <details className={card}>
-          <summary className="cursor-pointer text-lg font-black">Title, group and tone</summary>
+        <details className="gb-panel">
+          <Opener>Title, group and tone</Opener>
           <div className="mt-4">
             <Form action={updateGameAction.bind(null, game.id)} submit="Save" savedText="Saved">
               <GameFields game={game} />
@@ -101,14 +108,14 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
         </details>
       )}
 
-      <details className={card}>
-        <summary className="cursor-pointer text-lg font-black">Delete this game</summary>
-        <p className="my-3 text-white/75">
+      <details className="gb-panel">
+        <Opener>Delete this game</Opener>
+        <p className="my-4">
           This removes the game and everything you’ve written about your friends. It can’t be
           undone.
         </p>
         <form action={deleteGameAction.bind(null, game.id)}>
-          <button type="submit" className={danger}>
+          <button type="submit" className="gb-button gb-red">
             Delete for good
           </button>
         </form>

@@ -71,5 +71,5 @@ export function Game({ gameId }: { gameId: string }) {
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
-  return <main className="flex min-h-dvh items-center justify-center p-6 text-lg">{children}</main>;
+  return <main className="flex min-h-dvh items-center justify-center p-6">{children}</main>;
 }

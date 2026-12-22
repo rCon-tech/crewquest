@@ -1,18 +1,300 @@
+@import '@fontsource/jersey-10/index.css';
 @import 'tailwindcss';
 
+/*
+ * The 16-bit handheld look: a purple console, cream dialogue boxes, glossy buttons, one pixel font.
+ * It's a phone app first, so every page is one phone-width column, centred on bigger screens. The
+ * column never gets wider than --container-phone, so lay pages out for a phone and skip sm: and up.
+ * Text is paper or lilac on the purple, and ink or slate on paper or gold. Glossy buttons outline
+ * their own text. The type sizes run larger than usual because Jersey 10 is drawn small.
+ */
 @theme {
-  --color-ink: #14112b;
-  --color-panel: #1f1b3d;
-  --color-line: #36305f;
-  --color-glow: #ffcf4a;
-  --color-mint: #4ee6b0;
-  --color-coral: #ff6b6b;
-  --font-display: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  --color-ink: #282848;
+  --color-slate: #505078;
+  --color-paper: #f8f8f0;
+  --color-mist: #d8e0f8;
+  --color-lilac: #d0c8f8;
+  --color-indigo: #5048b0;
+  --color-gold: #f8d048;
+  --color-leaf: #48b868;
+  --color-ember: #c83048;
+
+  --container-phone: 30rem;
+
+  --font-display: 'Jersey 10', ui-monospace, monospace;
+
+  --text-xs: 1.125rem;
+  --text-xs--line-height: 1.15;
+  --text-sm: 1.25rem;
+  --text-sm--line-height: 1.15;
+  --text-base: 1.375rem;
+  --text-base--line-height: 1.2;
+  --text-lg: 1.5rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.375rem;
 }
 
-html,
-body {
-  background: var(--color-ink);
-  color: #f4f1ff;
-  font-family: var(--font-display);
+@layer base {
+  :root {
+    --outline:
+      1px 0 #282848, -1px 0 #282848, 0 1px #282848, 0 -1px #282848, 1px 1px #282848,
+      -1px 1px #282848, 1px -1px #282848, -1px -1px #282848, 0 2px #282848;
+  }
+
+  html {
+    background: #16142c;
+    color: var(--color-ink);
+    color-scheme: light;
+  }
+
+  body {
+    max-width: var(--container-phone);
+    margin-inline: auto;
+    background: linear-gradient(168deg, #7468bc, #483c9c 22rem, #2c2070 60rem);
+    color: var(--color-paper);
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    line-height: 1.2;
+    /* The font has one weight, and a faked bold smears its pixels. */
+    font-synthesis: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  ::selection {
+    background: var(--color-indigo);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* A dialogue box, drawn in 2px pixels: dark edge, coloured band, light line, paper. */
+  .gb-panel {
+    padding: 0.25rem;
+    border: 12px solid transparent;
+    color: var(--color-ink);
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Cpath fill='%23282848' d='M3 0H15V1H17V3H18V15H17V17H15V18H3V17H1V15H0V3H1V1H3z'/%3E%3Cpath fill='%236878d8' d='M3 1H15V2H16V3H17V15H16V16H15V17H3V16H2V15H1V3H2V2H3z'/%3E%3Cpath fill='%23c0d0f8' d='M4 3H14V4H15V14H14V15H4V14H3V4H4z'/%3E%3Cpath fill='%23f8f8f0' d='M4 4H14V14H4z'/%3E%3C/svg%3E")
+      6 fill / 12px / 0 stretch;
+  }
+
+  .gb-menu-item:is(:hover, :focus-visible) {
+    border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Cpath fill='%23282848' d='M3 0H15V1H17V3H18V15H17V17H15V18H3V17H1V15H0V3H1V1H3z'/%3E%3Cpath fill='%23f8b830' d='M3 1H15V2H16V3H17V15H16V16H15V17H3V16H2V15H1V3H2V2H3z'/%3E%3Cpath fill='%23f8e8a0' d='M4 3H14V4H15V14H14V15H4V14H3V4H4z'/%3E%3Cpath fill='%23fffce8' d='M4 4H14V14H4z'/%3E%3C/svg%3E");
+  }
+
+  .gb-frame,
+  .gb-input {
+    border: 2px solid var(--color-ink);
+    border-radius: 8px;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .gb-frame {
+    box-shadow:
+      inset 0 0 0 2px #fff,
+      inset 0 -5px 0 var(--color-mist),
+      0 3px 0 rgb(40 40 72 / 0.35);
+  }
+
+  /* Glossy: a light top half, and an edge and a lip in a darker shade of the button's --gloss. */
+  .gb-button {
+    --gloss: #4880d8;
+    --edge: color-mix(in srgb, var(--gloss) 55%, #000);
+    display: inline-block;
+    margin-bottom: 6px;
+    border: 3px solid var(--edge);
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(rgb(255 255 255 / 0.32) 50%, transparent 50%) var(--gloss);
+    box-shadow: 0 6px 0 var(--edge);
+    color: #fff;
+    text-align: center;
+    text-shadow: var(--outline);
+  }
+
+  .gb-red {
+    --gloss: #d85040;
+  }
+  .gb-amber {
+    --gloss: #e4a440;
+  }
+  .gb-violet {
+    --gloss: #9050d0;
+  }
+  .gb-blue {
+    --gloss: #4880d8;
+  }
+  .gb-green {
+    --gloss: #58a854;
+  }
+
+  :is(a, button).gb-button:not(:disabled):hover {
+    filter: brightness(1.1);
+  }
+
+  :is(a, button).gb-button:not(:disabled):active {
+    box-shadow: 0 2px 0 var(--edge);
+    transform: translateY(4px);
+  }
+
+  .gb-button:disabled {
+    opacity: 0.55;
+  }
+
+  .gb-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    background-color: #fff;
+    box-shadow: inset 0 3px 0 var(--color-mist);
+  }
+
+  .gb-input::placeholder {
+    color: #68688c;
+    opacity: 1;
+  }
+
+  .gb-input:focus {
+    border-color: var(--color-indigo);
+    outline: 3px solid var(--color-gold);
+    outline-offset: 0;
+  }
+
+  .gb-check {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    appearance: none;
+    border: 2px solid var(--color-ink);
+    border-radius: 5px;
+    background: #fff;
+  }
+
+  .gb-check:checked {
+    background: var(--color-indigo);
+    box-shadow: inset 0 0 0 4px #fff;
+  }
+
+  /* A small label. A pack's type colours can sit behind it, so white text gets a dark edge. */
+  .gb-tag {
+    display: inline-block;
+    border: 2px solid var(--color-ink);
+    border-radius: 6px;
+    padding: 0 0.5rem;
+    background: var(--color-mist);
+    color: var(--color-ink);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .gb-outlined {
+    color: #fff;
+    text-shadow: var(--outline);
+  }
+
+  .gb-logo {
+    color: var(--color-gold);
+    letter-spacing: 0.02em;
+    line-height: 0.9;
+    text-transform: uppercase;
+    text-shadow:
+      3px 0 #2c50a0,
+      -3px 0 #2c50a0,
+      0 3px #2c50a0,
+      0 -3px #2c50a0,
+      3px 3px #2c50a0,
+      -3px 3px #2c50a0,
+      3px -3px #2c50a0,
+      -3px -3px #2c50a0,
+      0 7px var(--color-ink);
+  }
+
+  .gb-bezel {
+    border: 2px solid #48465a;
+    border-radius: 28px;
+    background: linear-gradient(155deg, #48465a 28%, #1c1a26 28.2%);
+    box-shadow:
+      0 8px 0 #241c5c,
+      0 14px 28px rgb(20 12 60 / 0.5);
+  }
+
+  /* The menu arrow. Inside a .gb-menu-item it shows only for the item you're on. */
+  .gb-cursor {
+    flex-shrink: 0;
+    width: 12px;
+    height: 16px;
+    background: var(--color-ember);
+    clip-path: polygon(
+      0 0,
+      33% 0,
+      33% 12.5%,
+      66% 12.5%,
+      66% 37.5%,
+      100% 37.5%,
+      100% 62.5%,
+      66% 62.5%,
+      66% 87.5%,
+      33% 87.5%,
+      33% 100%,
+      0 100%
+    );
+  }
+
+  .gb-menu-item .gb-cursor {
+    visibility: hidden;
+  }
+
+  .gb-menu-item:is(:hover, :focus-visible) .gb-cursor {
+    visibility: visible;
+  }
+
+  details[open] > summary .gb-cursor {
+    transform: rotate(90deg);
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The backdrop on the console's screen: sky above, two bands of grass below. */
+  .gb-scene {
+    background:
+      linear-gradient(transparent calc(100% - 5rem), #58a048 0) no-repeat,
+      linear-gradient(transparent calc(100% - 5.75rem), #78c060 0) no-repeat,
+      linear-gradient(#90c8f8, #e0f0ff);
+    box-shadow: inset 0 0 12px rgb(20 20 60 / 0.35);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gb-menu-item:is(:hover, :focus-visible) .gb-cursor {
+      animation: gb-nudge 0.8s steps(2) infinite;
+    }
+  }
+}
+
+@keyframes gb-nudge {
+  50% {
+    transform: translateX(4px);
+  }
 }

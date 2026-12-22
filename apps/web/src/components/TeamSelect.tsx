@@ -34,16 +34,14 @@ export function TeamSelect({
     );
 
   return (
-    <main className="mx-auto max-w-5xl p-4 pb-32">
+    <main className="p-4 pb-44">
       <header className="mb-4">
-        <p className="text-sm uppercase tracking-widest text-white/50">{pack.meta.group}</p>
-        <h1 className="text-3xl font-black">{pack.meta.title}</h1>
-        <p className="mt-1 text-white/70">
-          Pick {size} for your crew. The first one you pick leads.
-        </p>
+        <p className="text-lilac">{pack.meta.group}</p>
+        <h1 className="text-3xl">{pack.meta.title}</h1>
+        <p className="mt-1">Pick {size} for your crew. The first one you pick leads.</p>
       </header>
 
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="flex flex-col gap-3">
         {pack.cast.map((c) => {
           const order = picked.indexOf(c.id);
           const on = order >= 0;
@@ -53,44 +51,44 @@ export function TeamSelect({
                 type="button"
                 onClick={() => toggle(c.id)}
                 aria-pressed={on}
-                className={`flex w-full flex-col gap-2 rounded-3xl border-2 bg-panel p-3 text-left transition ${on ? 'border-glow shadow-[0_0_0_3px_rgba(255,207,74,0.25)]' : 'border-line hover:border-white/40'}`}
+                className={`flex w-full flex-col gap-2 gb-frame h-full p-3 text-left ${on ? 'bg-gold shadow-[inset_0_0_0_2px_#fff,0_3px_0_rgb(40_40_72/0.35)]' : 'hover:bg-[#fff4c0]'}`}
               >
                 <div className="flex items-center gap-3">
                   <Avatar member={c} size={56} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-lg font-black">{c.name}</p>
-                    <p className="text-sm text-white/60">{c.friend}</p>
-                    <div className="mt-1 flex gap-1">
+                    <p className="text-lg leading-tight font-bold">{c.name}</p>
+                    <p>{c.friend}</p>
+                    <div className="mt-1 flex flex-wrap gap-1">
                       {c.types.map((t) => (
                         <TypeBadge key={t} type={t} />
                       ))}
                     </div>
                   </div>
                   {on && (
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-glow font-black text-ink">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-ink bg-ember font-bold text-paper">
                       {order + 1}
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-white/75">{c.bio}</p>
+                <p className="text-sm">{c.bio}</p>
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                   {STATS.map((s) => (
                     <div key={s}>
-                      <dt className="flex justify-between text-white/60">
+                      <dt className="flex justify-between">
                         <span>{STAT_LABEL[s]}</span>
                         <span>{c.base[s]}</span>
                       </dt>
-                      <dd className="h-1.5 rounded-full bg-white/10">
+                      <dd className="h-2.5 overflow-hidden rounded-full border-2 border-ink bg-paper">
                         <div
-                          className="h-full rounded-full bg-mint"
+                          className="h-full bg-leaf"
                           style={{ width: `${(100 * c.base[s]) / BASE_MAX}%` }}
                         />
                       </dd>
                     </div>
                   ))}
                 </dl>
-                <p className="text-xs text-white/60">
-                  Signature: <span className="font-bold text-white">{c.signature.name}</span>
+                <p className="mt-auto text-xs">
+                  Signature: <span className="font-bold">{c.signature.name}</span>
                 </p>
               </button>
             </li>
@@ -98,9 +96,9 @@ export function TeamSelect({
         })}
       </ul>
 
-      <footer className="fixed inset-x-0 bottom-0 border-t border-line bg-ink/95 p-3 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-1" role="radiogroup" aria-label="CPU difficulty">
+      <footer className="fixed inset-x-0 bottom-0 mx-auto max-w-phone border-t-4 border-[#241c5c] bg-[#362a80] p-3">
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="CPU difficulty">
             {DIFFICULTIES.map((d) => (
               <button
                 key={d.id}
@@ -108,7 +106,7 @@ export function TeamSelect({
                 role="radio"
                 aria-checked={difficulty === d.id}
                 onClick={() => setDifficulty(d.id)}
-                className={`rounded-full px-3 py-1.5 text-sm font-bold ${difficulty === d.id ? 'bg-white text-ink' : 'bg-panel text-white/70'}`}
+                className={`gb-button ${difficulty === d.id ? 'gb-amber' : 'gb-violet'}`}
               >
                 {d.label}
               </button>
@@ -118,7 +116,7 @@ export function TeamSelect({
             type="button"
             disabled={picked.length !== size}
             onClick={() => onStart(picked, difficulty)}
-            className="rounded-full bg-glow px-6 py-3 font-black text-ink disabled:opacity-40"
+            className="gb-button gb-red text-2xl uppercase"
           >
             {picked.length === size ? 'Battle!' : `Pick ${size - picked.length} more`}
           </button>
