@@ -1,3 +1,4 @@
+import { withBuild } from './you';
 import {
   foundOn,
   GLOW_UP_LEVEL,
@@ -9,7 +10,6 @@ import {
 } from '@crewquest/engine';
 import { lookSchema, STORY_TEXT, type Line, type Look, type Pack, type Person, type SceneId, type Story, type TownLook } from '@crewquest/pack-schema'; // prettier-ignore
 import { z } from 'zod';
-import { withBuild } from './you';
 import { mapIds, mapOf, solid, type Dir, type Exit, type MapId, type Placed, type Role, type Spot } from '../world/maps'; // prettier-ignore
 
 /**
