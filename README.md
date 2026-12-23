@@ -34,9 +34,11 @@ font. The colours and the `gb-` classes are in `apps/web/src/app/globals.css`, a
 `apps/web/src/lib/clerk-appearance.ts` gives Clerk's own forms the same look. The console is our own
 drawing; keep real console names and logos off it.
 
-People are always their own photos, cut out like stand-up cards, in front of pixel-art scenes. A friend
-with no photo is drawn as pixels instead (`apps/web/src/lib/portrait.ts`). The demo crew's faces are
-computer-generated and belong to nobody (`apps/web/public/crew/README.md`).
+In a game, friends are always their own photos, cut out like stand-up cards, in front of pixel-art
+scenes. A friend with no photo is drawn as pixels instead (`apps/web/src/lib/portrait.ts`). The demo
+crew's faces are computer-generated and belong to nobody (`apps/web/public/crew/README.md`). The title
+screen has no photos: its little crew is drawn like story mode's people
+(`apps/web/src/lib/world/title-crew.ts`).
 
 ## How a battle plays
 
