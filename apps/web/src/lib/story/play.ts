@@ -7,8 +7,9 @@ import {
   type CrewMember,
   type Fight,
 } from '@crewquest/engine';
-import { lookSchema, STORY_TEXT, type Line, type Look, type Pack, type Person, type SceneId, type Story, type TownLook } from '@crewquest/pack-schema'; // prettier-ignore
+import { lookSchema, STORY_TEXT, type Line, type Look, type Pack, type Person, type Story } from '@crewquest/pack-schema'; // prettier-ignore
 import { z } from 'zod';
+import type { Setting, StoryPlace } from '../stage/story-places';
 import { mapIds, mapOf, solid, type Dir, type Exit, type MapId, type Placed, type Role, type Spot } from '../world/maps'; // prettier-ignore
 
 /**
@@ -422,12 +423,26 @@ export function keepSave(gameId: string, save: Save | null): void {
   }
 }
 
-/** Where a story battle is fought. */
-export function sceneOf(story: Story, fight: Fight): SceneId {
-  if (fight.kind === 'leader') return story.towns[fight.town].hall.scene;
-  if (fight.kind === 'finalist' || fight.kind === 'champion') return story.final.scene;
-  if (fight.kind === 'rival' && !fight.again) return 'flat';
-  const look = 'road' in fight ? story.towns[fight.road]?.look : story.final.look;
-  const roads: Partial<Record<TownLook, SceneId>> = { seaside: 'beach', woods: 'campsite' };
-  return (look && roads[look]) ?? 'meadow';
+/** Where a story battle is fought, which looks like the part of the map it starts on. */
+export function sceneOf(story: Story, fight: Fight): StoryPlace {
+  const [setting, map] = whereIs(story, fight);
+  return `${setting}-${mapOf(story, map).look}`;
+}
+
+function whereIs(story: Story, fight: Fight): [Setting, MapId] {
+  switch (fight.kind) {
+    case 'found':
+      return ['grass', `road-${fight.road}`];
+    case 'challenger':
+      return ['road', `road-${fight.road}`];
+    case 'rival':
+      // First at the guide's, then on the last road.
+      return fight.again ? ['road', `road-${story.towns.length}`] : ['home', 'guide'];
+    case 'leader':
+      return ['hall', `hall-${fight.town}`];
+    case 'finalist':
+      return ['final', `room-${fight.index}`];
+    case 'champion':
+      return ['final', `room-${story.final.finalists.length}`];
+  }
 }

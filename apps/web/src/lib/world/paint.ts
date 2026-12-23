@@ -38,7 +38,7 @@ const VILLAGE: Palette = {
   hall: '#8c5cc0',
   walls: '#f8f0dc',
 };
-const PALETTES: Record<TownLook, Palette> = {
+export const PALETTES: Record<TownLook, Palette> = {
   village: VILLAGE,
   city: {
     ...VILLAGE,
@@ -283,7 +283,7 @@ function roof(c: Ctx, colour: string, x: number, y: number, w: number, h: number
   }
 }
 
-function building(b: Building, look: TownLook): HTMLCanvasElement {
+export function building(b: Building, look: TownLook): HTMLCanvasElement {
   const p = PALETTES[look];
   const [w, h] = [px(b.w), px(b.h)];
   // Room above for a chimney, and at the side for the shadow.
@@ -376,7 +376,8 @@ function building(b: Building, look: TownLook): HTMLCanvasElement {
   return el;
 }
 
-const FLOORS: Record<TownLook, [string, string, string]> = {
+/** Boards, the joins between them, and the carpet. */
+export const FLOORS: Record<TownLook, [string, string, string]> = {
   village: ['#e0b880', '#c89c64', '#c04c50'],
   city: ['#c8c0cc', '#aca4b4', '#a83c58'],
   seaside: ['#ecd8b0', '#d0b888', '#3c98b8'],

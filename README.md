@@ -81,8 +81,9 @@ character, run `node scripts/icons.ts` in `apps/web`.
 - **Writing one** (`apps/web/src/lib/make/story.ts`) is a separate go from making the game, with its own
   spending limit. The game stays live meanwhile, and gets its story once every line has been checked.
 - **Saves** stay on the phone, one for each game.
-- **Battle scenes** are painted in `apps/web/src/lib/stage`. A new one needs a painter there and an entry in
-  `SCENES`.
+- **Battle scenes** are painted in `apps/web/src/lib/stage`. A story battle looks like the spot on the map
+  where it starts (`sceneOf` in `play.ts` and `story-places.ts`): long grass, the road, the guide's, a
+  leader's hall or the final. Battle mode picks one of `SCENES` at random.
 
 ## Studio sign-in
 

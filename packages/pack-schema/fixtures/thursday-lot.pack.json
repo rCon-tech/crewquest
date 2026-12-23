@@ -758,8 +758,7 @@
           }
         ],
         "hall": {
-          "name": "Crumbleford Branch",
-          "scene": "arena"
+          "name": "Crumbleford Branch"
         },
         "leader": {
           "name": "Linda Tock",
@@ -944,8 +943,7 @@
           }
         ],
         "hall": {
-          "name": "Port Dunk Branch",
-          "scene": "beach"
+          "name": "Port Dunk Branch"
         },
         "leader": {
           "name": "Barry Banks",
@@ -1132,8 +1130,7 @@
           }
         ],
         "hall": {
-          "name": "The Records Room",
-          "scene": "campsite"
+          "name": "The Records Room"
         },
         "leader": {
           "name": "Maud Ledger",
@@ -1316,8 +1313,7 @@
           }
         ],
         "hall": {
-          "name": "The Open Plan",
-          "scene": "flat"
+          "name": "The Open Plan"
         },
         "leader": {
           "name": "Dax Sterling",
@@ -1501,8 +1497,7 @@
           }
         ],
         "hall": {
-          "name": "High Tiffin Branch",
-          "scene": "rooftop"
+          "name": "High Tiffin Branch"
         },
         "leader": {
           "name": "Dame Petra Flint",
@@ -1573,7 +1568,6 @@
       "four": "The Board",
       "look": "business",
       "road": "The Drive",
-      "scene": "club",
       "arrive": [
         {
           "by": "narrator",

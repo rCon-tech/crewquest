@@ -6,6 +6,8 @@ export const STAGE_H = 196;
 
 export type Ctx = CanvasRenderingContext2D;
 export type Point = { x: number; y: number };
+/** Somebody standing on the stage: their chest, the floor at their feet, and how big they look. */
+export type Mark = Point & { floor: number; scale: number };
 
 export function canvas(w: number, h: number): { el: HTMLCanvasElement; ctx: Ctx } {
   const el = document.createElement('canvas');
