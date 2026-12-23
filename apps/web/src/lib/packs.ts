@@ -1,22 +1,24 @@
 import { readPack, type Pack } from '@crewquest/pack-schema';
 import demo from '@crewquest/pack-schema/fixtures/thursday-lot.pack.json';
 
-/** Game ids are unguessable tokens; the demo is the one fixed id. */
+/** Game ids are unguessable tokens; the test game, `demo`, is the one fixed id. */
 export const GAME_ID = /^[a-z0-9-]{4,64}$/;
 
+/** The invented crew is for trying things out on previews and locally. The live site hasn't got it. */
+const hasTestGame = () => process.env.VERCEL_ENV !== 'production';
+
 /**
- * Finds a game's pack on the server: the invented demo crew, or a published game from the
- * database. Only games whose status is ready and whose pack validates are served.
+ * Finds a game's pack on the server: a published game from the database, or the test game. Only games whose status is ready and whose pack validates are served.
  */
 export async function findPack(gameId: string): Promise<unknown | null> {
   if (!GAME_ID.test(gameId)) return null;
-  if (gameId === 'demo') return demo;
+  if (gameId === 'demo') return hasTestGame() ? demo : null;
   const { db, hasDatabase, publishedPack } = await import('@crewquest/db');
   if (!hasDatabase()) return null;
   return publishedPack(db(), gameId);
 }
 
-/** Where the player gets a friend's cut-out photo. The demo crew's are part of the site. */
+/** Where the player gets a friend's cut-out photo. The test game's are part of the site. */
 export const spriteUrl = (gameId: string, file: string) =>
   gameId === 'demo' ? `/crew/${file}` : `/api/games/${gameId}/sprites/${file}`;
 

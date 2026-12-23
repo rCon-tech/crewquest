@@ -55,7 +55,8 @@ export async function confirmAdultAction(_prev: FormState, form: FormData): Prom
   const organiser = await signedInOrganiser();
   if (form.get('adult') !== 'on') return { error: 'Tick the box to carry on.' };
   await confirmAdult(db(), organiser.id);
-  redirect('/studio');
+  // They're new, so they have no games to look at yet.
+  redirect('/studio/new');
 }
 
 export async function createGameAction(_prev: FormState, form: FormData): Promise<FormState> {

@@ -8,13 +8,13 @@ writes is ever run as code, and one shared runtime plays every pack.
 
 ## Layout
 
-| Path                   | What it is                                                                                                                                                                                                                                                      |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/pack-schema` | The content pack: zod schema, name rules, the shared move library, type chart, and a fixture pack of 8 invented friends.                                                                                                                                        |
-| `packages/engine`      | The battle engine (pure and seeded), the CPU, the simulator and the balance gate. Takes a `Ruleset` built from a pack; imports no content.                                                                                                                      |
-| `packages/db`          | Postgres schema and migrations (Drizzle, Neon). Migrations run before every Vercel build using the `DATABASE_URL` Vercel's Neon integration sets; without it they're skipped. After changing `src/schema.ts`, run `pnpm --filter @crewquest/db generate`.       |
-| `apps/web`             | The player (Next.js): `/play/<gameId>` loads a pack, then story mode, or team select and battle mode against the CPU. `/play/demo` is the invented demo crew. The studio (`/studio`) is where an invited organiser signs in and sets up a game and its friends. |
-| `docs/`                | Battle rules and the content policy.                                                                                                                                                                                                                            |
+| Path                   | What it is                                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/pack-schema` | The content pack: zod schema, name rules, the shared move library, type chart, and a fixture pack of 8 invented friends.                                                                                                                                                                                                             |
+| `packages/engine`      | The battle engine (pure and seeded), the CPU, the simulator and the balance gate. Takes a `Ruleset` built from a pack; imports no content.                                                                                                                                                                                           |
+| `packages/db`          | Postgres schema and migrations (Drizzle, Neon). Migrations run before every Vercel build using the `DATABASE_URL` Vercel's Neon integration sets; without it they're skipped. After changing `src/schema.ts`, run `pnpm --filter @crewquest/db generate`.                                                                            |
+| `apps/web`             | The player (Next.js): `/play/<gameId>` loads a pack, then story mode, or team select and battle mode against the CPU. `/play/demo` is a test game with an invented crew: it works locally and on previews, never on the live site. The studio (`/studio`) is where an invited organiser signs in and sets up a game and its friends. |
+| `docs/`                | Battle rules and the content policy.                                                                                                                                                                                                                                                                                                 |
 
 ## Commands
 
@@ -35,8 +35,8 @@ font. The colours and the `gb-` classes are in `apps/web/src/app/globals.css`, a
 drawing; keep real console names and logos off it.
 
 In a game, friends are always their own photos, cut out like stand-up cards, in front of pixel-art
-scenes. A friend with no photo is drawn as pixels instead (`apps/web/src/lib/portrait.ts`). The demo
-crew's faces are computer-generated and belong to nobody (`apps/web/public/crew/README.md`). The title
+scenes. A friend with no photo is drawn as pixels instead (`apps/web/src/lib/portrait.ts`). The test
+game's faces are computer-generated and belong to nobody (`apps/web/public/crew/README.md`). The title
 screen has no photos: its little crew is drawn like story mode's people
 (`apps/web/src/lib/world/title-crew.ts`).
 
@@ -56,8 +56,8 @@ With reduced motion switched on, nothing shakes, flashes or spins.
 ## On a phone
 
 The web app installs to a phone's home screen (`apps/web/src/app/manifest.ts`). A service worker
-(`apps/web/public/sw.js`) saves the home screen and the demo game so they play with no signal. The
-studio and real games are never saved. It only runs in a production build, so to try it use
+(`apps/web/public/sw.js`) saves the home screen and an offline page, so the installed app opens with
+no signal. The studio and games are never saved. It only runs in a production build, so to try it use
 `pnpm --filter @crewquest/web build` and then `start`. The win/loss record lives in the browser's
 own storage (`apps/web/src/lib/record.ts`) and is never sent anywhere. After changing the icon's
 character, run `node scripts/icons.ts` in `apps/web`.
