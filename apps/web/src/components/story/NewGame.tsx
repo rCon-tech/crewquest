@@ -3,37 +3,22 @@
 import type { Look, Story } from '@crewquest/pack-schema';
 import { useState } from 'react';
 import { GUIDE_MAX, NAME_MAX, tidyName, type You } from '@/lib/story/play';
+import { HAIR_COLOURS, lookFor, SKIN, TOPS } from '@/lib/story/you';
 import { MessageBox } from '../MessageBox';
-import { Bust } from './Bust';
+import { Drawn } from './Drawn';
 
-const SKIN = ['#f8d8b8', '#f0c8a0', '#d8a070', '#a86c44', '#704830', '#4c3020'];
 const HAIR: { style: Look['hair']; label: string }[] = [
   { style: 'short', label: 'Short' },
   { style: 'swept', label: 'Swept' },
   { style: 'long', label: 'Long' },
+  { style: 'bob', label: 'Bob' },
+  { style: 'ponytail', label: 'Ponytail' },
+  { style: 'bun', label: 'Bun' },
   { style: 'curly', label: 'Curly' },
   { style: 'quiff', label: 'Quiff' },
   { style: 'buzz', label: 'Buzzed' },
   { style: 'bald', label: 'None' },
 ];
-const HAIR_COLOURS = ['#241814', '#5c3820', '#a86830', '#e8c060', '#d05830', '#b8bcc8', '#8c50c8'];
-const TOPS = ['#d84848', '#3c78d8', '#3ca068', '#f0b030', '#8858c8', '#e878a8', '#38405c'];
-
-const FIRST_LOOK: Look = {
-  skin: SKIN[1],
-  hair: 'short',
-  hairColour: HAIR_COLOURS[1],
-  faceHair: 'none',
-  eyes: 'open',
-  hat: 'none',
-  top: TOPS[0],
-  outer: 'none',
-  neck: 'hood',
-  trousers: '#38405c',
-  shoes: '#e8ecf0',
-  props: [],
-};
-
 type Step = 'name' | 'they' | 'look' | 'guide';
 const STEPS: Step[] = ['name', 'they', 'look', 'guide'];
 const ASKS: Record<Step, string> = {
@@ -46,8 +31,13 @@ const ASKS: Record<Step, string> = {
 /** Who you are, asked while you're still asleep. */
 export function NewGame({ story, onStart }: { story: Story; onStart: (you: You) => void }) {
   const [step, setStep] = useState<Step>('name');
-  const [you, setYou] = useState<You>({ name: '', they: 'they', look: FIRST_LOOK, guide: story.guide.name }); // prettier-ignore
-  const wear = (look: Partial<Look>) => setYou({ ...you, look: { ...you.look, ...look } });
+  const [you, setYou] = useState<You>({ name: '', they: 'they', look: lookFor('they'), guide: story.guide.name }); // prettier-ignore
+  /** What you've chosen for yourself, which stays put if you go back and change the rest. */
+  const [picked, setPicked] = useState<Partial<Look>>({});
+  const wear = (look: Partial<Look>) => {
+    setPicked({ ...picked, ...look });
+    setYou({ ...you, look: { ...you.look, ...look } });
+  };
   const at = STEPS.indexOf(step);
   const ready =
     tidyName(you.name) !== '' && (step !== 'guide' || tidyName(you.guide, GUIDE_MAX) !== '');
@@ -64,8 +54,15 @@ export function NewGame({ story, onStart }: { story: Story; onStart: (you: You) 
         next();
       }}
     >
-      <div className="gb-screen gb-dream relative flex aspect-[10/8] items-end justify-center overflow-hidden">
-        <Bust look={you.look} className="gb-breathe h-[88%] w-auto" />
+      <div
+        className={`gb-screen gb-dream relative flex items-end justify-center overflow-hidden ${step === 'look' ? 'aspect-[10/8]' : 'h-[min(52dvh,32rem)]'}`}
+      >
+        <Drawn
+          look={you.look}
+          crop={step === 'look' ? 'half' : 'full'}
+          mood="warm"
+          className={`gb-breathe w-auto ${step === 'look' ? 'h-[97%]' : 'mb-2 h-[94%]'}`}
+        />
         {tidyName(you.name) && (
           <p className="gb-frame absolute top-2 left-2 px-2 text-lg">{tidyName(you.name)}</p>
         )}
@@ -91,7 +88,7 @@ export function NewGame({ story, onStart }: { story: Story; onStart: (you: You) 
               key={they}
               type="button"
               aria-pressed={you.they === they}
-              onClick={() => setYou({ ...you, they })}
+              onClick={() => setYou({ ...you, they, look: lookFor(they, picked) })}
               className={`gb-button ${you.they === they ? 'gb-amber' : ''}`}
             >
               {{ she: 'She', he: 'He', they: 'They' }[they]}

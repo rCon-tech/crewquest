@@ -1,3 +1,4 @@
+import { withBuild } from './you';
 import {
   foundOn,
   GLOW_UP_LEVEL,
@@ -391,7 +392,7 @@ export function readSave(text: string | null, pack: Pack): Save | null {
   }
   const parsed = saveSchema.safeParse(raw);
   if (!parsed.success) return null;
-  const save = parsed.data as Save;
+  const save = { ...parsed.data, you: withBuild(parsed.data.you) } as Save;
   const { story } = pack;
   if (save.story !== story.id || !mapIds(story).includes(save.map)) return null;
   const ids = save.crew.map((c) => c.id);

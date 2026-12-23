@@ -42,6 +42,7 @@ import {
   type Save,
   type You,
 } from '@/lib/story/play';
+import { lookFor } from '@/lib/story/you';
 import { THING_ART, THING_COLOURS, THING_SIZE } from '@/lib/story/things';
 import { readNotes, readStoryNotes } from '@/lib/studio-input';
 import { mapOf, type MapId } from '@/lib/world/maps';
@@ -52,7 +53,7 @@ if (!parsed.ok || !parsed.pack.story) throw new Error('the demo has no story');
 const { pack } = parsed;
 const story = parsed.pack.story;
 
-const you: You = { name: 'Rowan', they: 'she', look: pack.cast[0].look, guide: 'Nana Pat' };
+const you: You = { name: 'Rowan', they: 'she', look: lookFor('she'), guide: 'Nana Pat' };
 
 /** Plays the whole story, losing each battle once, and calls `see` with everything that happens. */
 function playThrough(starter: string, see: (save: Save, h: Happening) => void): Save {
@@ -171,6 +172,21 @@ describe('playing a story', () => {
     ]) {
       expect(readSave(bad, pack)).toBeNull();
     }
+  });
+
+  it('draws she, he and they differently, and keeps what you picked for yourself', () => {
+    const looks = (['she', 'he', 'they'] as const).map((they) => lookFor(they, { hair: 'curly' }));
+    expect(new Set(looks.map((l) => l.build)).size).toBe(3);
+    for (const look of looks) expect(look.hair).toBe('curly');
+    expect(new Set((['she', 'he', 'they'] as const).map((they) => lookFor(they).hair)).size).toBe(
+      3,
+    );
+  });
+
+  it('gives a player from an older save the build that goes with what they’re called', () => {
+    const { build: _, ...look } = lookFor('he');
+    const old = { ...begin(story, you), you: { ...you, they: 'he', look } };
+    expect(readSave(JSON.stringify(old), pack)?.you.look).toEqual(lookFor('he'));
   });
 
   it('keeps every way on shut until it’s been earned', () => {
