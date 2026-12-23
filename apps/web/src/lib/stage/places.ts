@@ -21,7 +21,7 @@ function fire(c: Ctx, ms: number, x: number, y: number, size: number): void {
   });
 }
 
-export function pub(): Scene {
+export function pub(bottom: number): Scene {
   const back = still((c) => {
     fade(c, ['#4a2430', '#6a3438', '#7c4038'], 0, 0, STAGE_W, HORIZON);
     // Striped wallpaper above dark panelling.
@@ -120,7 +120,7 @@ export function pub(): Scene {
       rect(c, '#c8c8d8', x + 3, 98, 4, 2);
     }
     rect(c, '#e0b048', 60, 126, 116, 1);
-    floor(c, ['#6c4030', '#54302a', '#402424'], '#381e20', 11);
+    floor(c, ['#6c4030', '#54302a', '#402424'], '#381e20', 11, bottom);
   });
   const lamps = [48, 88, 150, 206];
   return {
@@ -146,7 +146,7 @@ export function pub(): Scene {
       }
       // Firelight on the boards.
       c.globalAlpha = 0.16 + 0.05 * Math.sin(ms / 110);
-      for (let y = HORIZON; y < STAGE_H; y += 2) {
+      for (let y = HORIZON; y < bottom; y += 2) {
         const wide = 22 + (y - HORIZON) * 1.1;
         rect(c, '#ff9a4c', 209 - wide, y, wide * 2, 1);
       }
@@ -164,7 +164,7 @@ export function pub(): Scene {
   };
 }
 
-export function flat(): Scene {
+export function flat(bottom: number): Scene {
   let lit: { x: number; y: number; colour: string }[] = [];
   const back = still((c) => {
     fade(c, ['#3a3568', '#4c4480', '#5c5090'], 0, 0, STAGE_W, HORIZON);
@@ -261,7 +261,7 @@ export function flat(): Scene {
     rect(c, '#84543c', 186, 112, 50, 2);
     rect(c, '#100c1c', 190, 78, 42, 30);
     rect(c, '#100c1c', 206, 108, 10, 4);
-    floor(c, ['#a8744c', '#8a5c40', '#6c4434'], '#7a5038', 10);
+    floor(c, ['#a8744c', '#8a5c40', '#6c4434'], '#7a5038', 10, bottom);
     // A rug.
     for (let y = 0; y < 34; y++) {
       const half = 62 * Math.sqrt(1 - ((y - 17) / 17.5) ** 2);
@@ -306,7 +306,7 @@ export function flat(): Scene {
   };
 }
 
-export function beach(): Scene {
+export function beach(bottom: number): Scene {
   const sky = still((c) => {
     fade(c, ['#38a0e8', '#64bcf4', '#98dcfc', '#d4f4fc', '#fff4d8'], 0, 0, STAGE_W, 98);
     disc(c, '#fff8d8', 60, 58, 15);
@@ -337,7 +337,7 @@ export function beach(): Scene {
       const a = (i / 6) * Math.PI;
       line(c, '#e8ecf8', { x: 158 - Math.cos(a) * 13, y: 70 - Math.sin(a) * 13 }, { x: 158 + Math.cos(a) * 13, y: 70 + Math.sin(a) * 13 }); // prettier-ignore
     }
-    fade(c, ['#f8e4a8', '#f4d48c', '#e8bc70'], 0, HORIZON - 4, STAGE_W, STAGE_H - HORIZON + 4);
+    fade(c, ['#f8e4a8', '#f4d48c', '#e8bc70'], 0, HORIZON - 4, STAGE_W, bottom - HORIZON + 4);
     // Beach huts.
     [
       ['#e8604c', '#f8f4e8'],
@@ -358,7 +358,7 @@ export function beach(): Scene {
     });
     const roll = dice(52);
     for (let i = 0; i < 170; i++) {
-      const y = HORIZON + roll() * 66;
+      const y = HORIZON + roll() * (bottom - HORIZON);
       rect(c, roll() > 0.5 ? '#fff4cc' : '#d0a058', roll() * STAGE_W, y, 1 + roll() * 2, 1);
     }
     for (const [x, y] of [
@@ -418,7 +418,7 @@ export function beach(): Scene {
   };
 }
 
-export function campsite(): Scene {
+export function campsite(bottom: number): Scene {
   const pine = (c: Ctx, x: number, base: number, tall: number, colour: string, light: string) => {
     rect(c, '#2a1c28', x - 1, base - 5, 3, 6);
     for (let k = 0; k < tall; k++) {
@@ -456,9 +456,9 @@ export function campsite(): Scene {
     ]) {
       pine(c, x, 131, tall, '#10243c', '#1c4058');
     }
-    fade(c, ['#2c4c44', '#203c3c', '#182c34'], 0, HORIZON, STAGE_W, STAGE_H - HORIZON);
+    fade(c, ['#2c4c44', '#203c3c', '#182c34'], 0, HORIZON, STAGE_W, bottom - HORIZON);
     for (let i = 0; i < 260; i++) {
-      const y = HORIZON + 2 + roll() * 64;
+      const y = HORIZON + 2 + roll() * (bottom - HORIZON - 2);
       rect(c, roll() > 0.6 ? '#4c7850' : '#142830', roll() * STAGE_W, y, 1, 1 + ((y - HORIZON) / 66) * 4); // prettier-ignore
     }
     // A trodden patch round the fire.
@@ -534,7 +534,7 @@ export function campsite(): Scene {
 }
 
 /** A field by a country road, on a day with nothing wrong with it. */
-export function meadow(): Scene {
+export function meadow(bottom: number): Scene {
   const sky = still((c) => {
     fade(c, ['#3c9cf0', '#64b8f8', '#94d4fc', '#c8ecfc', '#f0fcf4'], 0, 0, STAGE_W, HORIZON);
   });
@@ -598,10 +598,10 @@ export function meadow(): Scene {
       disc(c, '#2c8450', x - 1, y - 1, r - 2);
       disc(c, '#54b060', x - 2, y - 3, r - 5);
     }
-    fade(c, ['#90d860', '#74c44c', '#58ac40', '#449838'], 0, HORIZON, STAGE_W, STAGE_H - HORIZON);
+    fade(c, ['#90d860', '#74c44c', '#58ac40', '#449838'], 0, HORIZON, STAGE_W, bottom - HORIZON);
     // Mown stripes, so the ground lies flat.
-    for (let y = HORIZON; y < STAGE_H; y++) {
-      const depth = (y - HORIZON) / (STAGE_H - HORIZON);
+    for (let y = HORIZON; y < bottom; y++) {
+      const depth = (y - HORIZON) / (bottom - HORIZON);
       if (Math.floor(Math.sqrt(depth) * 7) % 2) {
         c.globalAlpha = 0.14;
         rect(c, '#ffffb0', 0, y, STAGE_W, 1);
@@ -610,12 +610,12 @@ export function meadow(): Scene {
     }
     const blades = dice(61);
     for (let i = 0; i < 210; i++) {
-      const y = HORIZON + 4 + blades() * 64;
+      const y = HORIZON + 4 + blades() * (bottom - HORIZON - 4);
       const tall = 1 + ((y - HORIZON) / 68) * 4;
       rect(c, blades() > 0.5 ? '#b4ec70' : '#388430', blades() * STAGE_W, y, 1, tall);
     }
     for (let i = 0; i < 30; i++) {
-      const [x, y] = [blades() * STAGE_W, HORIZON + 8 + blades() * 58];
+      const [x, y] = [blades() * STAGE_W, HORIZON + 8 + blades() * (bottom - HORIZON - 8)];
       const colour = ['#ffffff', '#ffd848', '#f890b8'][i % 3];
       rect(c, colour, x - 1, y, 3, 1);
       rect(c, colour, x, y - 1, 1, 3);
@@ -646,7 +646,7 @@ export function meadow(): Scene {
       for (let x = -4; x < STAGE_W + 4; x += 5) {
         const tall = 6 + roll() * 9;
         const lean = Math.sin(ms / 800 + x / 34) * 3;
-        const foot = { x: x + roll() * 4, y: STAGE_H };
+        const foot = { x: x + roll() * 4, y: bottom };
         line(
           c,
           roll() > 0.5 ? '#2c7434' : '#3c8c3c',
@@ -660,7 +660,7 @@ export function meadow(): Scene {
 }
 
 /** A big hall with a lit floor and every seat taken. */
-export function arena(): Scene {
+export function arena(bottom: number): Scene {
   const colours = ['#f0604c', '#ffc83c', '#4c8cf0', '#58c070', '#f088c0', '#e8ecf8'];
   const back = still((c) => {
     fade(c, ['#0c1030', '#18204c', '#28346c'], 0, 0, STAGE_W, HORIZON);
@@ -675,10 +675,10 @@ export function arena(): Scene {
     rect(c, '#080a1c', 78, 44, 84, 32);
     rect(c, '#5c6cb8', 78, 44, 84, 1);
     fade(c, ['#3458c0', '#5c8cf0', '#94c8ff'], 81, 47, 78, 26);
-    fade(c, ['#5870b8', '#40549c', '#2c3c7c', '#202c60'], 0, HORIZON, STAGE_W, STAGE_H - HORIZON);
+    fade(c, ['#5870b8', '#40549c', '#2c3c7c', '#202c60'], 0, HORIZON, STAGE_W, bottom - HORIZON);
     // Boards running away from you.
     for (let k = -14; k <= 14; k++) {
-      line(c, '#344484', { x: 120 + k * 10, y: HORIZON }, { x: 120 + k * 27, y: STAGE_H });
+      line(c, '#344484', { x: 120 + k * 10, y: HORIZON }, { x: 120 + k * 27, y: bottom });
     }
     for (const r of [30, 29]) ring(c, r === 30 ? '#ffffff' : '#b8c8f8', 120, HORIZON + 34, r, 1);
     rect(c, '#e8f0ff', 0, HORIZON + 33, 90, 2);

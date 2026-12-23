@@ -36,6 +36,7 @@ import {
   peopleHere,
   pickFirst,
   readSave,
+  sceneOf,
   starterOf,
   tidyName,
   type Happening,
@@ -199,6 +200,27 @@ describe('playing a story', () => {
     expect(gate(story, save, way('town-2', 'road-2'))).toBeNull();
     save = { ...save, map: 'room-1' };
     expect(gate(story, save, way('room-1', 'room-2'))).toContain(story.final.finalists[1].name);
+  });
+
+  it('fights each battle in the sort of place it starts in', () => {
+    const { towns, final, home } = story;
+    const last = towns.length;
+    const places: [Fight, string][] = [
+      [{ kind: 'rival', again: false }, `home-${home.look}`],
+      [{ kind: 'rival', again: true }, `road-${final.look}`],
+      [{ kind: 'found', road: last, friend: 'sam' }, `grass-${final.look}`],
+      [{ kind: 'champion' }, `final-${final.look}`],
+      ...final.finalists.map((_, index): [Fight, string] => [
+        { kind: 'finalist', index },
+        `final-${final.look}`,
+      ]),
+      ...towns.flatMap(({ look }, n): [Fight, string][] => [
+        [{ kind: 'found', road: n, friend: 'sam' }, `grass-${look}`],
+        [{ kind: 'challenger', road: n }, `road-${look}`],
+        [{ kind: 'leader', town: n }, `hall-${look}`],
+      ]),
+    ];
+    for (const [fight, place] of places) expect(sceneOf(story, fight)).toBe(place);
   });
 
   it('keeps names short and free of placeholders', () => {

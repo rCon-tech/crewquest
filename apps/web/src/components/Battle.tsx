@@ -14,11 +14,12 @@ import {
   type Entrant,
   type Ruleset,
 } from '@crewquest/engine';
-import type { CastMember, SceneId } from '@crewquest/pack-schema';
+import type { CastMember } from '@crewquest/pack-schema';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { savedSpeed, saveSpeed, type Speed } from '@/lib/battle-speed';
 import { emptyStage, playback, viewOf, type Step } from '@/lib/playback';
 import { saveResult } from '@/lib/record';
+import type { Place } from '@/lib/stage/scenes';
 import { Actions, ChooseReplacement } from './BattleControls';
 import { SidePanel } from './BattleHud';
 import { HomeLink } from './Handheld';
@@ -54,7 +55,7 @@ export function Battle({
   seed: number;
   /** Set when the battle is part of a story. It isn't counted in battle mode's record. */
   story?: {
-    scene: SceneId;
+    scene: Place;
     challenge: string;
     /** The level to show for everyone, by id. */
     levels: ReadonlyMap<string, number>;
@@ -194,7 +195,7 @@ export function Battle({
           onReady={() => setReady(true)}
         />
         <div
-          className={`absolute inset-x-0 top-0 flex gap-2 p-1.5 transition-opacity duration-150 ${versus || closeUp ? 'opacity-0' : ''}`}
+          className={`pointer-events-none absolute inset-0 p-1.5 transition-opacity duration-150 ${versus || closeUp ? 'opacity-0' : ''}`}
         >
           <SidePanel state={state} view={view} side={0} levels={story?.levels} />
           <SidePanel state={state} view={view} side={1} levels={story?.levels} />

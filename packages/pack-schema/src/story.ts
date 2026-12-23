@@ -13,21 +13,6 @@ import { name, slug, text } from './text';
  * word. The maps are drawn by the web app.
  */
 
-/** The painted places a battle can be. `lib/stage/scenes.ts` in the web app draws them. */
-export const SCENES = [
-  'rooftop',
-  'club',
-  'street',
-  'festival',
-  'pub',
-  'flat',
-  'beach',
-  'campsite',
-  'meadow',
-  'arena',
-] as const;
-export type SceneId = (typeof SCENES)[number];
-
 /** What a town and the road into it look like. `lib/world` in the web app draws them. */
 export const TOWN_LOOKS = ['village', 'city', 'seaside', 'woods', 'hills', 'business'] as const;
 export type TownLook = (typeof TOWN_LOOKS)[number];
@@ -113,7 +98,7 @@ export const townSchema = z.object({
   sign: words('line'),
   road: z.object({ name: name(STORY_TEXT.name[1]), challenger: opponentSchema }),
   locals: z.array(personSchema.extend({ says: lines(1, 3) })).length(LOCALS),
-  hall: z.object({ name: name(STORY_TEXT.name[1]), scene: z.enum(SCENES) }),
+  hall: z.object({ name: name(STORY_TEXT.name[1]) }),
   leader: opponentSchema,
   /** What you get for beating the leader. */
   prize: z.object({ icon: z.enum(THINGS), name: name(STORY_TEXT.name[1]) }),
@@ -158,7 +143,6 @@ export const storySchema = z.object({
     four: name(STORY_TEXT.name[1]),
     look: z.enum(TOWN_LOOKS),
     road: name(STORY_TEXT.name[1]),
-    scene: z.enum(SCENES),
     arrive: lines(1, 5),
     finalists: z.array(opponentSchema).length(FINALISTS),
     champion: opponentSchema,

@@ -4,22 +4,9 @@ import type { CastMember } from '@crewquest/pack-schema';
 import { useEffect, useRef } from 'react';
 import type { Cue, View } from '@/lib/playback';
 import { STAGE_H, STAGE_W } from '@/lib/stage/pixels';
-import { SCENES, type SceneId } from '@/lib/stage/scenes';
+import { SCENES, type Place, type SceneId } from '@/lib/stage/scenes';
 import { loadFigure } from '@/lib/stage/sprites';
-import { BattleStage } from '@/lib/stage/stage';
-
-const LIGHT: Record<SceneId, string> = {
-  rooftop: '#ff9a5c',
-  club: '#c04cff',
-  street: '#4a8cff',
-  festival: '#ffe9a8',
-  pub: '#ffb45c',
-  flat: '#ffc890',
-  beach: '#fff0c0',
-  campsite: '#ff9a4c',
-  meadow: '#fff2b0',
-  arena: '#8ab4ff',
-};
+import { BattleStage, paintForBattle } from '@/lib/stage/stage';
 
 export const sceneFor = (seed: number): SceneId => SCENES[Math.abs(seed) % SCENES.length];
 
@@ -36,7 +23,7 @@ export function Stage({
   speed,
   onReady,
 }: {
-  scene: SceneId;
+  scene: Place;
   teams: [CastMember[], CastMember[]];
   view: View;
   cue: Cue | null;
@@ -59,7 +46,8 @@ export function Stage({
     let live = true;
     let request = 0;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const load = (team: CastMember[]) => Promise.all(team.map((m) => loadFigure(m, LIGHT[scene])));
+    const painted = paintForBattle(scene);
+    const load = (team: CastMember[]) => Promise.all(team.map((m) => loadFigure(m, painted.light)));
     Promise.all([
       load(teams[0]),
       load(teams[1]),
@@ -67,7 +55,7 @@ export function Stage({
       document.fonts.load('32px "Jersey 10"').catch(() => null),
     ]).then(([mine, theirs]) => {
       if (!live) return;
-      const stage = new BattleStage(scene, [mine, theirs], calm);
+      const stage = new BattleStage(painted, [mine, theirs], calm);
       ready.current();
       let last = performance.now();
       let ms = 0;

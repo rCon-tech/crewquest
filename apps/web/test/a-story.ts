@@ -1,4 +1,4 @@
-import { FINALISTS, LOCALS, SCENES, TOWNS } from '@crewquest/pack-schema';
+import { FINALISTS, LOCALS, TOWNS } from '@crewquest/pack-schema';
 import type { Plan, WrittenFinale, WrittenStart, WrittenTown } from '@/lib/make/story-parts';
 
 /** What Claude might answer when it's asked for each part of a story. */
@@ -46,7 +46,6 @@ export const aPlan = (change: (p: Plan) => void = () => {}): Plan =>
         road: `Road ${i + 1}`,
         challenger: opponent(`Walker ${i + 1}`, 1),
         hall: `Hall ${i + 1}`,
-        scene: SCENES[i],
         leader: opponent(`Leader ${i + 1}`, 2),
         prize: { icon: 'cup' as const, name: `Spoon ${i + 1}` },
         happens: 'Trouble.',
@@ -56,7 +55,6 @@ export const aPlan = (change: (p: Plan) => void = () => {}): Plan =>
         four: 'The Committee',
         look: 'business',
         road: 'The Last Road',
-        scene: 'arena',
         finalists: Array.from({ length: FINALISTS }, (_, i) => opponent(`Member ${i + 1}`, 3)),
         champion: opponent('Uncle Des', 1),
       },

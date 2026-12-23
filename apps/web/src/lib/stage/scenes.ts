@@ -1,17 +1,35 @@
-import { SCENES, type SceneId } from '@crewquest/pack-schema';
 import { arena, beach, campsite, flat, meadow, pub } from './places';
 import { floor, HORIZON, skyline, still, type Scene } from './set';
+import { paintStoryPlace, type StoryPlace } from './story-places';
 import { canvas, dice, disc, dither, fade, glow, lerp, line, mix, rect, ring, STAGE_H, STAGE_W, type Ctx } from './pixels'; // prettier-ignore
 
 /**
  * The places battles and stories happen. Each paints its still parts once and then only the moving
- * parts each frame. The four here are for a night out; `places.ts` has the rest.
+ * parts each frame. The four here are for a night out; `places.ts` has the rest, and
+ * `story-places.ts` has the ones on a story's map.
  */
+export const SCENES = [
+  'rooftop',
+  'club',
+  'street',
+  'festival',
+  'pub',
+  'flat',
+  'beach',
+  'campsite',
+  'meadow',
+  'arena',
+] as const;
+export type SceneId = (typeof SCENES)[number];
 
-export { SCENES, type SceneId };
+/** Anywhere a battle can be: one of the painted scenes, or a place on a story's map. */
+export type Place = SceneId | StoryPlace;
 
-export function paintScene(id: SceneId): Scene {
-  return PAINTERS[id]();
+/** `bottom` is how far down the floor goes. */
+export function paintScene(place: Place, bottom = STAGE_H): Scene {
+  return place in PAINTERS
+    ? PAINTERS[place as SceneId](bottom)
+    : paintStoryPlace(place as StoryPlace, bottom);
 }
 
 /** Heads and raised arms, seen from behind and bobbing to the music. */
@@ -43,7 +61,7 @@ function crowd(c: Ctx, ms: number, seed: number, y: number, colour: string, rim:
   }
 }
 
-function rooftop(): Scene {
+function rooftop(bottom: number): Scene {
   let windows: { x: number; y: number; colour: string }[] = [];
   const sky = still((c) => {
     fade(
@@ -82,7 +100,7 @@ function rooftop(): Scene {
   const town = still((c) => {
     skyline(c, 21, { base: HORIZON, low: 22, high: 52, colour: '#a8497e', edge: '#c25a82', lit: ['#ffcf7a', '#f58c6c'] }); // prettier-ignore
     windows = skyline(c, 8, { base: HORIZON, low: 14, high: 62, colour: '#4a2a68', edge: '#693a80', lit: ['#ffe08a', '#ffb35c', '#8ad8ff'] }); // prettier-ignore
-    floor(c, ['#5a4478', '#4a3868', '#3a2c58'], '#33264f', 9);
+    floor(c, ['#5a4478', '#4a3868', '#3a2c58'], '#33264f', 9, bottom);
     // A low wall with a lit top.
     rect(c, '#2c2148', 0, HORIZON - 9, STAGE_W, 11);
     rect(c, '#7a5a96', 0, HORIZON - 9, STAGE_W, 2);
@@ -136,7 +154,7 @@ function rooftop(): Scene {
   };
 }
 
-function club(): Scene {
+function club(bottom: number): Scene {
   const back = still((c) => {
     fade(c, ['#0d0822', '#1c0f40', '#2f1560', '#4c1c74'], 0, 0, STAGE_W, HORIZON);
     // Truss.
@@ -167,7 +185,7 @@ function club(): Scene {
   const beam = (c: Ctx, x: number, colour: string, swing: number) => {
     c.globalAlpha = 0.55;
     c.fillStyle = colour;
-    for (let y = 58; y < STAGE_H - 24; y++) {
+    for (let y = 58; y < bottom - 24; y++) {
       const along = y - 58;
       const mid = x + swing * along;
       const half = 1 + along * 0.11;
@@ -238,7 +256,7 @@ function club(): Scene {
       }
       crowd(c, ms, 5, 117, '#120a2a', '#a040c8');
       // Lit dance floor.
-      const tall = STAGE_H - HORIZON;
+      const tall = bottom - HORIZON;
       const colours = ['#e0389a', '#3a6cf0', '#7a34d8', '#28b8c8'];
       const step = Math.floor(ms / 520);
       for (let y = 0; y < tall; y++) {
@@ -300,7 +318,7 @@ function sign(c: Ctx, text: string, x: number, y: number, colour: string, scale 
   });
 }
 
-function street(): Scene {
+function street(bottom: number): Scene {
   const signs = [
     { text: 'CHIPS', x: 10, y: 74, colour: '#ffd23e', scale: 2 },
     { text: 'KARAOKE', x: 63, y: 66, colour: '#ff4f9a', scale: 2 },
@@ -342,7 +360,7 @@ function street(): Scene {
       disc(c, '#3a2040', x, 112 + roll() * 2, 3);
       rect(c, '#3a2040', x - 4, 116, 8, 6);
     }
-    fade(c, ['#2c3458', '#20284a', '#161c3a'], 0, HORIZON, STAGE_W, STAGE_H - HORIZON);
+    fade(c, ['#2c3458', '#20284a', '#161c3a'], 0, HORIZON, STAGE_W, bottom - HORIZON);
     rect(c, '#5a648c', 0, HORIZON, STAGE_W, 2);
     rect(c, '#3c466e', 0, HORIZON + 2, STAGE_W, 5);
     rect(c, '#101530', 0, HORIZON + 7, STAGE_W, 1);
@@ -384,14 +402,14 @@ function street(): Scene {
           c.globalAlpha = 1;
         }
       }
-      for (let y = HORIZON + 8; y < STAGE_H; y++) {
+      for (let y = HORIZON + 8; y < bottom; y++) {
         const sway = Math.round(Math.sin(ms / 260 + y * 0.6) * ((y - HORIZON) / 26));
         c.drawImage(wet, 0, y, STAGE_W, 1, sway, y, STAGE_W, 1);
       }
       const roll = dice(Math.floor(ms / 130));
       for (let i = 0; i < 14; i++) {
         const x = roll() * STAGE_W;
-        const y = HORIZON + 10 + roll() * 54;
+        const y = HORIZON + 10 + roll() * (bottom - HORIZON - 10);
         rect(c, '#9ab4e8', x - 2, y, 1, 1);
         rect(c, '#c8dcff', x, y - 1, 1, 1);
         rect(c, '#9ab4e8', x + 2, y, 1, 1);
@@ -406,7 +424,7 @@ function street(): Scene {
   };
 }
 
-function festival(): Scene {
+function festival(bottom: number): Scene {
   const wheel = { x: 47, y: 86, r: 33 };
   const sky = still((c) => {
     fade(c, ['#2f7fe0', '#4f9ff0', '#7cc0fa', '#b4e2ff', '#eafaff'], 0, 0, STAGE_W, HORIZON);
@@ -473,16 +491,16 @@ function festival(): Scene {
     rect(c, '#14102c', 163, 98, 10, 22);
     rect(c, '#14102c', 221, 98, 10, 22);
     rect(c, '#7a5a3c', 158, 120, 78, 4);
-    fade(c, ['#7cc850', '#5cae40', '#469638', '#388430'], 0, HORIZON, STAGE_W, STAGE_H - HORIZON);
+    fade(c, ['#7cc850', '#5cae40', '#469638', '#388430'], 0, HORIZON, STAGE_W, bottom - HORIZON);
     const blades = dice(14);
     for (let i = 0; i < 230; i++) {
-      const y = HORIZON + 5 + blades() * 62;
+      const y = HORIZON + 5 + blades() * (bottom - HORIZON - 5);
       const tall = 1 + ((y - HORIZON) / 68) * 3;
       rect(c, blades() > 0.5 ? '#a4e068' : '#33782c', blades() * STAGE_W, y, 1, tall);
     }
     for (let i = 0; i < 26; i++) {
       const x = blades() * STAGE_W;
-      const y = HORIZON + 8 + blades() * 56;
+      const y = HORIZON + 8 + blades() * (bottom - HORIZON - 8);
       const colour = blades() > 0.5 ? '#fff4b0' : '#ffb0d0';
       rect(c, colour, x - 1, y, 3, 1);
       rect(c, colour, x, y - 1, 1, 3);
@@ -538,7 +556,7 @@ function festival(): Scene {
   };
 }
 
-const PAINTERS: Record<SceneId, () => Scene> = {
+const PAINTERS: Record<SceneId, (bottom: number) => Scene> = {
   rooftop,
   club,
   street,
