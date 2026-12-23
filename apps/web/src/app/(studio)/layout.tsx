@@ -2,6 +2,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata } from 'next';
 import { Handheld } from '@/components/Handheld';
 import { clerkAppearance } from '@/lib/clerk-appearance';
+import { clerkWords } from '@/lib/clerk-words';
 import { studioReady } from '@/lib/studio-config';
 
 export const metadata: Metadata = { title: 'CrewQuest studio' };
@@ -24,6 +25,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
   return (
     <ClerkProvider
       appearance={clerkAppearance}
+      localization={clerkWords}
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
       signInFallbackRedirectUrl="/studio"
