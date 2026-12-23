@@ -1,4 +1,5 @@
 import { isQuarantined, photoReason, PHOTOS_MAX, type Friend, type Photo } from '@crewquest/db';
+import Link from 'next/link';
 import { recheckPhotoAction, removePhotoAction, uploadPhotoAction } from '@/lib/studio-actions';
 import { PhotoUpload } from './PhotoUpload';
 import { PhotoStatus } from './Status';
@@ -9,12 +10,15 @@ export function FriendPhotos({
   friend,
   photos,
   missing,
+  reviewer,
 }: {
   gameId: string;
   friend: Friend;
   photos: Photo[];
   /** Settings that photos need and this deployment lacks. */
   missing: string[];
+  /** Whether the organiser also decides flagged photos. */
+  reviewer: boolean;
 }) {
   const uploads = missing.length === 0;
   if (friend.drawnOnly) return <p>We’ll draw {friend.displayName} without a photo.</p>;
@@ -39,9 +43,17 @@ export function FriendPhotos({
               <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
                 <PhotoStatus status={p.check} />
                 {p.check === 'rejected' && <p>{photoReason(p)}</p>}
-                {p.check === 'flagged' && (
-                  <p>A person needs to look at this one. It can take up to 3 days.</p>
-                )}
+                {p.check === 'flagged' &&
+                  (reviewer ? (
+                    <>
+                      <p>Claude wasn’t sure about this one, so it’s your call.</p>
+                      <Link href="/studio/review" className="gb-button gb-amber">
+                        Review it
+                      </Link>
+                    </>
+                  ) : (
+                    <p>A person needs to look at this one. It can take up to 3 days.</p>
+                  ))}
                 <div className="flex flex-wrap gap-x-3">
                   {p.check === 'pending' && uploads && (
                     <form action={recheckPhotoAction.bind(null, gameId, p.id)}>

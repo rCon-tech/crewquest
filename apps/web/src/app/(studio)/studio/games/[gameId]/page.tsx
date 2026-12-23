@@ -16,7 +16,7 @@ import { Opener } from '@/components/studio/Opener';
 import { FriendFields, GameFields } from '@/components/studio/fields';
 import { nextStep } from '@/lib/next-step';
 import { FriendReady, GameStatus } from '@/components/studio/Status';
-import { requireOrganiser } from '@/lib/organiser';
+import { isReviewer, requireOrganiser } from '@/lib/organiser';
 import { missingPhotoSettings } from '@/lib/photos';
 import {
   addFriendAction,
@@ -99,6 +99,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                       friend={f}
                       photos={photos.filter((p) => p.friendId === f.id)}
                       missing={missing}
+                      reviewer={isReviewer(organiser)}
                     />
                     <Form
                       action={updateFriendAction.bind(null, game.id, f.id)}
