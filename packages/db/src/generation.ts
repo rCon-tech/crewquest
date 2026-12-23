@@ -2,7 +2,7 @@ import { parsePack, type Pack, type Story } from '@crewquest/pack-schema';
 import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import type { AnyDb } from './games';
 import * as schema from './schema';
-import { EDITABLE_STATUSES } from './studio';
+import { EDITABLE_STATUSES, type Game } from './studio';
 
 /**
  * Runs that make a game, and what they cost. A run counts as its whole limit until it ends, and a
@@ -120,23 +120,39 @@ export async function publishRun(
   await endRun(db, runId, 'succeeded', null);
 }
 
+type Limits = { runUsd: number; monthUsd: number };
+
 /** Opens a run to write a live game's story. The game isn't locked, so people can go on playing it. */
-export async function startStoryRun(
+export const startStoryRun = (db: AnyDb, organiserId: string, gameId: string, limits: Limits) =>
+  startSideRun(db, organiserId, gameId, 'story', ['ready'], limits);
+
+/** Opens a run to read a file about the group, while the game can still be changed. */
+export const startReadRun = (db: AnyDb, organiserId: string, gameId: string, limits: Limits) =>
+  startSideRun(db, organiserId, gameId, 'read', EDITABLE_STATUSES, limits);
+
+/** Opens a run that doesn't lock the game. Only one of a kind goes at a time. */
+async function startSideRun(
   db: AnyDb,
   organiserId: string,
   gameId: string,
-  limits: { runUsd: number; monthUsd: number },
+  kind: 'story' | 'read',
+  statuses: Game['status'][],
+  limits: Limits,
 ): Promise<StartRunResult> {
   const [run] = await db
     .insert(generationRuns)
-    .values({ gameId, organiserId, kind: 'story', limitUsd: String(limits.runUsd) })
+    .values({ gameId, organiserId, kind, limitUsd: String(limits.runUsd) })
     .returning({ id: generationRuns.id });
   const undo = () => db.delete(generationRuns).where(eq(generationRuns.id, run.id));
   const live = await db
     .select({ id: games.id })
     .from(games)
     .where(
-      and(eq(games.id, gameId), eq(games.organiserId, organiserId), eq(games.status, 'ready')),
+      and(
+        eq(games.id, gameId),
+        eq(games.organiserId, organiserId),
+        inArray(games.status, statuses),
+      ),
     );
   // Counted with this one already in, so of two presses at once at most one goes ahead.
   const going = await db
@@ -145,7 +161,7 @@ export async function startStoryRun(
     .where(
       and(
         eq(generationRuns.gameId, gameId),
-        eq(generationRuns.kind, 'story'),
+        eq(generationRuns.kind, kind),
         eq(generationRuns.status, 'running'),
       ),
     );
@@ -160,8 +176,8 @@ export async function startStoryRun(
   return { ok: true, runId: run.id };
 }
 
-/** Ends a story run that didn't work. The game is as it was. */
-export const failStoryRun = (db: AnyDb, runId: string, error: string) =>
+/** Ends a run that didn't lock the game and didn't work. The game is as it was. */
+export const failSideRun = (db: AnyDb, runId: string, error: string) =>
   endRun(db, runId, 'failed', error);
 
 /** Adds a story to the version of the game it was written for, replacing any it had. */
@@ -208,6 +224,44 @@ export async function saveStoryNotes(db: AnyDb, gameId: string, body: string): P
   if (body) await db.insert(contextDocs).values({ gameId, kind: STORY_NOTES, body });
 }
 
+const DRAFT = 'draft' as const;
+const isDraft = (gameId: string) =>
+  and(eq(contextDocs.gameId, gameId), eq(contextDocs.kind, DRAFT));
+
+/** Ends a run that read a file, keeping what Claude found for the organiser to look through. */
+export async function saveDraft(
+  db: AnyDb,
+  runId: string,
+  gameId: string,
+  draft: unknown,
+): Promise<void> {
+  await db.delete(contextDocs).where(isDraft(gameId));
+  await db.insert(contextDocs).values({ gameId, kind: DRAFT, body: JSON.stringify(draft) });
+  await endRun(db, runId, 'succeeded', null);
+}
+
+/** What Claude found, if it's still waiting to be looked at. The caller has checked who owns the game. */
+export async function waitingDraft(
+  db: AnyDb,
+  gameId: string,
+): Promise<{ id: string; draft: unknown } | null> {
+  const [row] = await db
+    .select({ id: contextDocs.id, body: contextDocs.body })
+    .from(contextDocs)
+    .where(isDraft(gameId))
+    .limit(1);
+  return row ? { id: row.id, draft: JSON.parse(row.body ?? 'null') } : null;
+}
+
+/** Deletes a draft. False if it had already gone, so that it can't be used twice. */
+export async function deleteDraft(db: AnyDb, gameId: string, draftId: string): Promise<boolean> {
+  const rows = await db
+    .delete(contextDocs)
+    .where(and(isDraft(gameId), eq(contextDocs.id, draftId)))
+    .returning({ id: contextDocs.id });
+  return rows.length > 0;
+}
+
 /** Closes runs that died part-way, so their games can be tried again. */
 export async function endDeadRuns(db: AnyDb, now = new Date()): Promise<void> {
   const dead = await db
@@ -225,7 +279,9 @@ export async function endDeadRuns(db: AnyDb, now = new Date()): Promise<void> {
     );
   const error = 'It took too long and stopped. Try again: it carries on from what it had finished.';
   for (const run of dead) {
-    if (run.kind === 'story') await failStoryRun(db, run.id, error);
+    if (run.kind === 'read') {
+      await failSideRun(db, run.id, 'It took too long and stopped. Please add the file again.');
+    } else if (run.kind === 'story') await failSideRun(db, run.id, error);
     else await failRun(db, run.id, run.gameId, 'failed', error);
   }
 }

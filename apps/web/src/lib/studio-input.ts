@@ -1,6 +1,7 @@
 import type { FriendInput, GameInput } from '@crewquest/db';
-import { metaSchema, nameProblems } from '@crewquest/pack-schema';
+import { CAST_MAX, metaSchema, nameProblems } from '@crewquest/pack-schema';
 import { z } from 'zod';
+import { CONTEXT_MAX } from './context/open';
 
 /** Checks what an organiser types before it reaches the database. */
 
@@ -47,6 +48,15 @@ const fail = (error: string) => ({ ok: false as const, error });
 function field(form: FormData, name: string): string {
   const value = form.get(name);
   return typeof value === 'string' ? value.trim() : '';
+}
+
+/** The fields of a form whose names start with something, without that start. */
+export function partOf(form: FormData, prefix: string): FormData {
+  const part = new FormData();
+  for (const [name, value] of form) {
+    if (name.startsWith(prefix)) part.append(name.slice(prefix.length), value);
+  }
+  return part;
 }
 
 export function readGame(form: FormData): Checked<GameInput> {
@@ -161,3 +171,28 @@ export function readNotes(saved: string): StoryNotes {
   }
   return { setting: '', leaders: '', guide: '', more: saved };
 }
+
+/** What's sent to be read, once the organiser's own device has opened and cleaned the file. */
+export const sourceSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('notes'), text: z.string().min(1).max(CONTEXT_MAX) }),
+  z.object({
+    kind: z.literal('chat'),
+    text: z
+      .string()
+      .min(1)
+      .max(CONTEXT_MAX)
+      .regex(/^(?:(?:\d+: .*|…)(?:\n|$))+$/),
+    people: z
+      .array(
+        z.object({
+          friendId: z.uuid().nullable(),
+          name: z.string().trim().min(1).max(FRIEND_NAME_MAX),
+          often: z.array(z.string().max(60)).max(8),
+        }),
+      )
+      .min(1)
+      .max(CAST_MAX),
+    /** The organiser has said that everyone picked is happy with this. */
+    agreed: z.literal(true),
+  }),
+]);

@@ -2,10 +2,11 @@ import Link from 'next/link';
 import { STORY_LIMIT_USD } from '@/lib/make/cost';
 import { dollars } from '@/lib/make/progress';
 import { makeStoryAction } from '@/lib/studio-actions';
-import { readNotes, STORY_PROMPTS } from '@/lib/studio-input';
+import { readNotes } from '@/lib/studio-input';
 import { Form } from './Form';
 import { BeingMade } from './MakeGame';
 import { Opener } from './Opener';
+import { StoryFields } from './fields';
 
 /** A live game's story: asking for one, waiting for it, and playing it. */
 export function MakeStory({
@@ -29,7 +30,6 @@ export function MakeStory({
 }) {
   if (run?.status === 'running') return <BeingMade title="Writing your story" step={run.step} />;
   const problem = run?.status === 'failed' ? run.error : null;
-  const answers = readNotes(notes);
   const ask = !hasKey ? (
     <p>This version of the site is missing ANTHROPIC_API_KEY, so stories can’t be written yet.</p>
   ) : spentUsd + STORY_LIMIT_USD > limitUsd ? (
@@ -40,20 +40,7 @@ export function MakeStory({
       submit={problem ? 'Try again' : title ? 'Write a new story' : 'Write the story'}
       pendingText="Starting…"
     >
-      {STORY_PROMPTS.map(({ id, label, hint, example, max }) => (
-        <label key={id} className="flex flex-col gap-1">
-          <span className="font-bold">{label}</span>
-          <span className="text-slate">{hint}</span>
-          <textarea
-            name={id}
-            rows={id === 'guide' ? 1 : 3}
-            maxLength={max}
-            defaultValue={answers[id]}
-            placeholder={example}
-            className="gb-input"
-          />
-        </label>
-      ))}
+      <StoryFields answers={readNotes(notes)} />
       <p className="text-slate">
         Leave out surnames and what company it is. Anything you skip, Claude makes up.
       </p>

@@ -12,6 +12,9 @@ export const RUN_LIMIT_USD = 3;
 /** The same for writing a game's story, which is a go of its own. */
 export const STORY_LIMIT_USD = 3;
 
+/** The same for reading a file about the group. */
+export const READ_LIMIT_USD = 2;
+
 const DEFAULT_MONTH_LIMIT_USD = 20;
 
 /** The most all games together can spend in a calendar month. GENERATION_MONTHLY_LIMIT_USD changes it. */

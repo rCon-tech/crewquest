@@ -143,14 +143,18 @@ export const photos = pgTable(
   (t) => [index('photos_friend_idx').on(t.friendId)],
 );
 
-/** The context document or questionnaire answers for a game. */
+/**
+ * What we know about a group besides its friends. `questionnaire` is what the organiser wants in the
+ * story. `draft` is what Claude found in a file they added, waiting for them to look through it. The
+ * file itself is never kept.
+ */
 export const contextDocs = pgTable('context_docs', {
   id: uuid('id').primaryKey().defaultRandom(),
   gameId: text('game_id')
     .notNull()
     .references(() => games.id, { onDelete: 'cascade' }),
-  kind: text('kind', { enum: ['text', 'file', 'questionnaire'] }).notNull(),
-  /** Pasted text or questionnaire answers. Files live in storage under storageKey. */
+  kind: text('kind', { enum: ['text', 'file', 'questionnaire', 'draft'] }).notNull(),
+  /** The answers, or the draft, as JSON. */
   body: text('body'),
   storageKey: text('storage_key'),
   check: checkStatusEnum('check').notNull().default('pending'),
@@ -186,7 +190,7 @@ export const reviewFlags = pgTable(
 );
 
 /**
- * One go at making a game or its story. Kept when the game is deleted, so what Claude has cost this month stays
+ * One go at making a game or its story, or at reading a file about the group. Kept when the game is deleted, so what Claude has cost this month stays
  * right, which is why the ids here aren't foreign keys. Holds nothing about anyone in the game.
  */
 export const generationRuns = pgTable(
@@ -196,7 +200,7 @@ export const generationRuns = pgTable(
     gameId: text('game_id').notNull(),
     organiserId: uuid('organiser_id').notNull(),
     /** A story is written after its game is live, and the game stays live meanwhile. */
-    kind: text('kind', { enum: ['game', 'story'] })
+    kind: text('kind', { enum: ['game', 'story', 'read'] })
       .notNull()
       .default('game'),
     status: runStatusEnum('status').notNull().default('running'),

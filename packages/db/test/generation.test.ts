@@ -5,12 +5,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   addFriend,
   createGame,
+  deleteDraft,
   deleteGame,
   endDeadRuns,
   ensureOrganiser,
   failRun,
   finishStep,
   gameWithFriends,
+  generationBlockers,
   latestRun,
   monthSpend,
   newGameId,
@@ -19,10 +21,15 @@ import {
   removeFriend,
   reopenGame,
   RUN_DEAD_AFTER_MS,
+  saveDraft,
   savedStep,
+  saveStoryNotes,
   schema,
+  startReadRun,
   startRun,
   startStep,
+  storyNotes,
+  waitingDraft,
 } from '../src';
 import { memoryDb } from './memory';
 
@@ -152,4 +159,31 @@ it('keeps finished work for another try, until a friend is removed', async () =>
   await removeFriend(db, s.o.id, s.id, friend.id);
   expect(await savedStep(db, s.id, 'write', 'k')).toBeUndefined();
   expect(await monthSpend(db)).toBe(0.42);
+});
+
+it('reads a file without locking the game, one at a time, and holds the game until it’s looked at', async () => {
+  const s = await setUp();
+  const run = await startReadRun(db, s.o.id, s.id, LIMITS);
+  if (!run.ok) throw new Error(run.why);
+  expect(await s.status()).toBe('draft');
+  expect((await startReadRun(db, s.o.id, s.id, LIMITS)).ok).toBe(false);
+  expect((await startReadRun(db, (await setUp()).o.id, s.id, LIMITS)).ok).toBe(false);
+
+  // What's wanted in the story never holds a game up.
+  await saveStoryNotes(db, s.id, 'notes');
+  const waiting = { kind: 'draft_waiting' };
+  expect(await generationBlockers(db, s.id)).not.toContainEqual(waiting);
+  await saveDraft(db, run.runId, s.id, { hello: 'you' });
+  expect(await generationBlockers(db, s.id)).toContainEqual(waiting);
+  const { id, draft } = (await waitingDraft(db, s.id))!;
+  expect(draft).toEqual({ hello: 'you' });
+  expect(await deleteDraft(db, s.id, id)).toBe(true);
+  expect(await deleteDraft(db, s.id, id)).toBe(false);
+  expect(await storyNotes(db, s.id)).toBe('notes');
+
+  // One that dies leaves the game as it was.
+  expect((await startReadRun(db, s.o.id, s.id, LIMITS)).ok).toBe(true);
+  await endDeadRuns(db, new Date(Date.now() + RUN_DEAD_AFTER_MS + 1000));
+  expect((await latestRun(db, s.id, 'read'))!.run.error).toMatch(/add the file again/);
+  expect(await s.status()).toBe('draft');
 });
