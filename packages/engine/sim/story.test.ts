@@ -3,13 +3,14 @@ import { friendsAt, parsePack } from '@crewquest/pack-schema';
 import fixture from '@crewquest/pack-schema/fixtures/thursday-lot.pack.json';
 import { buildRuleset, simulateBattle, storyBattle, storyRules, type Fight } from '../src';
 
-const BATTLES = Number(process.env.SIM_BATTLES ?? 200);
+/** For each friend at each battle, which comes to over 20,000 in all. */
+const BATTLES = 200;
 
 /**
  * Plays every battle of the demo story as every friend, picking a crew at random from whoever is back
  * by then. The Normal CPU slips up half the time, so a person should do better than it does here.
  */
-it('every battle in a story can be won, and is worth fighting', () => {
+it('every battle in a story can be won, and is worth fighting', async () => {
   const parsed = parsePack(fixture);
   if (!parsed.ok || !parsed.pack.story) throw new Error('no story');
   const { pack } = parsed;
@@ -20,6 +21,8 @@ it('every battle in a story can be won, and is worth fighting', () => {
   let turns = 0;
   let played = 0;
   for (const { id: me } of pack.cast) {
+    // Vitest gives up on a test that never lets it get a word in.
+    await new Promise((done) => setImmediate(done));
     const crew = [...new Set([me, story.companion])];
     story.stops.forEach((stop, at) => {
       const glowing = at === story.stops.length - 1;
