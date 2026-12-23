@@ -4,6 +4,8 @@ export function progressText(step: string | null): string {
   if (step === 'story:plan') return 'Working out who, where and why…';
   if (step?.startsWith('story:')) return 'Writing the towns and everyone in them…';
   switch (step) {
+    case 'read':
+      return 'Looking for what makes your group your group…';
     case 'write':
       return 'Writing your characters…';
     case 'check':

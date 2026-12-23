@@ -27,8 +27,8 @@ doc.
 - People who aren't in the game, such as a stranger clearly in the shot.
 - Photos showing weapons, drug use or self-harm.
 - Harassment of a specific person, including a friend in the game.
-- Personal data such as addresses, phone numbers, workplaces or health details in the context
-  document.
+- Personal data such as addresses, phone numbers, company names or health details. What people do at
+  work, and first names of people there such as managers, can be used in the story.
 
 ## Allowed with care
 
@@ -38,6 +38,17 @@ doc.
   protected characteristics, is never sexual, and never crosses a friend's off-limits list. The
   organiser picks a tone: gentle, cheeky or roast.
 - Each friend's off-limits list is always respected, in every tone.
+
+## Word files and WhatsApp chats
+
+- The file stays on the organiser's device. Phone numbers, emails, postcodes and links are taken out
+  before its words are sent to Claude. Street addresses and names inside messages can't be spotted
+  this way, so Claude is told to leave them out.
+- From a chat, only messages from people the organiser picks are sent. The organiser confirms that each
+  of them is 18 or over and happy with it.
+- We never save the words. Anthropic can keep what Claude reads for up to 30 days.
+- Claude is told to leave out health, relationships, money, beliefs and anything said in confidence. The
+  organiser checks and can change every answer before it's used.
 
 ## Photos
 

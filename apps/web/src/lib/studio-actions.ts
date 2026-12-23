@@ -6,6 +6,7 @@ import {
   createGame,
   db,
   decidePhoto,
+  deleteDraft,
   deleteGame,
   flaggedPhoto,
   gamePhotos,
@@ -18,23 +19,27 @@ import {
   removeFriend,
   reopenGame,
   saveStoryNotes,
+  startReadRun,
   startRun,
   startStoryRun,
   updateFriend,
   updateGame,
+  waitingDraft,
+  type FriendInput,
 } from '@crewquest/db';
 import { CAST_MAX } from '@crewquest/pack-schema';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
-import { monthLimitUsd, RUN_LIMIT_USD, STORY_LIMIT_USD } from './make/cost';
+import { monthLimitUsd, READ_LIMIT_USD, RUN_LIMIT_USD, STORY_LIMIT_USD } from './make/cost';
+import { readContext, type Draft, type Source } from './make/read';
 import { makeGame } from './make/run';
 import { makeStory } from './make/story';
 import { requireOrganiser, requireReviewer, signedInOrganiser } from './organiser';
 import { hasPhotoChecks } from './photo-check';
 import { deleteSprites } from './photo-store';
 import { deletePhotos, deleteRejectedFile, photosReady, recheckPhoto, takePhoto } from './photos';
-import { readFriend, readGame, readStoryNotes } from './studio-input';
+import { partOf, readFriend, readGame, readStoryNotes, sourceSchema } from './studio-input';
 
 /**
  * The studio's server actions. Anyone can post to an action, so each one identifies the
@@ -143,6 +148,87 @@ export async function makeStoryAction(
   }
   after(() => makeStory(db(), organiser.id, gameId, run.runId, startedAt));
   return saved(gameId);
+}
+
+/** Starts reading what's in a file about the group. The file never gets here, only its words, and they aren't saved. */
+export async function readContextAction(gameId: string, input: Source): Promise<FormState> {
+  const startedAt = Date.now();
+  const organiser = await requireOrganiser();
+  if (!hasPhotoChecks()) return { error: 'The site is missing ANTHROPIC_API_KEY.' };
+  const source = sourceSchema.safeParse(input);
+  if (!source.success) return { error: 'That didn’t work. Please add the file again.' };
+  if (!(await gameWithFriends(db(), organiser.id, gameId))) return { error: LOCKED };
+  if (await waitingDraft(db(), gameId)) {
+    return { error: 'Look through what Claude found last time first. Refresh the page to see it.' };
+  }
+  const run = await startReadRun(db(), organiser.id, gameId, {
+    runUsd: READ_LIMIT_USD,
+    monthUsd: monthLimitUsd(),
+  });
+  if (!run.ok) {
+    return {
+      error:
+        run.why === 'monthly_limit'
+          ? 'This month’s spending limit doesn’t leave room for this.'
+          : LOCKED,
+    };
+  }
+  after(() => readContext(db(), organiser.id, gameId, run.runId, source.data, startedAt));
+  return saved(gameId);
+}
+
+/** Puts what Claude found into the game, as the organiser left it. */
+export async function saveDraftAction(
+  gameId: string,
+  draftId: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const organiser = await requireOrganiser();
+  const found = await gameWithFriends(db(), organiser.id, gameId);
+  if (!found || !isEditable(found.game)) return { error: LOCKED };
+  const waiting = await waitingDraft(db(), gameId);
+  if (waiting?.id !== draftId) return { error: LOCKED };
+  const draft = waiting.draft as Draft;
+
+  // Everything is checked before anything is saved.
+  const changes: { friendId: string | null; input: FriendInput }[] = [];
+  for (const [i, { friendId, displayName }] of draft.friends.entries()) {
+    const part = partOf(form, `friend${i}.`);
+    if (part.get('use') !== 'on') continue;
+    const now = found.friends.find((f) => f.id === friendId);
+    // Removed from the game since.
+    if (friendId && !now) continue;
+    if (now?.drawnOnly) part.set('drawnOnly', 'on');
+    const input = readFriend(part);
+    if (!input.ok) return { error: `${displayName}: ${input.error}` };
+    changes.push({ friendId, input: input.value });
+  }
+  const story = readStoryNotes(partOf(form, 'story.'));
+  if (!story.ok) return { error: story.error };
+  const total = found.friends.length + changes.filter((c) => !c.friendId).length;
+  if (total > CAST_MAX) {
+    return {
+      error: `A game holds up to ${CAST_MAX} friends and that makes ${total}. Untick some of the new ones.`,
+    };
+  }
+
+  // Goes first, so that a second tap can't add everyone twice.
+  if (!(await deleteDraft(db(), gameId, draftId))) return { error: LOCKED };
+  for (const { friendId, input } of changes) {
+    if (friendId) await updateFriend(db(), organiser.id, gameId, friendId, input);
+    else await addFriend(db(), organiser.id, gameId, input);
+  }
+  await saveStoryNotes(db(), gameId, story.value);
+  return saved(gameId);
+}
+
+export async function dropDraftAction(gameId: string, draftId: string): Promise<void> {
+  const organiser = await requireOrganiser();
+  if (await gameWithFriends(db(), organiser.id, gameId)) {
+    await deleteDraft(db(), gameId, draftId);
+  }
+  revalidatePath(`/studio/games/${gameId}`);
 }
 
 /** Takes a finished game offline so it can be changed and made again. */

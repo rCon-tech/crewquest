@@ -119,6 +119,20 @@ signed-in organiser's own rows. Clerk never loads on `/play`.
 Matching against known child abuse imagery (Thorn Safer or PhotoDNA) isn't built. Add it before
 anyone outside the invite list can upload.
 
+## Reading a Word file or a WhatsApp chat
+
+- **The file never leaves the organiser's device.** `apps/web/src/lib/context` opens it in the browser:
+  `zip.ts` finds the right part of the file, `word.ts` and `chat.ts` get the words out, and `clean.ts`
+  takes out phone numbers, emails, postcodes and links. From a chat, only messages from people the
+  organiser says are in the game are sent, by number instead of name. A long chat is cut to pieces from
+  start to finish (`CONTEXT_MAX`).
+- **Claude fills in the answers** the organiser could have typed (`apps/web/src/lib/make/read.ts`). They
+  wait as a draft, which holds up making the game, until the organiser has saved or thrown them away.
+- **The words aren't saved either.** They're only in the run's memory, so if it fails the file has to be
+  added again. Never log them or store them with a step. Anthropic can keep what Claude reads for up to
+  30 days, and the studio says so.
+- One go can spend at most $2 (`READ_LIMIT_USD`), and counts towards the month.
+
 ## Making a game
 
 `makeGameAction` locks the game and answers at once, and `makeGame` (`apps/web/src/lib/make/run.ts`)

@@ -1,4 +1,4 @@
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { CAST_MIN } from '@crewquest/pack-schema';
 import type { AnyDb } from './games';
 import * as schema from './schema';
@@ -9,7 +9,8 @@ const { contextDocs, friends, games, photos } = schema;
 export type Blocker =
   | { kind: 'too_few'; missing: number }
   | { kind: 'game_status' }
-  | { kind: 'context_unchecked' }
+  /** Claude read a file, and the organiser hasn't looked through what it found. */
+  | { kind: 'draft_waiting' }
   | { kind: 'no_photo' | 'photo_unchecked'; friend: string };
 
 /**
@@ -49,11 +50,11 @@ export async function inputBlockers(db: AnyDb, gameId: string): Promise<Blocker[
     if (r.unchecked > 0) blockers.push({ kind: 'photo_unchecked', friend: r.name });
     else if (r.photos === 0 && !r.drawnOnly) blockers.push({ kind: 'no_photo', friend: r.name });
   }
-  const docs = await db
+  const drafts = await db
     .select({ id: contextDocs.id })
     .from(contextDocs)
-    .where(and(eq(contextDocs.gameId, gameId), ne(contextDocs.check, 'passed')))
+    .where(and(eq(contextDocs.gameId, gameId), eq(contextDocs.kind, 'draft')))
     .limit(1);
-  if (docs.length > 0) blockers.push({ kind: 'context_unchecked' });
+  if (drafts.length > 0) blockers.push({ kind: 'draft_waiting' });
   return blockers;
 }

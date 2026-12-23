@@ -9,27 +9,33 @@ import {
   latestRun,
   monthSpend,
   storyNotes,
+  waitingDraft,
   type Friend,
   type Photo,
 } from '@crewquest/db';
 import { CAST_MAX, CAST_MIN, readPack } from '@crewquest/pack-schema';
 import { notFound } from 'next/navigation';
+import { AddContext } from '@/components/studio/AddContext';
 import { Checklist } from '@/components/studio/Checklist';
 import { Form } from '@/components/studio/Form';
 import { FriendPhotos } from '@/components/studio/FriendPhotos';
 import { BeingMade, MadeGame, MakeGame } from '@/components/studio/MakeGame';
 import { MakeStory } from '@/components/studio/MakeStory';
 import { Opener } from '@/components/studio/Opener';
+import { ReviewDraft } from '@/components/studio/ReviewDraft';
 import { FriendFields, GameFields } from '@/components/studio/fields';
 import { nextStep } from '@/lib/next-step';
 import { FriendReady, GameStatus } from '@/components/studio/Status';
-import { monthLimitUsd } from '@/lib/make/cost';
+import { monthLimitUsd, READ_LIMIT_USD } from '@/lib/make/cost';
+import { dollars } from '@/lib/make/progress';
+import type { Draft } from '@/lib/make/read';
 import { isReviewer, requireOrganiser } from '@/lib/organiser';
 import { hasPhotoChecks } from '@/lib/photo-check';
 import { missingPhotoSettings } from '@/lib/photos';
 import {
   addFriendAction,
   deleteGameAction,
+  readContextAction,
   removeFriendAction,
   updateFriendAction,
   updateGameAction,
@@ -58,6 +64,10 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const latest = await latestRun(db(), game.id);
   const live = game.status === 'ready' ? readPack(game.pack) : null;
   const story = live && (await latestRun(db(), game.id, 'story'));
+  const draft = canEdit ? await waitingDraft(db(), game.id) : null;
+  const read = canEdit ? await latestRun(db(), game.id, 'read') : null;
+  const canRead = canEdit && !draft && read?.run.status !== 'running';
+  const readRoom = canRead && (await monthSpend(db())) + READ_LIMIT_USD <= monthLimitUsd();
 
   return (
     <div className="flex flex-col gap-6 py-6">
@@ -104,6 +114,31 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           spentUsd={await monthSpend(db())}
           limitUsd={monthLimitUsd()}
           hasKey={hasPhotoChecks()}
+        />
+      )}
+
+      {draft && (
+        <ReviewDraft
+          gameId={game.id}
+          draftId={draft.id}
+          draft={draft.draft as Draft}
+          friends={friends}
+        />
+      )}
+      {read?.run.status === 'running' && <BeingMade title="Reading your file" step={read.step} />}
+      {canRead && (
+        <AddContext
+          action={readContextAction.bind(null, game.id)}
+          friends={friends.map((f) => ({ id: f.id, name: f.displayName }))}
+          problem={read?.run.status === 'failed' ? read.run.error : null}
+          closed={
+            !hasPhotoChecks()
+              ? 'This version of the site is missing ANTHROPIC_API_KEY, so files can’t be read yet.'
+              : !readRoom
+                ? 'There isn’t room to read a file this month. The limit starts again on the 1st.'
+                : null
+          }
+          cost={`Reading it can’t cost more than ${dollars(READ_LIMIT_USD)}.`}
         />
       )}
 

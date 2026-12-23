@@ -1,5 +1,5 @@
 import {
-  failStoryRun,
+  failSideRun,
   gameWithFriends,
   publishStory,
   storyNotes,
@@ -128,7 +128,7 @@ export async function makeStory(
   } catch (error) {
     const known = error instanceof MakeError;
     if (!known) console.error('Writing a story failed', gameId, error);
-    await failStoryRun(
+    await failSideRun(
       db,
       runId,
       known ? error.message : 'Something went wrong on our side. Please try again.',

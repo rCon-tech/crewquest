@@ -136,8 +136,8 @@ describe('making a game', () => {
 
   it('waits for the context document too', async () => {
     const { id } = await setUp();
-    await db.insert(schema.contextDocs).values({ gameId: id, kind: 'text', body: 'hi' });
-    expect(await generationBlockers(db, id)).toContainEqual({ kind: 'context_unchecked' });
+    await db.insert(schema.contextDocs).values({ gameId: id, kind: 'draft', body: '{}' });
+    expect(await generationBlockers(db, id)).toContainEqual({ kind: 'draft_waiting' });
   });
 
   it('is refused for a game that doesn’t exist or is frozen', async () => {

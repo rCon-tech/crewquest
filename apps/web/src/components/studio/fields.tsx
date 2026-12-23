@@ -5,6 +5,8 @@ import {
   PROMPTS,
   TITLE_MAX,
   TONES,
+  STORY_PROMPTS,
+  type StoryNotes,
 } from '@/lib/studio-input';
 import type { FriendInput, GameInput } from '@crewquest/db';
 
@@ -74,23 +76,42 @@ export function GameFields({ game }: { game?: GameInput }) {
   );
 }
 
-export function FriendFields({ friend }: { friend?: FriendInput }) {
+/** What we ask about a friend. `prefix` goes before each field's name, for a form with several friends. */
+export function FriendAnswers({
+  friend,
+  before,
+  prefix = '',
+}: {
+  friend?: Omit<FriendInput, 'drawnOnly'>;
+  /** Answers they already had, shown where these are different. */
+  before?: Record<string, string>;
+  prefix?: string;
+}) {
   return (
     <>
       <Field label="Name or nickname">
         <input
-          name="displayName"
-          required
+          name={`${prefix}displayName`}
+          // A missing name can't be pointed out inside a closed panel. The server still asks for it.
+          required={!prefix}
           maxLength={FRIEND_NAME_MAX}
           defaultValue={friend?.displayName}
           className="gb-input"
         />
       </Field>
       {PROMPTS.map((p) => (
-        <Field key={p.id} label={p.label}>
+        <Field
+          key={p.id}
+          label={p.label}
+          help={
+            before?.[p.id] && before[p.id] !== friend?.profile[p.id]
+              ? `You had: ${before[p.id]}`
+              : undefined
+          }
+        >
           <textarea
-            name={p.id}
-            rows={2}
+            name={prefix + p.id}
+            rows={prefix ? 4 : 2}
             maxLength={ANSWER_MAX}
             defaultValue={friend?.profile[p.id]}
             placeholder={p.hint}
@@ -103,12 +124,20 @@ export function FriendFields({ friend }: { friend?: FriendInput }) {
         help="One per line. The game will never joke about these."
       >
         <textarea
-          name="offLimits"
+          name={`${prefix}offLimits`}
           rows={2}
           defaultValue={friend?.offLimits.join('\n')}
           className="gb-input"
         />
       </Field>
+    </>
+  );
+}
+
+export function FriendFields({ friend }: { friend?: FriendInput }) {
+  return (
+    <>
+      <FriendAnswers friend={friend} />
       <label className="flex items-start gap-3">
         <input
           type="checkbox"
@@ -125,4 +154,20 @@ export function FriendFields({ friend }: { friend?: FriendInput }) {
       </label>
     </>
   );
+}
+
+/** What we ask about the story. */
+export function StoryFields({ answers, prefix = '' }: { answers: StoryNotes; prefix?: string }) {
+  return STORY_PROMPTS.map(({ id, label, hint, example, max }) => (
+    <Field key={id} label={label} help={hint}>
+      <textarea
+        name={prefix + id}
+        rows={id === 'guide' ? 1 : 3}
+        maxLength={max}
+        defaultValue={answers[id]}
+        placeholder={example}
+        className="gb-input"
+      />
+    </Field>
+  ));
 }

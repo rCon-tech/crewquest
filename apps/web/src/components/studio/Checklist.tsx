@@ -8,8 +8,8 @@ function describe(b: Blocker): string {
       return `${b.friend} needs a photo, or to be drawn.`;
     case 'photo_unchecked':
       return `${b.friend} has a photo that hasn’t passed its check. Wait for it or remove it.`;
-    case 'context_unchecked':
-      return 'Your notes about the group haven’t passed their check.';
+    case 'draft_waiting':
+      return 'Look through what Claude found in your file.';
     case 'game_status':
       return 'This game can’t be made right now.';
   }

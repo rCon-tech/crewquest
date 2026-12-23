@@ -4,9 +4,12 @@ import {
   ensureOrganiser,
   gameWithFriends,
   latestRun,
+  schema,
   publishedPack,
+  startReadRun,
   startRun,
   startStoryRun,
+  waitingDraft,
 } from '@crewquest/db';
 import { memoryDb } from '@crewquest/db/test/memory';
 import { buildRuleset, balanceReport } from '@crewquest/engine';
@@ -22,10 +25,13 @@ import {
   costOf,
   monthLimitUsd,
   mostItCouldCost,
+  READ_LIMIT_USD,
   RUN_LIMIT_USD,
   STORY_LIMIT_USD,
 } from '@/lib/make/cost';
+import { readContext, type Draft, type Source } from '@/lib/make/read';
 import { makeGame } from '@/lib/make/run';
+import { CONTEXT_MAX } from '@/lib/context/open';
 import { makeStory } from '@/lib/make/story';
 import { aFinale, aPlan, aStart, aTown } from './a-story';
 
@@ -149,6 +155,16 @@ describe('the cost guard', () => {
   });
 });
 
+const nothing = { known_for: '', catchphrases: '', jokes: '', look: '', off_limits: [] };
+const found = (people: object[], story: object = {}) => ({
+  people,
+  setting: '',
+  leaders: '',
+  guide: '',
+  more: '',
+  ...story,
+});
+
 describe('making a game', () => {
   let db: Awaited<ReturnType<typeof memoryDb>>;
   let server: Server;
@@ -171,23 +187,26 @@ describe('making a game', () => {
     start: () => aStart(NAMES.length),
     town: () => aTown(),
     finale: () => aFinale(NAMES.length),
+    read: () => found([]),
   };
   const stepOf = (system: string) =>
     system.startsWith('You turn photos')
       ? 'look'
-      : system.startsWith('You write story mode')
-        ? system.includes('Plan the whole story')
-          ? 'plan'
-          : system.includes('how it starts')
-            ? 'start'
-            : system.includes('how it ends')
-              ? 'finale'
-              : 'town'
-        : system.startsWith('You write')
-          ? 'write'
-          : system.startsWith('You check')
-            ? 'check'
-            : 'rewrite';
+      : system.startsWith('You help set up')
+        ? 'read'
+        : system.startsWith('You write story mode')
+          ? system.includes('Plan the whole story')
+            ? 'plan'
+            : system.includes('how it starts')
+              ? 'start'
+              : system.includes('how it ends')
+                ? 'finale'
+                : 'town'
+          : system.startsWith('You write')
+            ? 'write'
+            : system.startsWith('You check')
+              ? 'check'
+              : 'rewrite';
 
   beforeAll(async () => void (db = await memoryDb()), 60_000);
 
@@ -281,7 +300,18 @@ describe('making a game', () => {
       await makeStory(db, o.id, gameId, run.runId);
       return (await latestRun(db, gameId, 'story'))!.run;
     };
-    return { gameId, make, tell, organiserId: o.id };
+    const read = async (source: Source) => {
+      const run = await startReadRun(db, o.id, gameId, { runUsd: READ_LIMIT_USD, monthUsd: 1000 });
+      if (!run.ok) throw new Error(run.why);
+      await readContext(db, o.id, gameId, run.runId, source);
+      const waiting = await waitingDraft(db, gameId);
+      return {
+        run: (await latestRun(db, gameId, 'read'))!.run,
+        draft: waiting?.draft as Draft | undefined,
+      };
+    };
+    const { friends } = (await gameWithFriends(db, o.id, gameId))!;
+    return { gameId, make, tell, read, friends, organiserId: o.id };
   }
   const times = (step: string) => asked.filter((a) => a.step === step).length;
 
@@ -414,5 +444,90 @@ describe('making a game', () => {
     const limits = { runUsd: STORY_LIMIT_USD, monthUsd: 1000 };
     expect((await startStoryRun(db, organiserId, gameId, limits)).ok).toBe(true);
     expect((await startStoryRun(db, organiserId, gameId, limits)).ok).toBe(false);
+  }, 60_000);
+
+  it('reads a document into answers to look through, and keeps none of it', async () => {
+    replies.read = () =>
+      found(
+        [
+          {
+            ...nothing,
+            person: 1,
+            name: 'Ash',
+            jokes: 'The tent.',
+            off_limits: ['The Ex', 'work'],
+          },
+          { ...nothing, person: null, name: 'Flo', known_for: 'Always has snacks.' },
+          { ...nothing, person: null, name: 'bo', known_for: 'Bo, who is in it already.' },
+          { ...nothing, person: 9, name: 'Nobody' },
+          { ...nothing, person: 3, name: 'Cy' },
+        ],
+        { leaders: 'Deirdre who loves a spreadsheet' },
+      );
+    const { read, friends } = await setUp();
+    const { run, draft } = await read({ kind: 'notes', text: 'SECRET words' });
+    expect(run.status).toBe('succeeded');
+    expect(asked[0].body).toContain('SECRET words');
+    expect(draft!.story.leaders).toBe('Deirdre who loves a spreadsheet');
+    // Cy had nothing new, and there's no friend 9.
+    expect(draft!.friends.map((f) => f.displayName)).toEqual(['Ash', 'Flo', 'Bo']);
+    expect(draft!.friends[0]).toEqual({
+      friendId: friends[0].id,
+      displayName: 'Ash',
+      profile: { look: 'red hair', knownFor: 'being late', jokes: 'The tent.' },
+      offLimits: ['the ex', 'work'],
+    });
+    expect(draft!.friends[1].friendId).toBeNull();
+    expect(draft!.friends[2].friendId).toBe(friends[1].id);
+    for (const table of [schema.contextDocs, schema.generationSteps, schema.generationRuns]) {
+      const rows = await db.select().from(table);
+      expect(rows.length).toBeGreaterThan(0);
+      expect(JSON.stringify(rows)).not.toContain('SECRET');
+    }
+  }, 60_000);
+
+  it('matches a chat’s people to friends, and never adds anybody else', async () => {
+    replies.read = () =>
+      found(
+        [
+          { ...nothing, person: 2, name: 'Bo', catchphrases: '“Five minutes”', off_limits: ['x'] },
+          { ...nothing, person: null, name: 'Stranger', jokes: 'Not picked.' },
+        ],
+        { setting: 'Leeds', leaders: 'Somebody’s boss', guide: 'Somebody’s mum' },
+      );
+    const { read, friends } = await setUp();
+    const { draft } = await read({
+      kind: 'chat',
+      text: '1: hello there\n2: five minutes\n…\n1: 2: not a speaker',
+      people: [
+        { friendId: null, name: 'Gil', often: [] },
+        { friendId: friends[1].id, name: 'Bo', often: ['five minutes'] },
+      ],
+    });
+    const sent = JSON.parse(asked[0].body).messages[0].content;
+    expect(sent[1].text).toBe('6: hello there\n2: five minutes\n…\n6: 2: not a speaker');
+    expect(JSON.parse(sent[0].text).people[5]).toEqual({ person: 6, name: 'Gil' });
+    expect(draft!.friends.map((f) => f.displayName)).toEqual(['Bo', 'Gil']);
+    expect(draft!.friends[0].offLimits).toEqual(['the ex']);
+    expect(draft!.story).toEqual({ setting: 'Leeds', leaders: '', guide: '', more: '' });
+  }, 60_000);
+
+  it('says so when a file can’t be read or has nothing in it', async () => {
+    const { read, gameId, organiserId } = await setUp();
+    const empty = await read({ kind: 'notes', text: 'hm' });
+    expect(empty.draft).toBeUndefined();
+    expect(empty.run.error).toMatch(/anything new/);
+    replies.read = () => ({ status: 529 });
+    expect((await read({ kind: 'notes', text: 'hm' })).run.error).toMatch(/busy/);
+    // The game itself is untouched.
+    expect((await gameWithFriends(db, organiserId, gameId))!.game.status).toBe('draft');
+  }, 60_000);
+
+  it('can afford to read the longest file, and to ask again', async () => {
+    replies.read = (n) => (n === 0 ? { stop: 'max_tokens' } : found([], { more: 'The tent.' }));
+    const { read } = await setUp();
+    const { draft } = await read({ kind: 'notes', text: 'x'.repeat(CONTEXT_MAX) });
+    expect(draft!.story.more).toBe('The tent.');
+    expect(times('read')).toBe(2);
   }, 60_000);
 });
