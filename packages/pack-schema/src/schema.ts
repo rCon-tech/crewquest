@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LIBRARY_BY_ID } from './library';
+import { hex, lookSchema } from './look';
 import {
   BASE_MAX,
   BASE_MIN,
@@ -26,7 +27,6 @@ import { CREW_TYPES } from './types';
 
 export const SCHEMA_VERSION = 1;
 
-const hex = z.string().regex(/^#[0-9a-f]{6}$/i, 'a colour like #12ab9f');
 const crewType = z.enum(CREW_TYPES);
 const types = z.union([
   z.tuple([crewType]),
@@ -105,25 +105,6 @@ const baseStats = z
     `base stats must add up to ${STAT_BUDGET}`,
   );
 export type BaseStats = z.infer<typeof baseStats>;
-
-/** How to draw a friend who has no photo (`portrait` in the web app). */
-export const lookSchema = z.object({
-  skin: hex,
-  hair: z.enum(['short', 'curly', 'slick', 'swept', 'quiff', 'long', 'buzz', 'bald']),
-  hairColour: hex,
-  faceHair: z.enum(['none', 'stubble', 'beard', 'bigbeard']),
-  eyes: z.enum(['open', 'round', 'glasses', 'shades']),
-  hat: z.enum(['none', 'cap', 'beanie', 'trilby']),
-  hatColour: hex.optional(),
-  top: hex,
-  outer: z.enum(['none', 'jacket', 'open']),
-  outerColour: hex.optional(),
-  neck: z.enum(['crew', 'collar', 'hood', 'turtle', 'v']),
-  trousers: hex,
-  shoes: hex,
-  props: z.array(z.string().max(24)).max(2),
-});
-export type Look = z.infer<typeof lookSchema>;
 
 export const castMemberSchema = z.object({
   id: slug,
@@ -261,4 +242,15 @@ export function parsePack(
     ok: false,
     errors: result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
   };
+}
+
+/**
+ * Reads a pack that was saved earlier. Story mode's format has changed, so a story from before that
+ * is left out rather than stopping the whole game. Its owner can have a new one written.
+ */
+export function readPack(value: unknown): ReturnType<typeof parsePack> {
+  const parsed = parsePack(value);
+  if (parsed.ok || !parsed.errors.every((e) => e.path.split('.')[0] === 'story')) return parsed;
+  const { story: _, ...rest } = value as Record<string, unknown>;
+  return parsePack(rest);
 }

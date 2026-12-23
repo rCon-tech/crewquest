@@ -77,15 +77,15 @@ function dropHeal(pack: Pack): boolean {
     .filter((c) => c.moves.some(heals))
     .sort((a, b) => b.base.stamina - a.base.stamina);
   if (!healer) return false;
-  healer.moves = withoutHeals(healer).moves;
+  healer.moves = withAttacks(healer, heals).moves;
   return true;
 }
 
-/** The same character with an attack of their own type in place of each healing library move. */
-export function withoutHeals(member: CastMember): CastMember {
+/** The same character with an attack in place of each library move that `swap` picks. */
+export function withAttacks(member: CastMember, swap: (id: string) => boolean): CastMember {
   const moves = [...member.moves];
   moves.forEach((id, i) => {
-    if (!heals(id)) return;
+    if (!swap(id)) return;
     const spare = MOVE_LIBRARY.filter((m) => m.power > 0 && m.power < 100 && !moves.includes(m.id));
     moves[i] = (
       spare.find((m) => m.cost > 0 && member.types.some((t) => t === m.type)) ?? spare[0]

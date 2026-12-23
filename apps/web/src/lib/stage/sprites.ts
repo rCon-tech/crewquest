@@ -1,4 +1,4 @@
-import { isEgo } from '@crewquest/engine';
+import { isTheirs } from '@crewquest/engine';
 import type { CastMember } from '@crewquest/pack-schema';
 import { portrait, PORTRAIT_SIZE } from '@/lib/portrait';
 import { canvas, type Ctx } from './pixels';
@@ -30,7 +30,7 @@ export async function loadFigure(member: CastMember, light: string): Promise<Fig
   } else drawPortrait(plain.ctx, member);
   // Measured first, so the glow doesn't count as hair.
   const top = highest(plain.ctx);
-  if (isEgo(member.id)) glowBehind(plain.ctx, plain.el);
+  if (isTheirs(member.id)) ringRound(plain.ctx, plain.el);
   return {
     id: member.id,
     colour: member.colour,
@@ -42,21 +42,14 @@ export async function loadFigure(member: CastMember, light: string): Promise<Fig
   };
 }
 
-/** Rings an ego in purple, as in the rest of a story, so nobody mixes it up with its friend. */
-function glowBehind(c: Ctx, el: HTMLCanvasElement): void {
-  const shape = coloured(el, '#c03cff', 1);
+/** Rings the other side of a story battle in red, as both sides can have the same friend. */
+function ringRound(c: Ctx, el: HTMLCanvasElement): void {
+  const shape = coloured(el, '#d83a4a', 1);
   c.save();
   c.globalCompositeOperation = 'destination-over';
-  for (const [reach, alpha] of [
-    [7, 1],
-    [14, 0.12],
-    [20, 0.07],
-  ]) {
-    c.globalAlpha = alpha;
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
-      c.drawImage(shape, Math.cos(a) * reach, Math.sin(a) * reach);
-    }
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    c.drawImage(shape, Math.cos(a) * 6, Math.sin(a) * 6);
   }
   c.restore();
 }

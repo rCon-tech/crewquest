@@ -8,7 +8,7 @@ export default function Home() {
       <nav aria-label="Main menu" className="flex flex-col gap-4 text-center uppercase">
         <Link href="/play/demo#story" className="gb-button gb-red py-4">
           <span className="block text-4xl leading-none">Story mode</span>
-          <span className="mt-1 block text-lg">▶ A night out with the demo crew</span>
+          <span className="mt-1 block text-lg">▶ An adventure with the demo crew</span>
         </Link>
         <Link href="/play/demo#battle" className="gb-button gb-violet">
           <span className="block text-2xl leading-tight">Battle mode</span>

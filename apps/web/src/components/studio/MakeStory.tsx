@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { STORY_LIMIT_USD } from '@/lib/make/cost';
 import { dollars } from '@/lib/make/progress';
 import { makeStoryAction } from '@/lib/studio-actions';
-import { STORY_NOTES_MAX } from '@/lib/studio-input';
+import { readNotes, STORY_PROMPTS } from '@/lib/studio-input';
 import { Form } from './Form';
 import { BeingMade } from './MakeGame';
 import { Opener } from './Opener';
@@ -29,6 +29,7 @@ export function MakeStory({
 }) {
   if (run?.status === 'running') return <BeingMade title="Writing your story" step={run.step} />;
   const problem = run?.status === 'failed' ? run.error : null;
+  const answers = readNotes(notes);
   const ask = !hasKey ? (
     <p>This version of the site is missing ANTHROPIC_API_KEY, so stories can’t be written yet.</p>
   ) : spentUsd + STORY_LIMIT_USD > limitUsd ? (
@@ -39,21 +40,23 @@ export function MakeStory({
       submit={problem ? 'Try again' : title ? 'Write a new story' : 'Write the story'}
       pendingText="Starting…"
     >
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">What should be in it?</span>
-        <span className="text-slate">
-          Where you go, what always happens, who winds up whom. The more you say, the more it sounds
-          like you lot.
-        </span>
-        <textarea
-          name="notes"
-          rows={5}
-          maxLength={STORY_NOTES_MAX}
-          defaultValue={notes}
-          placeholder="Every August we rent a cottage and forget the tin opener. Sam always gets lost on the way…"
-          className="gb-input"
-        />
-      </label>
+      {STORY_PROMPTS.map(({ id, label, hint, example, max }) => (
+        <label key={id} className="flex flex-col gap-1">
+          <span className="font-bold">{label}</span>
+          <span className="text-slate">{hint}</span>
+          <textarea
+            name={id}
+            rows={id === 'guide' ? 1 : 3}
+            maxLength={max}
+            defaultValue={answers[id]}
+            placeholder={example}
+            className="gb-input"
+          />
+        </label>
+      ))}
+      <p className="text-slate">
+        Leave out surnames and what company it is. Anything you skip, Claude makes up.
+      </p>
       <p className="text-slate">
         This can’t cost more than {dollars(STORY_LIMIT_USD)}. Games and stories have cost{' '}
         {dollars(spentUsd)} of this month’s {dollars(limitUsd)} limit.
@@ -86,8 +89,8 @@ export function MakeStory({
       ) : (
         <>
           <p>
-            Claude writes a night out for your group, with everyone’s ego on the loose and friends
-            to win back at every stop. It takes about five minutes, and the game can be played
+            Claude writes an adventure for your group: five towns, someone to beat in each, and your
+            friends to find along the way. It takes about five minutes, and the game can be played
             meanwhile.
           </p>
           {ask}

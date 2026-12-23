@@ -1,5 +1,5 @@
 import { SCENES, type SceneId } from '@crewquest/pack-schema';
-import { beach, campsite, flat, pub } from './places';
+import { arena, beach, campsite, flat, meadow, pub } from './places';
 import { floor, HORIZON, skyline, still, type Scene } from './set';
 import { canvas, dice, disc, dither, fade, glow, lerp, line, mix, rect, ring, STAGE_H, STAGE_W, type Ctx } from './pixels'; // prettier-ignore
 
@@ -547,4 +547,6 @@ const PAINTERS: Record<SceneId, () => Scene> = {
   flat,
   beach,
   campsite,
+  meadow,
+  arena,
 };

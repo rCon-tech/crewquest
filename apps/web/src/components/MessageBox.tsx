@@ -8,12 +8,15 @@ export function MessageBox({
   text,
   speed = 1,
   size = 'h-[4.6rem]',
+  ref,
   onTap,
 }: {
   text: string;
   speed?: number;
   /** A fixed height, so the page never jumps as lines change. */
   size?: string;
+  /** For the console's A button, which presses this one. */
+  ref?: React.Ref<HTMLButtonElement>;
   onTap?: () => void;
 }) {
   const [count, setCount] = useState(0);
@@ -25,6 +28,7 @@ export function MessageBox({
   }, [typing, count, speed]);
   return (
     <button
+      ref={ref}
       type="button"
       disabled={!onTap && !typing}
       onClick={() => (typing ? setCount(text.length) : onTap?.())}

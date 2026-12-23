@@ -11,7 +11,7 @@
     {
       "id": "priya",
       "friend": "Priya",
-      "name": "Priya Planwell",
+      "name": "Priyority",
       "types": ["smarts", "grind"],
       "base": {
         "stamina": 80,
@@ -56,7 +56,7 @@
         "outerColour": "#2b2d42"
       },
       "glowUp": {
-        "name": "Priya Masterplan",
+        "name": "Priyoritise",
         "bio": "Has a plan for the plan going wrong."
       },
       "traits": ["always books the restaurant", "owns a label maker"],
@@ -67,7 +67,7 @@
     {
       "id": "dev",
       "friend": "Dev",
-      "name": "Dev Duvetstorm",
+      "name": "Devasnooze",
       "types": ["chill"],
       "base": {
         "stamina": 100,
@@ -108,7 +108,7 @@
         "props": ["pillow"]
       },
       "glowUp": {
-        "name": "Dev Hibernator",
+        "name": "Devhibernate",
         "bio": "Achieves a calm that bends time around him."
       },
       "traits": ["late to everything", "never stressed"],
@@ -119,7 +119,7 @@
     {
       "id": "marcus",
       "friend": "Marcus",
-      "name": "Marcus Maxlift",
+      "name": "Marcussle",
       "types": ["muscle", "hype"],
       "base": {
         "stamina": 85,
@@ -161,7 +161,7 @@
         "props": ["dumbbell"]
       },
       "glowUp": {
-        "name": "Marcus Maximus",
+        "name": "Marcolossus",
         "bio": "The arms have their own postcode now."
       },
       "traits": ["helps everyone move house", "loud gym playlists"],
@@ -172,7 +172,7 @@
     {
       "id": "jo",
       "friend": "Jo",
-      "name": "Jo Wildcard",
+      "name": "Jotastrophe",
       "types": ["chaos"],
       "base": {
         "stamina": 75,
@@ -215,7 +215,7 @@
         "outerColour": "#111111"
       },
       "glowUp": {
-        "name": "Jo Wreckingball",
+        "name": "Jopocalypse",
         "bio": "Plans? Jo has never heard of them."
       },
       "traits": ["suggests the next venue", "loses a shoe most nights"],
@@ -226,7 +226,7 @@
     {
       "id": "sam",
       "friend": "Sam",
-      "name": "Sam Smoothtalk",
+      "name": "Samooth",
       "types": ["charm", "swagger"],
       "base": {
         "stamina": 85,
@@ -263,7 +263,7 @@
         "outerColour": "#f28cb8"
       },
       "glowUp": {
-        "name": "Sam Silvertongue",
+        "name": "Samagnetic",
         "bio": "Could talk their way into a closed restaurant."
       },
       "traits": ["knows every bouncer", "compliments strangers"],
@@ -274,7 +274,7 @@
     {
       "id": "niamh",
       "friend": "Niamh",
-      "name": "Niamh Neon",
+      "name": "Niamhazing",
       "types": ["flair", "hype"],
       "base": {
         "stamina": 75,
@@ -319,7 +319,7 @@
         "hatColour": "#f4c430"
       },
       "glowUp": {
-        "name": "Niamh Supernova",
+        "name": "Niamhova",
         "bio": "Visible from space on a Saturday."
       },
       "traits": ["owns too much glitter", "first on the dance floor"],
@@ -330,7 +330,7 @@
     {
       "id": "tom",
       "friend": "Tom",
-      "name": "Tom Topshelf",
+      "name": "Tomelier",
       "types": ["swagger"],
       "base": {
         "stamina": 85,
@@ -373,7 +373,7 @@
         "outerColour": "#1c1c1c"
       },
       "glowUp": {
-        "name": "Tom Vintage",
+        "name": "Grand Tomelier",
         "bio": "Improves with age, or so he says."
       },
       "traits": ["picks the wine", "very good coat"],
@@ -384,7 +384,7 @@
     {
       "id": "ade",
       "friend": "Ade",
-      "name": "Ade Allnighter",
+      "name": "Adenaline",
       "types": ["grind", "flair"],
       "base": {
         "stamina": 90,
@@ -426,7 +426,7 @@
         "hatColour": "#2a9d76"
       },
       "glowUp": {
-        "name": "Ade Unstoppable",
+        "name": "Adenalanche",
         "bio": "Has not slept since 2019 and feels great."
       },
       "traits": ["works nights", "always has coffee"],
@@ -456,837 +456,1391 @@
     }
   ],
   "story": {
-    "id": "demo-night-1",
-    "title": "The Night Our Egos Got Out",
-    "hook": "One photo booth, eight loose egos and a night that somebody has planned. Get your friends back before it’s over.",
-    "companion": "priya",
-    "opening": [
-      {
-        "who": null,
-        "text": "Seven o’clock, Thursday. Same pub, same table, same sticky menu."
-      },
-      {
-        "who": null,
-        "text": "There’s a photo booth in the corner. It wasn’t there last week."
-      },
-      {
-        "who": "priya",
-        "text": "It isn’t on the itinerary. I don’t like things that aren’t on the itinerary."
-      },
-      {
-        "who": null,
-        "text": "Everyone squeezes in anyway. Flash. Flash. Flash. Then the curtain swings back, and the seats are empty."
-      },
-      {
-        "who": null,
-        "text": "The photo strip drops out, still wet. Eight faces on it. Every one of them winks at you."
-      },
-      {
-        "who": "priya",
-        "text": "Those aren’t photos. Those are everyone’s egos. And they’ve just walked out in everyone’s shoes."
-      },
-      {
-        "who": null,
-        "text": "Your own ego gets one good tug at you, trips on the curtain and legs it into the night."
-      },
-      {
-        "who": "priya",
-        "text": "Mine tried that too. I told it I was fully booked until March."
-      },
-      {
-        "who": null,
-        "text": "On the back of the strip, in tidy handwriting: FIVE STOPS. HOME BY TEN."
-      },
-      {
-        "who": "priya",
-        "text": "Ten? Who on earth goes home at ten?"
+    "id": "hobbs-biscuits-1",
+    "title": "The Great Biscuit Rebellion",
+    "hook": "Head Office has cancelled Biscuit Thursday. Somebody has to go and get it back.",
+    "prizes": "keycards",
+    "home": {
+      "name": "Little Dunking",
+      "look": "village",
+      "waker": {
+        "name": "Auntie Bev",
+        "role": "Your landlady, more or less",
+        "look": {
+          "skin": "#f0c8a0",
+          "hair": "curly",
+          "hairColour": "#c0c4d0",
+          "faceHair": "none",
+          "eyes": "glasses",
+          "hat": "none",
+          "top": "#d8608c",
+          "outer": "none",
+          "neck": "v",
+          "trousers": "#38405c",
+          "shoes": "#2c2430",
+          "props": []
+        },
+        "says": [
+          {
+            "by": "them",
+            "text": "{player}! Up! It’s gone eight, and there’s somebody on the phone who won’t say goodbye."
+          },
+          {
+            "by": "narrator",
+            "text": "You have been asleep for eleven hours. It wasn’t enough."
+          },
+          {
+            "by": "them",
+            "text": "It’s {guide}. As in Hobb’s Biscuits. As in the one who pays your wages."
+          },
+          {
+            "by": "them",
+            "text": "She wants to see you at the old bakery, up the lane. She said now, and then she said it again."
+          }
+        ]
       }
-    ],
-    "stops": [
-      {
-        "name": "The Crooked Oar",
-        "scene": "pub",
-        "arrive": [
-          {
-            "who": null,
-            "text": "The back bar has a velvet rope across it now. Behind the rope, somebody is swirling a glass at nobody."
-          },
-          {
-            "who": "tom",
-            "text": "Mm. Notes of oak. Notes of leather. Notes of me."
-          },
-          {
-            "who": "priya",
-            "text": "Tom’s ego has been out for four minutes and it’s already got a special voice."
-          },
-          {
-            "who": "priya",
-            "text": "Have a look round first. Every ego has one thing it can’t bear anybody mentioning. Find it."
-          }
-        ],
-        "things": [
-          {
-            "icon": "bottle",
-            "name": "The ’82 reserve",
-            "lines": [
-              {
-                "who": null,
-                "text": "The label says 1982. In biro."
-              },
-              {
-                "who": null,
-                "text": "There’s another label underneath. It says £6.49, and it says screw top."
-              }
-            ],
-            "clue": true
-          },
-          {
-            "icon": "coat",
-            "name": "A very good coat",
-            "lines": [
-              {
-                "who": null,
-                "text": "The coat has its own chair. The chair has its own drink."
-              },
-              {
-                "who": "priya",
-                "text": "Don’t touch it. Tom would know. Tom always knows."
-              }
-            ],
-            "clue": false
-          },
-          {
-            "icon": "book",
-            "name": "The wine list",
-            "lines": [
-              {
-                "who": null,
-                "text": "Forty pages, with marks out of ten in the margins. On the last page the ego has marked itself. Eleven."
-              }
-            ],
-            "clue": false
-          }
-        ],
-        "lookouts": [],
-        "boss": {
-          "friend": "tom",
-          "entrance": [
-            {
-              "who": "tom",
-              "text": "Ah. Guests. I’d shake hands, but I’ve only just moisturised."
-            },
-            {
-              "who": "priya",
-              "text": "We’d like Tom back, please. The table’s booked for eight."
-            },
-            {
-              "who": "tom",
-              "text": "Tom has friends. I have an audience. Do keep up."
-            }
-          ],
-          "dare": "Try the ’82. Take your time. Most people weep.",
-          "replies": [
-            {
-              "text": "I’m getting plums. And a hint of plum.",
-              "answer": "Plums! Finally, somebody with a tongue. No, you still can’t sit down.",
-              "works": false
-            },
-            {
-              "text": "Lovely. Is that a screw top?",
-              "answer": "It’s a modern closure. Serious wines have them now! Stop smiling. Stop it.",
-              "works": true
-            },
-            {
-              "text": "I’d rather have a lager.",
-              "answer": "I’m going to pretend that was a cough.",
-              "works": false
-            }
-          ],
-          "beaten": [
-            {
-              "who": null,
-              "text": "The ego goes off like a cork. Tom is left standing there, holding a glass of something pink."
-            },
-            {
-              "who": "tom",
-              "text": "Did I say “notes of me”? Out loud? With people in?"
-            },
-            {
-              "who": "priya",
-              "text": "The whole pub heard. It’s in the shared doc."
-            },
-            {
-              "who": "tom",
-              "text": "Then I’m coming with you. And nobody else ever hears about the screw top."
-            },
-            {
-              "who": null,
-              "text": "There’s a feather on the bar. Small, white and very, very soft."
-            }
-          ]
-        },
-        "stamp": {
-          "icon": "bottle",
-          "name": "Properly Decanted"
-        }
+    },
+    "guide": {
+      "name": "Mrs Hobb",
+      "role": "Founder of Hobb’s Biscuits",
+      "place": "The Old Bakery",
+      "look": {
+        "skin": "#f0c8a0",
+        "hair": "long",
+        "hairColour": "#e8e8f0",
+        "faceHair": "none",
+        "eyes": "glasses",
+        "hat": "none",
+        "top": "#4c7c5c",
+        "outer": "open",
+        "neck": "turtle",
+        "trousers": "#584038",
+        "shoes": "#2c2430",
+        "props": [],
+        "outerColour": "#f0e4c8"
       },
+      "asks": [
+        {
+          "by": "them",
+          "text": "{player}. Good. You’re the only one who came. You’re also the only one I rang, but still."
+        },
+        {
+          "by": "them",
+          "text": "I started this company with one oven and a grudge. And every Thursday, at three, everybody stopped for a biscuit."
+        },
+        {
+          "by": "narrator",
+          "text": "She slides a memo across the table. It says BISCUIT THURSDAY IS PAUSED. It is signed by nine people."
+        },
+        {
+          "by": "them",
+          "text": "Paused! By managers! They’ve got a branch each, and they’ve gone peculiar with it."
+        },
+        {
+          "by": "them",
+          "text": "Head Office won’t open the door to anyone without all five branch keycards. Your managers have those."
+        },
+        {
+          "by": "them",
+          "text": "I’d go myself, but I bit one of them at the summer party, and there’s a letter about it."
+        },
+        {
+          "by": "them",
+          "text": "You’ll need someone in your corner. The Thursday Lot are the best people I ever hired, and I’ve met them all."
+        },
+        {
+          "by": "them",
+          "text": "Pick one to start with. The rest have wandered off. You’ll find them on the roads, in the long grass, on their breaks."
+        }
+      ],
+      "sendsOff": [
+        {
+          "by": "them",
+          "text": "Good choice. They’d all have been a good choice, but don’t tell them that."
+        },
+        {
+          "by": "them",
+          "text": "Beat the manager in every town, bring me back my Thursday, and mind the grass."
+        },
+        {
+          "by": "narrator",
+          "text": "Somebody has been standing behind you with a coffee for a while."
+        }
+      ]
+    },
+    "rival": {
+      "name": "Fergus",
+      "role": "Trainee, fast track",
+      "look": {
+        "skin": "#f0c8a0",
+        "hair": "swept",
+        "hairColour": "#d87838",
+        "faceHair": "none",
+        "eyes": "open",
+        "hat": "none",
+        "top": "#3c64b4",
+        "outer": "jacket",
+        "neck": "collar",
+        "trousers": "#38405c",
+        "shoes": "#2c2430",
+        "props": [],
+        "outerColour": "#28344c"
+      },
+      "before": [
+        {
+          "by": "them",
+          "text": "Oh, {player}. Are we both doing this? Fun. I’m doing it for my CV."
+        },
+        {
+          "by": "them",
+          "text": "I’ll take this one, then. I’ve read up on yours. It’s got a weakness, and the weakness is mine."
+        },
+        {
+          "by": "them",
+          "text": "Quick one before I go? I’ve got a slot."
+        }
+      ],
+      "beaten": [
+        {
+          "by": "them",
+          "text": "Right. Well. I’ll put that down as a learning."
+        },
+        {
+          "by": "narrator",
+          "text": "Fergus leaves quickly, walks into the door, and leaves again."
+        }
+      ],
+      "beforeAgain": [
+        {
+          "by": "them",
+          "text": "{player}! I got the keycards as well. I just asked for them. Did you not try asking?"
+        },
+        {
+          "by": "them",
+          "text": "They’ve offered me a seat on the board. It’s a stool. It’s near the board."
+        },
+        {
+          "by": "them",
+          "text": "I can’t let you up there. I’ve got a lanyard now."
+        }
+      ],
+      "beatenAgain": [
+        {
+          "by": "them",
+          "text": "I don’t even like meetings. Why did I want more of them?"
+        },
+        {
+          "by": "them",
+          "text": "Go on. Get the biscuits back. I’m a custard cream man, if it matters."
+        }
+      ]
+    },
+    "towns": [
       {
-        "name": "The Long Queue",
-        "scene": "street",
-        "arrive": [
-          {
-            "who": null,
-            "text": "Eight o’clock, and it’s raining. The queue for Club Catastrophe goes round the corner, past the chip shop and back to itself."
-          },
-          {
-            "who": "tom",
-            "text": "It’s a circle. We have joined a circle."
-          },
-          {
-            "who": "sam",
-            "text": "Evening, gorgeous people! Are you on the list? You’re not on the list. Love the shoes, though."
-          },
-          {
-            "who": "priya",
-            "text": "Sam’s on first-name terms with every bouncer in town. Sam’s ego thinks it is every bouncer in town."
-          }
-        ],
-        "things": [
-          {
-            "icon": "sign",
-            "name": "The guest list",
-            "lines": [
+        "name": "Crumbleford",
+        "look": "village",
+        "sign": "CRUMBLEFORD. Home of the broken biscuit. Please queue.",
+        "road": {
+          "name": "Butter Lane",
+          "challenger": {
+            "name": "Keith",
+            "role": "Walks a very small dog",
+            "look": {
+              "skin": "#f0c8a0",
+              "hair": "bald",
+              "hairColour": "#806850",
+              "faceHair": "beard",
+              "eyes": "open",
+              "hat": "cap",
+              "top": "#c84c3c",
+              "outer": "none",
+              "neck": "crew",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": [],
+              "hatColour": "#38506c"
+            },
+            "ace": "dev",
+            "before": [
               {
-                "who": null,
-                "text": "It’s one name long. The name is Sam. It’s been underlined, and then kissed."
-              }
-            ],
-            "clue": false
-          },
-          {
-            "icon": "phone",
-            "name": "A buzzing phone",
-            "lines": [
-              {
-                "who": null,
-                "text": "It’s Sam’s. Thirty messages to the real bouncer. “Hi mate, it’s Sam!” “Sam from before!” “Sam with the hair!”"
+                "by": "them",
+                "text": "Hold on. You looked at my dog."
               },
               {
-                "who": null,
-                "text": "All thirty have been read. None of them has an answer."
-              }
-            ],
-            "clue": true
-          },
-          {
-            "icon": "food",
-            "name": "Abandoned chips",
-            "lines": [
-              {
-                "who": null,
-                "text": "Still warm. They’ve been in this queue so long that somebody is holding their place."
-              }
-            ],
-            "clue": false
-          }
-        ],
-        "lookouts": [
-          {
-            "friend": "marcus",
-            "challenge": [
-              {
-                "who": "marcus",
-                "text": "HALT! Nobody gets past the arms!"
-              },
-              {
-                "who": "tom",
-                "text": "Marcus, put the lamp post down."
-              },
-              {
-                "who": "marcus",
-                "text": "It’s not a lamp post. It’s LEG DAY."
+                "by": "them",
+                "text": "He’s not on a lead because he’s a free thinker. Now you’ll have to battle me."
               }
             ],
             "beaten": [
               {
-                "who": null,
-                "text": "The ego drops. A moment later, very gently, so does the lamp post."
+                "by": "them",
+                "text": "He’ll sulk about that until Sunday. So will I."
+              }
+            ]
+          }
+        },
+        "locals": [
+          {
+            "name": "Pam",
+            "role": "Queueing",
+            "look": {
+              "skin": "#d8a070",
+              "hair": "long",
+              "hairColour": "#3c2820",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "none",
+              "top": "#e8a83c",
+              "outer": "none",
+              "neck": "crew",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": []
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "I don’t know what this queue’s for. I joined it because it looked well run."
+              }
+            ]
+          },
+          {
+            "name": "Old Ron",
+            "role": "Retired, loudly",
+            "look": {
+              "skin": "#f0c8a0",
+              "hair": "bald",
+              "hairColour": "#d8d8d8",
+              "faceHair": "bigbeard",
+              "eyes": "round",
+              "hat": "none",
+              "top": "#7c8c5c",
+              "outer": "none",
+              "neck": "crew",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": []
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "Linda runs the branch on a stopwatch. She timed my retirement speech. She stopped it."
+              }
+            ]
+          },
+          {
+            "name": "Tilly",
+            "role": "Work experience",
+            "look": {
+              "skin": "#a86c44",
+              "hair": "curly",
+              "hairColour": "#241812",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "none",
+              "top": "#5cb4c8",
+              "outer": "none",
+              "neck": "hood",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": []
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "If two of you know each other well, you can team up in a battle. It costs a lot of energy."
               },
               {
-                "who": "marcus",
-                "text": "Ow. Why does everything hurt? Did I win something?"
-              },
-              {
-                "who": "marcus",
-                "text": "Never mind. Does anyone need carrying? I feel like I owe people a carry."
+                "by": "them",
+                "text": "It’s worth it. That’s also what they said about work experience."
               }
             ]
           }
         ],
-        "boss": {
-          "friend": "sam",
-          "entrance": [
+        "hall": {
+          "name": "Crumbleford Branch",
+          "scene": "arena"
+        },
+        "leader": {
+          "name": "Linda Tock",
+          "role": "Head of Punctuality",
+          "look": {
+            "skin": "#f0c8a0",
+            "hair": "slick",
+            "hairColour": "#5c3828",
+            "faceHair": "none",
+            "eyes": "glasses",
+            "hat": "none",
+            "top": "#f0f0f4",
+            "outer": "jacket",
+            "neck": "collar",
+            "trousers": "#38405c",
+            "shoes": "#2c2430",
+            "props": [],
+            "outerColour": "#7c3c64"
+          },
+          "ace": "priya",
+          "before": [
             {
-              "who": "sam",
-              "text": "You got past the arms? I love that for you. Truly."
+              "by": "them",
+              "text": "You’re four minutes early. That’s as bad as late, and I’ve got a form for both."
             },
             {
-              "who": "sam",
-              "text": "But this is my door, beautiful. This whole street is my door."
+              "by": "them",
+              "text": "I’ve cut the tea break down to a sip. Productivity is up. Morale I don’t measure."
             },
             {
-              "who": "priya",
-              "text": "It’s a chip shop’s door. Give us Sam back."
-            }
-          ],
-          "dare": "Every bouncer in this city adores me. Go on, ask one!",
-          "replies": [
-            {
-              "text": "What if we say please?",
-              "answer": "Adorable. I’m telling everyone about you. Back of the queue.",
-              "works": false
-            },
-            {
-              "text": "You’ve got something in your teeth.",
-              "answer": "That’s charm, darling. It gets everywhere.",
-              "works": false
-            },
-            {
-              "text": "We did. He left you on read.",
-              "answer": "He’s BUSY! He’s got a lot of doors! Thirty is a normal number of messages!",
-              "works": true
+              "by": "them",
+              "text": "You may begin. You have until you lose."
             }
           ],
           "beaten": [
             {
-              "who": null,
-              "text": "The ego blows one last kiss and goes out like a match. The queue blinks, looks at itself, and goes home."
+              "by": "narrator",
+              "text": "The big clock on the wall stops. Everybody in the branch breathes out."
             },
             {
-              "who": "sam",
-              "text": "Oh no. Did I call a stranger beautiful?"
+              "by": "them",
+              "text": "Do you know, I’ve not sat down since March?"
             },
             {
-              "who": "marcus",
-              "text": "You called a bollard beautiful."
-            },
-            {
-              "who": "sam",
-              "text": "In fairness, look at it. Come on, I can get us in. I’ll just ask nicely."
-            },
-            {
-              "who": "sam",
-              "text": "Here’s a funny thing, though. One of our lot came by ten minutes ago. Wanted to know what time it shuts."
+              "by": "them",
+              "text": "Take my keycard. I’m going to have a biscuit, and I’m not going to time it."
             }
           ]
         },
-        "stamp": {
-          "icon": "ticket",
-          "name": "On the List"
-        }
-      },
-      {
-        "name": "Club Catastrophe",
-        "scene": "club",
-        "arrive": [
-          {
-            "who": null,
-            "text": "Nearly nine. Inside, it’s raining glitter. It isn’t falling from anything. It’s just the weather in here now."
-          },
-          {
-            "who": "niamh",
-            "text": "FIVE, SIX, SEVEN, EIGHT! Nobody goes home until everybody’s been a STARFISH!"
-          },
-          {
-            "who": "marcus",
-            "text": "I’d make a really good starfish."
-          },
-          {
-            "who": "sam",
-            "text": "Some of these people have been dancing for an hour. Look at their little faces."
-          }
-        ],
-        "things": [
-          {
-            "icon": "box",
-            "name": "Something behind a speaker",
-            "lines": [
-              {
-                "who": null,
-                "text": "It’s a hoover. A big one. The sort that means business."
-              },
-              {
-                "who": null,
-                "text": "There’s a note on it from the cleaners. “Do NOT let Niamh see this.”"
-              }
-            ],
-            "clue": true
-          },
-          {
-            "icon": "shoe",
-            "name": "One silver shoe",
-            "lines": [
-              {
-                "who": null,
-                "text": "Left foot. There’s no sign of the right one."
-              },
-              {
-                "who": "priya",
-                "text": "That’s Jo’s. Jo sheds a shoe every time. So Jo’s ego has been through here, and it went up."
-              }
-            ],
-            "clue": false
-          },
-          {
-            "icon": "speaker",
-            "name": "The big speaker",
-            "lines": [
-              {
-                "who": null,
-                "text": "It’s playing the same eight bars for the ninetieth time. The crowd still cheers, but it’s begging."
-              }
-            ],
-            "clue": false
-          }
-        ],
-        "lookouts": [
-          {
-            "friend": "ade",
-            "challenge": [
-              {
-                "who": "ade",
-                "text": "Sleep? SLEEP? I’ve had eleven coffees and I can hear colours!"
-              },
-              {
-                "who": "ade",
-                "text": "I’m on the bar, I’m on the door, I’m on the coats, and at midnight I’m a baker!"
-              },
-              {
-                "who": "sam",
-                "text": "Ade, mate. When did you last blink?"
-              }
-            ],
-            "beaten": [
-              {
-                "who": null,
-                "text": "The ego finally blinks. That’s all it takes."
-              },
-              {
-                "who": "ade",
-                "text": "Oh, that’s better. What day is it? No, don’t tell me."
-              },
-              {
-                "who": "ade",
-                "text": "Something’s not right tonight. I saw somebody yawn. A big, happy yawn. At nine o’clock!"
-              }
-            ]
-          }
-        ],
-        "boss": {
-          "friend": "niamh",
-          "entrance": [
-            {
-              "who": "niamh",
-              "text": "NEW DANCERS! You’re in the back row! You’re ALL in the back row! I’m the front row!"
-            },
-            {
-              "who": "ade",
-              "text": "Niamh, love, these people need a sit down."
-            },
-            {
-              "who": "niamh",
-              "text": "Sitting is just dancing that’s GIVEN UP!"
-            }
-          ],
-          "dare": "This floor sparkles because I sparkle! What could possibly stop me?",
-          "replies": [
-            {
-              "text": "We found the hoover.",
-              "answer": "You wouldn’t. That’s three years of glitter. That’s not a mess, that’s an ARCHIVE!",
-              "works": true
-            },
-            {
-              "text": "My feet hurt.",
-              "answer": "That’s the glitter getting in! It means it’s WORKING!",
-              "works": false
-            },
-            {
-              "text": "Do you take requests?",
-              "answer": "Yes! I request that you MOVE!",
-              "works": false
-            }
-          ],
-          "beaten": [
-            {
-              "who": null,
-              "text": "The music stops. The whole dance floor sits down at once and says “ooh”."
-            },
-            {
-              "who": "niamh",
-              "text": "There’s glitter in my ear. There’s glitter in both my ears. I can hear it."
-            },
-            {
-              "who": "niamh",
-              "text": "That was the best worst night of my life. Where next? I’m not going home yet."
-            },
-            {
-              "who": "priya",
-              "text": "Somebody wants us to. Look at the strip. Home by ten."
-            },
-            {
-              "who": "sam",
-              "text": "Nobody we know has ever wanted to be home by ten."
-            }
-          ]
-        },
-        "stamp": {
-          "icon": "speaker",
-          "name": "Full Starfish"
-        }
-      },
-      {
-        "name": "The Last Bar Up",
-        "scene": "rooftop",
-        "arrive": [
-          {
-            "who": null,
-            "text": "Half past nine. A fire escape, six floors, and a shoe on every landing."
-          },
-          {
-            "who": "niamh",
-            "text": "That’s six shoes. How many feet has this ego got?"
-          },
-          {
-            "who": "jo",
-            "text": "HEAR ME OUT! One more bar! But we go ACROSS the roofs! In a BATH!"
-          },
-          {
-            "who": "ade",
-            "text": "Right. Whatever it says next, nobody say yes."
-          }
-        ],
-        "things": [
-          {
-            "icon": "letter",
-            "name": "A napkin",
-            "lines": [
-              {
-                "who": null,
-                "text": "A list, in eyeliner. “One more bar. One more bar. One more bar.” It goes on over the page."
-              }
-            ],
-            "clue": false
-          },
-          {
-            "icon": "umbrella",
-            "name": "A cocktail umbrella",
-            "lines": [
-              {
-                "who": null,
-                "text": "Full size. There’s a cocktail under it, and the cocktail has got an umbrella too. That one’s normal."
-              }
-            ],
-            "clue": false
-          },
-          {
-            "icon": "book",
-            "name": "The Big Plan",
-            "lines": [
-              {
-                "who": null,
-                "text": "It’s a flip chart. Page one says HEAR ME OUT, in red, underlined four times."
-              },
-              {
-                "who": null,
-                "text": "Page two is blank. So are all the others."
-              }
-            ],
-            "clue": true
-          }
-        ],
-        "lookouts": [],
-        "boss": {
-          "friend": "jo",
-          "entrance": [
-            {
-              "who": "jo",
-              "text": "You lot! Perfect! I need a bath, a rope and somebody who isn’t scared of geese!"
-            },
-            {
-              "who": "tom",
-              "text": "We’ve got a scarf."
-            },
-            {
-              "who": "jo",
-              "text": "THE SCARF WORKS! THIS IS WHY I LOVE THE SCARF!"
-            }
-          ],
-          "dare": "It’s the best plan anyone’s ever had! Don’t you want to know what it is?",
-          "replies": [
-            {
-              "text": "No. No. Absolutely not.",
-              "answer": "That’s EXACTLY what the geese said!",
-              "works": false
-            },
-            {
-              "text": "Is any of it legal?",
-              "answer": "None of it’s ILLEGAL. I asked a man. He might have been a goose.",
-              "works": false
-            },
-            {
-              "text": "Go on, then. We’re listening.",
-              "answer": "You’re... what? Nobody’s ever... right. Yes. So. The plan. The plan is... give me a second.",
-              "works": true
-            }
-          ],
-          "beaten": [
-            {
-              "who": null,
-              "text": "The ego runs out of sentence and falls over. Jo sits up where it was, in one shoe."
-            },
-            {
-              "who": "jo",
-              "text": "Hello. I’m freezing. Why does my hand say “goose” on it?"
-            },
-            {
-              "who": "jo",
-              "text": "Listen, I saw who put that photo booth in. It came up those stairs and it wasn’t even out of breath. It just took its time."
-            },
-            {
-              "who": "jo",
-              "text": "And it was wearing a duvet."
-            },
-            {
-              "who": null,
-              "text": "Nobody wants to say it. The one person who’s never been on time for anything has been ten minutes ahead of you all night."
-            },
-            {
-              "who": "priya",
-              "text": "Dev."
-            }
-          ]
-        },
-        "stamp": {
-          "icon": "shoe",
-          "name": "Heard Out"
-        }
-      },
-      {
-        "name": "Dev’s Flat",
-        "scene": "flat",
-        "arrive": [
-          {
-            "who": null,
-            "text": "Eight minutes to ten. The door’s open. Inside it’s dim and warm, and it smells of clean washing."
-          },
-          {
-            "who": "dev",
-            "text": "Oh, you made it. Lovely. Shoes off. The kettle’s just boiled."
-          },
-          {
-            "who": "marcus",
-            "text": "That’s a really good sofa. I’m only going to test the sofa."
-          },
-          {
-            "who": "priya",
-            "text": "NOBODY SITS DOWN! That’s how it gets you!"
-          }
-        ],
-        "things": [
-          {
-            "icon": "cup",
-            "name": "A row of mugs",
-            "lines": [
-              {
-                "who": null,
-                "text": "Cocoa, one each, with names on. It’s exactly the right temperature. That’s the worst part."
-              }
-            ],
-            "clue": false
-          },
-          {
-            "icon": "clock",
-            "name": "An alarm clock",
-            "lines": [
-              {
-                "who": null,
-                "text": "It’s set for ten. Behind it there’s a chart of the whole night, timed to the minute and coloured in."
-              },
-              {
-                "who": "priya",
-                "text": "That’s beautiful work. I hate how beautiful that is. Dev’s never made a schedule in their life."
-              }
-            ],
-            "clue": true
-          },
-          {
-            "icon": "letter",
-            "name": "A note for everyone",
-            "lines": [
-              {
-                "who": null,
-                "text": "“Dear all. You never stop, so I’ve stopped it for you. Sleep tight.”"
-              },
-              {
-                "who": "sam",
-                "text": "That’s quite sweet. It’s sweet, and it’s completely unhinged."
-              }
-            ],
-            "clue": false
-          }
-        ],
-        "lookouts": [],
-        "boss": {
-          "friend": "dev",
-          "entrance": [
-            {
-              "who": "dev",
-              "text": "Every Thursday it’s the same. Somebody plans, somebody shouts, somebody loses a shoe."
-            },
-            {
-              "who": "jo",
-              "text": "I’m right here."
-            },
-            {
-              "who": "dev",
-              "text": "So I let the egos out. I thought they’d wear everybody down by ten, and then we could all have one early night."
-            },
-            {
-              "who": "niamh",
-              "text": "You did all this for an EARLY NIGHT?"
-            },
-            {
-              "who": "dev",
-              "text": "It was going ever so well."
-            }
-          ],
-          "dare": "Look at me. Nothing hurries me. Nothing ever has. Why not have a lie down?",
-          "replies": [
-            {
-              "text": "That does sound quite nice.",
-              "answer": "There we are. There’s a cushion behind you. Mind Marcus.",
-              "works": false
-            },
-            {
-              "text": "You made a schedule. You’re stressed.",
-              "answer": "I’m not stressed. I’m on... it’s nine fifty-FOUR? You’re making me LATE!",
-              "works": true
-            },
-            {
-              "text": "It’s not even ten o’clock!",
-              "answer": "And think how smug you’ll be at seven in the morning.",
-              "works": false
-            }
-          ],
-          "beaten": [
-            {
-              "who": null,
-              "text": "The alarm goes off. The ego yawns, stretches, and folds itself up like a blanket."
-            },
-            {
-              "who": "dev",
-              "text": "Sorry I’m late, everyone. Have I missed anything?"
-            },
-            {
-              "who": "priya",
-              "text": "You were early, Dev. For the first time in your life, you were early."
-            },
-            {
-              "who": "dev",
-              "text": "Oh. I didn’t like it."
-            }
-          ]
-        },
-        "stamp": {
+        "prize": {
           "icon": "clock",
-          "name": "Not Home by Ten"
+          "name": "Punctual Keycard"
+        },
+        "call": [
+          {
+            "by": "them",
+            "text": "{player}? It’s {guide}. I heard Linda laughed. Somebody rang me to check it was safe."
+          },
+          {
+            "by": "them",
+            "text": "Port Dunk’s next. Watch the manager there. He’s very friendly, and it’s the whole problem."
+          }
+        ]
+      },
+      {
+        "name": "Port Dunk",
+        "look": "seaside",
+        "sign": "PORT DUNK. Twinned with a bigger port. Beware of the gulls.",
+        "road": {
+          "name": "The Soggy Path",
+          "challenger": {
+            "name": "Cass",
+            "role": "On a team-building walk",
+            "look": {
+              "skin": "#704830",
+              "hair": "curly",
+              "hairColour": "#1c1410",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "beanie",
+              "top": "#48a878",
+              "outer": "none",
+              "neck": "crew",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": [],
+              "hatColour": "#e8b43c"
+            },
+            "ace": "sam",
+            "before": [
+              {
+                "by": "them",
+                "text": "Are you my group? I’ve been on a trust walk since Tuesday."
+              },
+              {
+                "by": "them",
+                "text": "I closed my eyes and they all went home. Battle me. I need to win something."
+              }
+            ],
+            "beaten": [
+              {
+                "by": "them",
+                "text": "That’s the closest I’ve felt to anyone all week."
+              }
+            ]
+          }
+        },
+        "locals": [
+          {
+            "name": "Skipper Jan",
+            "role": "Has a boat, allegedly",
+            "look": {
+              "skin": "#f0c8a0",
+              "hair": "short",
+              "hairColour": "#e8e0d0",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "beanie",
+              "top": "#28507c",
+              "outer": "none",
+              "neck": "turtle",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": [],
+              "hatColour": "#c83c3c"
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "I’ve been at sea forty years. Not in a row. I come in for lunch."
+              }
+            ]
+          },
+          {
+            "name": "Moss",
+            "role": "Gull enthusiast",
+            "look": {
+              "skin": "#d8a070",
+              "hair": "swept",
+              "hairColour": "#584028",
+              "faceHair": "none",
+              "eyes": "shades",
+              "hat": "none",
+              "top": "#e8e4d8",
+              "outer": "none",
+              "neck": "crew",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": []
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "That gull took a whole lasagne off me. In the dish. We respect each other now."
+              }
+            ]
+          },
+          {
+            "name": "Dee",
+            "role": "Selling ice cream",
+            "look": {
+              "skin": "#a86c44",
+              "hair": "long",
+              "hairColour": "#2c1c18",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "cap",
+              "top": "#f08ca8",
+              "outer": "none",
+              "neck": "crew",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": [],
+              "hatColour": "#f4f4f4"
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "Characters get their glow-up at level 30. Same as people, but with a number on it."
+              }
+            ]
+          }
+        ],
+        "hall": {
+          "name": "Port Dunk Branch",
+          "scene": "beach"
+        },
+        "leader": {
+          "name": "Barry Banks",
+          "role": "Head of Good Vibes",
+          "look": {
+            "skin": "#d8a070",
+            "hair": "quiff",
+            "hairColour": "#e0b050",
+            "faceHair": "stubble",
+            "eyes": "shades",
+            "hat": "none",
+            "top": "#f07848",
+            "outer": "none",
+            "neck": "collar",
+            "trousers": "#38405c",
+            "shoes": "#2c2430",
+            "props": []
+          },
+          "ace": "sam",
+          "before": [
+            {
+              "by": "them",
+              "text": "Heyyy, it’s {player}! Get in here. No, I don’t do handshakes. I do a thing with the elbows."
+            },
+            {
+              "by": "them",
+              "text": "We don’t say “cancelled” here. We say the biscuits are on a journey."
+            },
+            {
+              "by": "them",
+              "text": "Let’s not call this a battle, yeah? Let’s call it me winning, together."
+            }
+          ],
+          "beaten": [
+            {
+              "by": "them",
+              "text": "Ah. Okay. I’m going to say something real now, and I’ll need a second."
+            },
+            {
+              "by": "them",
+              "text": "I miss the biscuits. I miss them so much. The elbows thing is a cry for help."
+            },
+            {
+              "by": "narrator",
+              "text": "He gives you the keycard. Then the elbows. You let him."
+            }
+          ]
+        },
+        "prize": {
+          "icon": "cup",
+          "name": "Good Vibes Keycard"
+        },
+        "call": [
+          {
+            "by": "them",
+            "text": "It’s me. Barry’s been on the phone. He cried, I cried, a gull got involved."
+          },
+          {
+            "by": "them",
+            "text": "Up into the woods now. The branch there’s very quiet. I never liked it."
+          }
+        ]
+      },
+      {
+        "name": "Nettlewick",
+        "look": "woods",
+        "sign": "NETTLEWICK. Shh.",
+        "road": {
+          "name": "Whispering Wood",
+          "challenger": {
+            "name": "Orla",
+            "role": "Lost, but on purpose",
+            "look": {
+              "skin": "#f0c8a0",
+              "hair": "long",
+              "hairColour": "#b44c28",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "none",
+              "top": "#5c7c3c",
+              "outer": "open",
+              "neck": "hood",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": [],
+              "outerColour": "#483828"
+            },
+            "ace": "jo",
+            "before": [
+              {
+                "by": "them",
+                "text": "Oh good, a person. Which way’s out?"
+              },
+              {
+                "by": "them",
+                "text": "No, don’t tell me. I’m enjoying it. Battle?"
+              }
+            ],
+            "beaten": [
+              {
+                "by": "them",
+                "text": "You’re very good. You’re also standing on my map."
+              }
+            ]
+          }
+        },
+        "locals": [
+          {
+            "name": "Hush",
+            "role": "Librarian",
+            "look": {
+              "skin": "#704830",
+              "hair": "buzz",
+              "hairColour": "#1c1410",
+              "faceHair": "none",
+              "eyes": "glasses",
+              "hat": "none",
+              "top": "#8c6cb4",
+              "outer": "none",
+              "neck": "turtle",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": []
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "Please keep your voice down. The filing’s asleep."
+              }
+            ]
+          },
+          {
+            "name": "Wilf",
+            "role": "Counts trees",
+            "look": {
+              "skin": "#f0c8a0",
+              "hair": "short",
+              "hairColour": "#a89878",
+              "faceHair": "beard",
+              "eyes": "open",
+              "hat": "trilby",
+              "top": "#58803c",
+              "outer": "none",
+              "neck": "crew",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": [],
+              "hatColour": "#6c5030"
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "Four thousand and six. Or did I do that one?"
+              },
+              {
+                "by": "them",
+                "text": "One. Two."
+              }
+            ]
+          },
+          {
+            "name": "Bex",
+            "role": "On a very long break",
+            "look": {
+              "skin": "#d8a070",
+              "hair": "curly",
+              "hairColour": "#643820",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "none",
+              "top": "#e8644c",
+              "outer": "none",
+              "neck": "crew",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": []
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "The manager here writes everything down. She wrote down that I said that before I said it."
+              }
+            ]
+          }
+        ],
+        "hall": {
+          "name": "The Records Room",
+          "scene": "campsite"
+        },
+        "leader": {
+          "name": "Maud Ledger",
+          "role": "Head of Records",
+          "look": {
+            "skin": "#f0c8a0",
+            "hair": "long",
+            "hairColour": "#383040",
+            "faceHair": "none",
+            "eyes": "round",
+            "hat": "none",
+            "top": "#585068",
+            "outer": "jacket",
+            "neck": "turtle",
+            "trousers": "#38405c",
+            "shoes": "#2c2430",
+            "props": [],
+            "outerColour": "#2c2838"
+          },
+          "ace": "tom",
+          "before": [
+            {
+              "by": "them",
+              "text": "{player}. I have a file on you. It’s a thin one. I found that quite moving."
+            },
+            {
+              "by": "them",
+              "text": "On the ninth of May you took two biscuits, and you told somebody it was one."
+            },
+            {
+              "by": "them",
+              "text": "I never forget a crumb. Let us see what goes in the file today."
+            }
+          ],
+          "beaten": [
+            {
+              "by": "them",
+              "text": "Lost. L, O, S… I don’t have a folder for this."
+            },
+            {
+              "by": "narrator",
+              "text": "She opens a drawer marked BISCUITS, PERSONAL. It is full. She offers you one."
+            },
+            {
+              "by": "them",
+              "text": "Take the keycard. I’ll put it down as borrowed."
+            }
+          ]
+        },
+        "prize": {
+          "icon": "book",
+          "name": "Filed Keycard"
+        },
+        "call": [
+          {
+            "by": "them",
+            "text": "Maud’s sent me my own file. I come out of it very well. I wrote most of it."
+          },
+          {
+            "by": "them",
+            "text": "Three down! Business park next. Wear something grey, or they’ll see you coming."
+          }
+        ]
+      },
+      {
+        "name": "Synergy Park",
+        "look": "business",
+        "sign": "SYNERGY PARK. Your visit is important to us. Your visit is important to us.",
+        "road": {
+          "name": "Ring Road",
+          "challenger": {
+            "name": "Graham",
+            "role": "Between meetings",
+            "look": {
+              "skin": "#f0c8a0",
+              "hair": "slick",
+              "hairColour": "#4c3c30",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "none",
+              "top": "#e8ecf4",
+              "outer": "jacket",
+              "neck": "collar",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": [],
+              "outerColour": "#4c5464"
+            },
+            "ace": "ade",
+            "before": [
+              {
+                "by": "them",
+                "text": "Can’t stop. Back to back all day. Actually, can you do now?"
+              },
+              {
+                "by": "them",
+                "text": "Great. Let’s battle, and I’ll circle back with some feelings."
+              }
+            ],
+            "beaten": [
+              {
+                "by": "them",
+                "text": "Let’s take that offline. I mean me. I need a lie-down."
+              }
+            ]
+          }
+        },
+        "locals": [
+          {
+            "name": "Shazia",
+            "role": "Invented the app",
+            "look": {
+              "skin": "#d8a070",
+              "hair": "long",
+              "hairColour": "#1c1418",
+              "faceHair": "none",
+              "eyes": "glasses",
+              "hat": "none",
+              "top": "#38a0a8",
+              "outer": "none",
+              "neck": "hood",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": []
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "It’s an app that tells you when to use the app. We’ve raised nine million."
+              }
+            ]
+          },
+          {
+            "name": "Colin",
+            "role": "Reception",
+            "look": {
+              "skin": "#f0c8a0",
+              "hair": "bald",
+              "hairColour": "#a09080",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "none",
+              "top": "#3c5c8c",
+              "outer": "none",
+              "neck": "collar",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": []
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "You’ll need a visitor’s badge. To get one, show me your visitor’s badge."
+              }
+            ]
+          },
+          {
+            "name": "Intern 4",
+            "role": "Hasn’t been named yet",
+            "look": {
+              "skin": "#704830",
+              "hair": "short",
+              "hairColour": "#1c1410",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "none",
+              "top": "#e8c848",
+              "outer": "none",
+              "neck": "collar",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": []
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "There were five of us in the lift. I don’t want to talk about the lift."
+              }
+            ]
+          }
+        ],
+        "hall": {
+          "name": "The Open Plan",
+          "scene": "flat"
+        },
+        "leader": {
+          "name": "Dax Sterling",
+          "role": "Head of Disruption",
+          "look": {
+            "skin": "#a86c44",
+            "hair": "buzz",
+            "hairColour": "#181010",
+            "faceHair": "none",
+            "eyes": "round",
+            "hat": "none",
+            "top": "#202028",
+            "outer": "none",
+            "neck": "turtle",
+            "trousers": "#38405c",
+            "shoes": "#2c2430",
+            "props": []
+          },
+          "ace": "jo",
+          "before": [
+            {
+              "by": "them",
+              "text": "Biscuits? We don’t say biscuits. We say round snack solutions."
+            },
+            {
+              "by": "them",
+              "text": "I replaced the biscuit tin with a screen that shows you a biscuit. Nobody’s used it. That’s how new it is."
+            },
+            {
+              "by": "them",
+              "text": "Move fast. Break things. I’ve broken eleven chairs. Go!"
+            }
+          ],
+          "beaten": [
+            {
+              "by": "them",
+              "text": "Okay. I’m hearing that I lost. I love that. I hate that."
+            },
+            {
+              "by": "narrator",
+              "text": "Something in his pocket crinkles. It is a packet of rich tea."
+            },
+            {
+              "by": "them",
+              "text": "They’re for a friend. Take the card. Please don’t tell the screen."
+            }
+          ]
+        },
+        "prize": {
+          "icon": "phone",
+          "name": "Disrupted Keycard"
+        },
+        "call": [
+          {
+            "by": "them",
+            "text": "Is this thing on? Dax gave me a smart watch. It says I’m dead."
+          },
+          {
+            "by": "them",
+            "text": "One branch left, right at the top of the hill. She trained the other four, {player}. Eat something first."
+          }
+        ]
+      },
+      {
+        "name": "High Tiffin",
+        "look": "hills",
+        "sign": "HIGH TIFFIN. You’ve come this far. Wipe your feet.",
+        "road": {
+          "name": "The Long Climb",
+          "challenger": {
+            "name": "Tenzin",
+            "role": "Runs up here daily",
+            "look": {
+              "skin": "#d8a070",
+              "hair": "short",
+              "hairColour": "#201814",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "beanie",
+              "top": "#f0683c",
+              "outer": "none",
+              "neck": "crew",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": [],
+              "hatColour": "#3c70b4"
+            },
+            "ace": "marcus",
+            "before": [
+              {
+                "by": "them",
+                "text": "Morning! That’s my ninth time up today. You’re doing great. You look awful."
+              },
+              {
+                "by": "them",
+                "text": "Quick battle? I’m not allowed to stand still, my watch gets cross."
+              }
+            ],
+            "beaten": [
+              {
+                "by": "them",
+                "text": "Brilliant! Right, tenth time. See you on the way down. And the way up."
+              }
+            ]
+          }
+        },
+        "locals": [
+          {
+            "name": "Sister Agnes",
+            "role": "Bell ringer",
+            "look": {
+              "skin": "#f0c8a0",
+              "hair": "short",
+              "hairColour": "#c8b8a0",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "beanie",
+              "top": "#e8e8ec",
+              "outer": "none",
+              "neck": "turtle",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": [],
+              "hatColour": "#303848"
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "I ring it at three every Thursday, out of spite."
+              }
+            ]
+          },
+          {
+            "name": "Bram",
+            "role": "Goat manager",
+            "look": {
+              "skin": "#f0c8a0",
+              "hair": "curly",
+              "hairColour": "#8c4c28",
+              "faceHair": "bigbeard",
+              "eyes": "open",
+              "hat": "cap",
+              "top": "#a87848",
+              "outer": "none",
+              "neck": "crew",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": [],
+              "hatColour": "#58683c"
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "The goats have their own manager. It’s me. It’s the best branch we’ve got."
+              }
+            ]
+          },
+          {
+            "name": "Yusuf",
+            "role": "Came for the view",
+            "look": {
+              "skin": "#a86c44",
+              "hair": "short",
+              "hairColour": "#181210",
+              "faceHair": "none",
+              "eyes": "open",
+              "hat": "none",
+              "top": "#6c8cc8",
+              "outer": "none",
+              "neck": "hood",
+              "trousers": "#38405c",
+              "shoes": "#2c2430",
+              "props": []
+            },
+            "says": [
+              {
+                "by": "them",
+                "text": "You can see Head Office from here. It can see you as well. It’s got a telescope."
+              }
+            ]
+          }
+        ],
+        "hall": {
+          "name": "High Tiffin Branch",
+          "scene": "rooftop"
+        },
+        "leader": {
+          "name": "Dame Petra Flint",
+          "role": "Head of Heads",
+          "look": {
+            "skin": "#f0c8a0",
+            "hair": "quiff",
+            "hairColour": "#c8ccd8",
+            "faceHair": "none",
+            "eyes": "open",
+            "hat": "none",
+            "top": "#a02c38",
+            "outer": "jacket",
+            "neck": "turtle",
+            "trousers": "#38405c",
+            "shoes": "#2c2430",
+            "props": [],
+            "outerColour": "#241c2c"
+          },
+          "ace": "marcus",
+          "before": [
+            {
+              "by": "them",
+              "text": "So. You’ve upset my Linda, hugged my Barry, and made my Maud share."
+            },
+            {
+              "by": "them",
+              "text": "I trained every one of them. I told them a biscuit is a reward, and rewards must be earned."
+            },
+            {
+              "by": "them",
+              "text": "Nobody’s earned one since 1987. Do sit down. You’ll be lying down shortly."
+            }
+          ],
+          "beaten": [
+            {
+              "by": "them",
+              "text": "Hm. That was rather good."
+            },
+            {
+              "by": "narrator",
+              "text": "She looks at the tin on the top shelf for a long time. Then she gets the ladder."
+            },
+            {
+              "by": "them",
+              "text": "Eighty-seven. And they’re still crisp. Take the last keycard, {player}, before I say something kind."
+            }
+          ]
+        },
+        "prize": {
+          "icon": "trophy",
+          "name": "Flint Keycard"
+        },
+        "call": [
+          {
+            "by": "them",
+            "text": "All five! I’m not crying, I’m near an onion."
+          },
+          {
+            "by": "them",
+            "text": "Head Office, then. There’s a board of four, and there’s whoever’s above them. Nobody’s ever told me who."
+          }
+        ]
+      }
+    ],
+    "final": {
+      "name": "Head Office",
+      "four": "The Board",
+      "look": "business",
+      "road": "The Drive",
+      "scene": "club",
+      "arrive": [
+        {
+          "by": "narrator",
+          "text": "Five keycards go into five slots. The doors of Head Office think about it, then open."
+        },
+        {
+          "by": "narrator",
+          "text": "There’s a lift with one button. Upstairs, four chairs turn round. One of them squeaks."
         }
+      ],
+      "finalists": [
+        {
+          "name": "Sir Roland Oates",
+          "role": "Director of Tradition",
+          "look": {
+            "skin": "#f0c8a0",
+            "hair": "bald",
+            "hairColour": "#e0dcd4",
+            "faceHair": "bigbeard",
+            "eyes": "round",
+            "hat": "none",
+            "top": "#6c4430",
+            "outer": "jacket",
+            "neck": "v",
+            "trousers": "#38405c",
+            "shoes": "#2c2430",
+            "props": [],
+            "outerColour": "#4c3020"
+          },
+          "ace": "tom",
+          "before": [
+            {
+              "by": "them",
+              "text": "We’ve always done it this way, and I can’t remember what it is."
+            }
+          ],
+          "beaten": [
+            {
+              "by": "them",
+              "text": "Beaten! In my own chair! It’s been in the family longer than I have."
+            }
+          ]
+        },
+        {
+          "name": "Vivienne Vane",
+          "role": "Director of Image",
+          "look": {
+            "skin": "#d8a070",
+            "hair": "swept",
+            "hairColour": "#181018",
+            "faceHair": "none",
+            "eyes": "shades",
+            "hat": "none",
+            "top": "#c83c8c",
+            "outer": "jacket",
+            "neck": "v",
+            "trousers": "#38405c",
+            "shoes": "#2c2430",
+            "props": [],
+            "outerColour": "#181820"
+          },
+          "ace": "niamh",
+          "before": [
+            {
+              "by": "them",
+              "text": "I’ve seen your entrance. I’d have used the other door, and a different you."
+            }
+          ],
+          "beaten": [
+            {
+              "by": "them",
+              "text": "Fine. That was a moment. I’ll allow that that was a moment."
+            }
+          ]
+        },
+        {
+          "name": "Dr Ignatius Pym",
+          "role": "Director of Numbers",
+          "look": {
+            "skin": "#f0c8a0",
+            "hair": "swept",
+            "hairColour": "#a0a4b0",
+            "faceHair": "none",
+            "eyes": "glasses",
+            "hat": "none",
+            "top": "#e8ecf0",
+            "outer": "jacket",
+            "neck": "collar",
+            "trousers": "#38405c",
+            "shoes": "#2c2430",
+            "props": [],
+            "outerColour": "#f0f0f4"
+          },
+          "ace": "priya",
+          "before": [
+            {
+              "by": "them",
+              "text": "The chance of you beating me is four per cent. I worked it out twice. I had the time."
+            }
+          ],
+          "beaten": [
+            {
+              "by": "them",
+              "text": "Four per cent does happen. It happens four per cent of the time. Go through."
+            }
+          ]
+        },
+        {
+          "name": "Big Sal",
+          "role": "Director of Security",
+          "look": {
+            "skin": "#704830",
+            "hair": "buzz",
+            "hairColour": "#181010",
+            "faceHair": "beard",
+            "eyes": "shades",
+            "hat": "none",
+            "top": "#28303c",
+            "outer": "jacket",
+            "neck": "crew",
+            "trousers": "#38405c",
+            "shoes": "#2c2430",
+            "props": [],
+            "outerColour": "#181c24"
+          },
+          "ace": "marcus",
+          "before": [
+            {
+              "by": "them",
+              "text": "Nobody gets past me. It’s not a rule. It’s just how wide the corridor is."
+            }
+          ],
+          "beaten": [
+            {
+              "by": "them",
+              "text": "Go on up. And if anyone asks, you were a delivery."
+            }
+          ]
+        }
+      ],
+      "champion": {
+        "name": "Auntie Bev",
+        "role": "Chief Executive, it turns out",
+        "look": {
+          "skin": "#f0c8a0",
+          "hair": "curly",
+          "hairColour": "#c0c4d0",
+          "faceHair": "none",
+          "eyes": "glasses",
+          "hat": "none",
+          "top": "#d8608c",
+          "outer": "jacket",
+          "neck": "v",
+          "trousers": "#38405c",
+          "shoes": "#2c2430",
+          "props": [],
+          "outerColour": "#382848"
+        },
+        "ace": "ade",
+        "before": [
+          {
+            "by": "them",
+            "text": "Hello, love. Did you eat?"
+          },
+          {
+            "by": "narrator",
+            "text": "It’s Auntie Bev. She’s in a very good chair."
+          },
+          {
+            "by": "them",
+            "text": "I’ve run this company for six years, from the landing. Why d’you think I was up so early?"
+          },
+          {
+            "by": "them",
+            "text": "I paused the biscuits. You were all getting so many crumbs in the settee."
+          },
+          {
+            "by": "them",
+            "text": "I’ve got a full crew, a lovely sit-down job and no intention of losing it. Shoes off, {player}. Let’s go."
+          }
+        ],
+        "beaten": [
+          {
+            "by": "them",
+            "text": "Well. Haven’t you come on?"
+          },
+          {
+            "by": "narrator",
+            "text": "She takes a tartan tin out from under the desk, and puts it in the middle of the table."
+          },
+          {
+            "by": "them",
+            "text": "Biscuit Thursday’s back on. But you’re hoovering."
+          }
+        ]
       }
-    ],
-    "glowUp": [
-      {
-        "who": null,
-        "text": "The photo strip goes warm in your pocket. There’s a new picture on it."
-      },
-      {
-        "who": null,
-        "text": "It’s you. It isn’t your ego. It’s you on the best night you ever had, just as somebody said something daft."
-      },
-      {
-        "who": "priya",
-        "text": "Well, go on. I’m putting it on the itinerary."
-      },
-      {
-        "who": null,
-        "text": "You put it on like a coat. It fits. It always did."
-      }
-    ],
+    },
     "ending": [
       {
-        "who": null,
-        "text": "Ten o’clock. Everybody’s on Dev’s sofa, which was built for three."
+        "by": "them",
+        "text": "You did it! And it was BEV? She was at my wedding!"
       },
       {
-        "who": "tom",
-        "text": "I’d like it noted that my ego had the best coat."
+        "by": "narrator",
+        "text": "By three o’clock the whole company is on the lawn. Linda isn’t timing it. Barry is doing the elbows with Dame Petra."
       },
       {
-        "who": "marcus",
-        "text": "Mine lifted a lamp post."
+        "by": "narrator",
+        "text": "Fergus has brought custard creams. Nobody has asked him to leave, which is new."
       },
       {
-        "who": "jo",
-        "text": "Hear me out."
+        "by": "them",
+        "text": "{player}, you came when I rang. That’s all this company ever was: people who come when you ring."
       },
       {
-        "who": null,
-        "text": "Nobody breathes."
+        "by": "them",
+        "text": "Now then. The Thursday Lot. Champions of the lot of it. Say something, somebody."
       },
       {
-        "who": "jo",
-        "text": "One more bar?"
+        "by": "narrator",
+        "text": "Everybody looks at you. You have a whole shortbread in your mouth."
       },
       {
-        "who": null,
-        "text": "You look at the photo strip. Every face on it is back to normal, except yours. Yours winks."
-      },
-      {
-        "who": "priya",
-        "text": "I’ve already booked it."
+        "by": "them",
+        "text": "Lovely. Couldn’t have put it better."
       }
     ],
-    "epilogue": [
+    "crew": [
       {
         "friend": "priya",
-        "text": "Has added “loose egos” to the shared doc, under Risks. It’s got its own colour."
+        "joins": "I’ve got us down for five towns, four directors and a sit-down. You’re already late.",
+        "epilogue": "Now runs the biscuit rota. There are colours. There is a key. Nobody has dared swap a Tuesday."
       },
       {
         "friend": "dev",
-        "text": "Got to the next bar forty minutes after everybody else. All is well."
-      },
-      {
-        "friend": "marcus",
-        "text": "Put the lamp post back. Straightened three others on the way."
-      },
-      {
-        "friend": "jo",
-        "text": "Has found seven shoes so far. No two of them match."
+        "joins": "I wasn’t hiding. I sat down, and then it got comfortable.",
+        "epilogue": "Fell asleep in the chief executive’s chair during the party, and hasn’t technically been asked to leave."
       },
       {
         "friend": "sam",
-        "text": "Got an answer from the bouncer. It’s a thumbs up. It’s been framed."
+        "joins": "I know a fella at Head Office. I know a fella at most offices.",
+        "epilogue": "Was hugged by Barry Banks for nine minutes and came out of it with a car."
+      },
+      {
+        "friend": "marcus",
+        "joins": "Is anybody carrying that tin? Can I carry that tin?",
+        "epilogue": "Carried everybody’s chairs in, then out, then in again, because the first time felt too easy."
+      },
+      {
+        "friend": "jo",
+        "joins": "Hear me out. We take the long way, and we don’t ask what that noise is.",
+        "epilogue": "Went to find one more bar. Has sent a photo from a boat. It isn’t clear whose."
       },
       {
         "friend": "niamh",
-        "text": "Still finding glitter. Isn’t looking for a way to stop finding glitter."
+        "joins": "You need a bit more sparkle. All of you. Hold still.",
+        "epilogue": "Head Office is still finding the glitter. It’s in the lift now. The lift’s never looked better."
       },
       {
         "friend": "tom",
-        "text": "Brought wine next Thursday. In a box. Everybody loved it."
+        "joins": "I’ll come, but I’m choosing the biscuits.",
+        "epilogue": "Has paired every biscuit with a wine, and written it up. Maud has filed it under Essential."
       },
       {
         "friend": "ade",
-        "text": "Had a nap. It was nine minutes long and it changed everything."
+        "joins": "I’ve just finished a shift. I’ve got twelve hours. Where are we going?",
+        "epilogue": "Went from the party to work to another party. Says the coffee at Head Office is adequate."
       }
     ]
   }

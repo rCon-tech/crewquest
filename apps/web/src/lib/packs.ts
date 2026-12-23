@@ -1,4 +1,4 @@
-import { parsePack, type Pack } from '@crewquest/pack-schema';
+import { readPack, type Pack } from '@crewquest/pack-schema';
 import demo from '@crewquest/pack-schema/fixtures/thursday-lot.pack.json';
 
 /** Game ids are unguessable tokens; the demo is the one fixed id. */
@@ -31,7 +31,7 @@ export async function loadPack(gameId: string, fetcher: typeof fetch = fetch): P
   const res = await fetcher(`/api/games/${encodeURIComponent(gameId)}/pack`);
   if (res.status === 404) return { kind: 'missing' };
   if (!res.ok) throw new Error(`Couldn't load the game (${res.status})`);
-  const parsed = parsePack(await res.json());
+  const parsed = readPack(await res.json());
   if (!parsed.ok) {
     return { kind: 'invalid', errors: parsed.errors.map((e) => `${e.path}: ${e.message}`) };
   }

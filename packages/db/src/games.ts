@@ -1,4 +1,4 @@
-import { parsePack, type Pack } from '@crewquest/pack-schema';
+import { readPack, type Pack } from '@crewquest/pack-schema';
 import { and, eq } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from './schema';
@@ -13,6 +13,6 @@ export async function publishedPack(db: AnyDb, gameId: string): Promise<Pack | n
     .where(and(eq(schema.games.id, gameId), eq(schema.games.status, 'ready')))
     .limit(1);
   if (!row?.pack) return null;
-  const parsed = parsePack(row.pack);
+  const parsed = readPack(row.pack);
   return parsed.ok ? parsed.pack : null;
 }

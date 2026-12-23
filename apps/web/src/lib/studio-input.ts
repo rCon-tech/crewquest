@@ -1,5 +1,6 @@
 import type { FriendInput, GameInput } from '@crewquest/db';
 import { metaSchema, nameProblems } from '@crewquest/pack-schema';
+import { z } from 'zod';
 
 /** Checks what an organiser types before it reaches the database. */
 
@@ -7,7 +8,6 @@ export const TITLE_MAX = 40;
 export const GROUP_MAX = 40;
 export const FRIEND_NAME_MAX = 30;
 export const ANSWER_MAX = 300;
-export const STORY_NOTES_MAX = 1500;
 export const OFF_LIMITS_MAX = 10;
 export const OFF_LIMIT_LENGTH = 80;
 
@@ -100,10 +100,64 @@ export function readFriend(form: FormData): Checked<FriendInput> {
   return { ok: true, value: { displayName, profile, offLimits, drawnOnly } };
 }
 
-/** What the organiser wants in the story. Fine to leave empty. */
+/** What the organiser can say about the story. All of it is fine to leave empty. */
+export const STORY_PROMPTS = [
+  {
+    id: 'setting',
+    label: 'Where is it set?',
+    hint: 'Name real towns, or say what kind of place. There are 5 towns.',
+    example: 'Galway, Athlone, Mullingar, Naas, then head office in Dublin',
+    max: 300,
+  },
+  {
+    id: 'leaders',
+    label: 'Who runs each town?',
+    hint: 'These are who you battle. First names and a word or two each. They’re turned into game characters, so keep it to things they’d laugh at too.',
+    example: 'Our managers: Deirdre who loves a spreadsheet, Pat who’s always on a call…',
+    max: 700,
+  },
+  {
+    id: 'guide',
+    label: 'Who sends you on your way?',
+    hint: 'They explain what’s gone wrong. Each player can still change the name.',
+    example: 'Margaret from the canteen',
+    max: 150,
+  },
+  {
+    id: 'more',
+    label: 'What else should be in it?',
+    hint: 'What always happens, who winds up whom, what everyone still talks about.',
+    example: 'The Christmas party photocopier. Nobody ever found out who.',
+    max: 1000,
+  },
+] as const;
+export type StoryNotes = Record<(typeof STORY_PROMPTS)[number]['id'], string>;
+
+/** The answers, as the one piece of text that's saved. */
 export function readStoryNotes(form: FormData): Checked<string> {
-  const notes = field(form, 'notes');
-  return notes.length > STORY_NOTES_MAX
-    ? fail(`Keep it to ${STORY_NOTES_MAX} characters.`)
-    : { ok: true, value: notes };
+  const notes: Record<string, string> = {};
+  for (const { id, label, max } of STORY_PROMPTS) {
+    const answer = field(form, id);
+    if (answer.length > max) return fail(`Keep “${label}” to ${max} characters.`);
+    notes[id] = answer;
+  }
+  return { ok: true, value: JSON.stringify(notes) };
+}
+
+const notesSchema = z.object({
+  setting: z.string(),
+  leaders: z.string(),
+  guide: z.string(),
+  more: z.string(),
+});
+
+/** The saved text back as answers. Notes from before there were separate questions are plain text. */
+export function readNotes(saved: string): StoryNotes {
+  try {
+    const notes = notesSchema.safeParse(JSON.parse(saved));
+    if (notes.success) return notes.data;
+  } catch {
+    // Plain text.
+  }
+  return { setting: '', leaders: '', guide: '', more: saved };
 }

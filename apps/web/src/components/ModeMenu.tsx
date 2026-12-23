@@ -3,7 +3,7 @@
 import type { Pack, Story } from '@crewquest/pack-schema';
 import Link from 'next/link';
 import { useState } from 'react';
-import { readStory, savedStory } from '@/lib/story/play';
+import { finished, goal, readSave, savedGame } from '@/lib/story/play';
 import { Figure } from './Avatar';
 import { Backdrop } from './Backdrop';
 
@@ -21,13 +21,12 @@ export function ModeMenu({
   onStory: () => void;
   onBattle: () => void;
 }) {
-  const [saved] = useState(() => readStory(savedStory(gameId), pack));
-  const progress =
-    !saved || saved.moment.kind === 'opening'
-      ? story.hook
-      : saved.moment.kind === 'epilogue'
-        ? 'You finished it! Play it again as someone else.'
-        : `Carry on at stop ${saved.progress.stop + 1} of ${story.stops.length}`;
+  const [saved] = useState(() => readSave(savedGame(gameId), pack));
+  const progress = !saved
+    ? story.hook
+    : finished(saved)
+      ? 'You finished it! Start it again from the map.'
+      : `Carry on, ${saved.you.name}. ${goal(story, saved)}`;
   return (
     <main className="flex min-h-dvh flex-col gap-4 px-2 pt-[max(0.375rem,env(safe-area-inset-top))] pb-6">
       <header>
@@ -36,7 +35,7 @@ export function ModeMenu({
         </Link>
       </header>
       <div className="gb-screen relative isolate aspect-[10/9] overflow-hidden">
-        <Backdrop scene={story.stops[0].scene} className="absolute inset-0 -z-10 h-full w-full" />
+        <Backdrop scene="meadow" className="absolute inset-0 -z-10 h-full w-full" />
         <h1 className="gb-logo absolute inset-x-3 top-4 text-center text-[2.8rem]">
           {pack.meta.title}
         </h1>

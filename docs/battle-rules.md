@@ -68,10 +68,14 @@ is strong against 3, resisted by 3, weak to 3 and resists 3 (`packages/pack-sche
 
 ## Story mode
 
-The same rules, with levels. Your crew goes from level 20 at the first stop to 50 at the last, and
-every stat goes up in step, so early battles are short. The other side is a little below your level,
-or above it when they're outnumbered. Saying the right thing to a boss starts them Flustered. Every
-loss in a row takes 9% off their level. Before the last stop you become your glow-up, worth 4 levels.
+The same rules, with levels. Everyone starts at 5 and goes up after every win, most of the way to the
+next leader and never past them: 12 for the first, 42 for the last, then 45 to 50 for the final. The
+engine plays a story's levels in the upper half of its own range, so an early battle still lasts a few
+turns. From level 30 a friend fights as their glow-up, 4% stronger.
+
+The other side is a little below what its level says, or nearer to it when they're outnumbered. Every
+loss takes 9% off them until you win. They know only attacks, so that the same friend on both sides
+can't heal for ever. The numbers are in `packages/engine/src/story.ts`.
 
 ## Balance gate
 

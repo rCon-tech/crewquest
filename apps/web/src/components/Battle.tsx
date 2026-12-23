@@ -53,7 +53,13 @@ export function Battle({
   difficulty: Difficulty;
   seed: number;
   /** Set when the battle is part of a story. It isn't counted in battle mode's record. */
-  story?: { scene: SceneId; challenge: string; onFinish: (won: boolean) => void };
+  story?: {
+    scene: SceneId;
+    challenge: string;
+    /** The level to show for everyone, by id. */
+    levels: ReadonlyMap<string, number>;
+    onFinish: (won: boolean) => void;
+  };
   onExit: () => void;
 }) {
   const cpuRandom = useMemo(() => {
@@ -190,8 +196,8 @@ export function Battle({
         <div
           className={`absolute inset-x-0 top-0 flex gap-2 p-1.5 transition-opacity duration-150 ${versus || closeUp ? 'opacity-0' : ''}`}
         >
-          <SidePanel state={state} view={view} side={0} />
-          <SidePanel state={state} view={view} side={1} />
+          <SidePanel state={state} view={view} side={0} levels={story?.levels} />
+          <SidePanel state={state} view={view} side={1} levels={story?.levels} />
         </div>
         {over && phase.kind === 'over' && (
           <p className="gb-result pointer-events-none absolute inset-x-0 top-[34%] text-center">
@@ -213,7 +219,7 @@ export function Battle({
           onClick={() => story.onFinish(phase.winner === 0)}
           className="gb-button gb-red mt-2 w-full text-2xl"
         >
-          {phase.winner === 0 ? 'Carry on' : 'Try again'}
+          Carry on
         </button>
       ) : over ? (
         <div className="flex flex-col items-center gap-2 pt-2">

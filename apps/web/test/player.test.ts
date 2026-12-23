@@ -42,7 +42,7 @@ describe('the CPU team', () => {
 describe('battle text', () => {
   it('has a line for the start and the end of a battle, and never throws', () => {
     const start = startBattle(rules, [['priya'], ['tom']], 1);
-    expect(narrate(start.events[0], start.state, rules)).toBe('Their Tom Topshelf steps up!');
+    expect(narrate(start.events[0], start.state, rules)).toBe('Their Tomelier steps up!');
     const { state } = simulateBattle(
       rules,
       [

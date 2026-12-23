@@ -62,19 +62,24 @@ character, run `node scripts/icons.ts` in `apps/web`.
 
 ## Story mode
 
-- **Every story has the same shape**, so every game can be finished and stays fair. Everyone's ego gets
-  loose for a night and takes their place, and you go from stop to stop winning your friends back. At
-  each one you look round for the clue, say the right thing to the boss, and battle. Claude writes the
-  places, the plot and every word. `packages/pack-schema/src/story.ts` has the shape and its checks.
-- **You play as yourself.** Any friend can play any story, so nothing in one may assume who's playing.
-  Your own ego turns up at the stop where you'd have been (`apps/web/src/lib/story/play.ts`).
-- **Battles** use battle mode's rules. Levels go from 20 to 50, and each loss makes the next go easier.
-  The numbers are in `packages/engine/src/story.ts`, and `pnpm simulate` plays every battle of the demo
-  story as every friend.
+- **Every story has the same shape**, so every game can be finished and stays fair. You say who you
+  are, wake up, get sent to the guide, and pick your first character out of the friends. Then it's five
+  towns with a leader to beat in each, the rest of the friends to find in the long grass, a rival, a
+  final four and a champion. Claude writes the places, the people and every word.
+  `packages/pack-schema/src/story.ts` has the shape and its checks.
+- **The friends are the characters.** Everybody else is made up for the story and drawn in pixels from
+  a `look`.
+- **The world** is in `apps/web/src/lib/world`: the layouts as text, how they join up, and the painting.
+  It's all drawn in code for this game. Claude never makes a map, and `apps/web/test/world.test.ts`
+  checks that everywhere can be reached.
+- **What happens when** is in `apps/web/src/lib/story/play.ts`. It works everything out from the save.
+- **Battles** use battle mode's rules. Levels go from 5 to 50, friends fight as their glow-up from 30,
+  and each loss makes the next go easier. The numbers are in `packages/engine/src/story.ts`, and
+  `pnpm simulate` plays whole stories starting with every friend.
 - **Writing one** (`apps/web/src/lib/make/story.ts`) is a separate go from making the game, with its own
   spending limit. The game stays live meanwhile, and gets its story once every line has been checked.
 - **Saves** stay on the phone, one for each game.
-- **Places** are painted in `apps/web/src/lib/stage`. A new one needs a painter there and an entry in
+- **Battle scenes** are painted in `apps/web/src/lib/stage`. A new one needs a painter there and an entry in
   `SCENES`.
 
 ## Studio sign-in

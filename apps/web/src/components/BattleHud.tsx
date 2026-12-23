@@ -1,12 +1,23 @@
 import { ENERGY_MAX, type BattleState, type Side } from '@crewquest/engine';
-import { TYPE_COLOUR, TYPE_LABEL } from '@crewquest/pack-schema';
+import { TYPE_COLOUR, TYPE_LABEL, type CrewType } from '@crewquest/pack-schema';
 import type { Shown, View } from '@/lib/playback';
 import { Avatar } from './Avatar';
 
 const STAT_SHORT = { banter: 'BAN', composure: 'COM', initiative: 'INI' } as const;
 
 /** One side's bar across the top of the stage: who is out, how they are, and who is waiting. */
-export function SidePanel({ state, view, side }: { state: BattleState; view: View; side: Side }) {
+export function SidePanel({
+  state,
+  view,
+  side,
+  levels,
+}: {
+  state: BattleState;
+  view: View;
+  side: Side;
+  /** Only a story has levels. Battle mode is even. */
+  levels?: ReadonlyMap<string, number>;
+}) {
   const team = state.teams[side];
   const active = view.active[side];
   const { member, stats } = team.battlers[active];
@@ -20,21 +31,22 @@ export function SidePanel({ state, view, side }: { state: BattleState; view: Vie
       <div className="gb-hud w-full px-1.5 pt-0.5 pb-1.5">
         <div className={`flex items-center gap-1 ${flip ? 'flex-row-reverse' : ''}`}>
           <p
-            className={`min-w-0 flex-1 ${flip ? 'text-right' : ''} ${member.friend.length > 10 ? 'line-clamp-2 text-[1.1rem] leading-[0.8]' : 'truncate text-base leading-tight'}`}
+            className={`min-w-0 flex-1 ${flip ? 'text-right' : ''} ${member.friend.length > (levels ? 14 : 10) ? 'line-clamp-2 text-[1.1rem] leading-[0.8]' : 'truncate text-base leading-tight'}`}
           >
             {member.friend}
           </p>
-          {member.types.map((t) => (
-            <span
-              key={t}
-              title={TYPE_LABEL[t]}
-              className="gb-outlined shrink-0 rounded-sm border border-ink px-0.5 text-[0.95rem] leading-none"
-              style={{ background: TYPE_COLOUR[t] }}
-            >
-              {TYPE_LABEL[t]}
-            </span>
-          ))}
+          {levels ? (
+            <span className="shrink-0 text-gold">Lv{levels.get(member.id)}</span>
+          ) : (
+            <Types types={member.types} />
+          )}
         </div>
+        {/* In-game names are long, so a story gives them the line to themselves. */}
+        {levels && (
+          <div className={`mb-1 flex gap-1 ${flip ? 'flex-row-reverse' : ''}`}>
+            <Types types={member.types} />
+          </div>
+        )}
         <StaminaBar hp={shown.hp} max={stats.stamina} flip={flip} />
         <div className={`mt-1 flex items-center justify-between ${flip ? 'flex-row-reverse' : ''}`}>
           <Energy amount={view.energy[side]} />
@@ -67,6 +79,19 @@ export function SidePanel({ state, view, side }: { state: BattleState; view: Vie
       </div>
     </section>
   );
+}
+
+function Types({ types }: { types: CrewType[] }) {
+  return types.map((t) => (
+    <span
+      key={t}
+      title={TYPE_LABEL[t]}
+      className="gb-outlined shrink-0 rounded-sm border border-ink px-0.5 text-[0.95rem] leading-none"
+      style={{ background: TYPE_COLOUR[t] }}
+    >
+      {TYPE_LABEL[t]}
+    </span>
+  ));
 }
 
 const barColour = (share: number) =>

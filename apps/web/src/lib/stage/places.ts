@@ -1,7 +1,7 @@
 import { dice, disc, fade, glow, line, mix, rect, ring, STAGE_H, STAGE_W, stamp, type Ctx } from './pixels'; // prettier-ignore
 import { floor, HORIZON, skyline, still, type Scene } from './set';
 
-/** Quieter places than the ones in `scenes.ts`: a pub, someone's flat, a beach and a campsite. */
+/** Places away from the night out: a pub, a flat, a beach, a campsite, a field and a big arena. */
 
 /** Flames that lick upwards from a point. */
 function fire(c: Ctx, ms: number, x: number, y: number, size: number): void {
@@ -528,6 +528,199 @@ export function campsite(): Scene {
         if (Math.sin(ms / 520 + i * 1.7) < 0.1) continue;
         rect(c, '#e8ff90', x, y, 2, 2);
         glow(c, '#c8f060', x + 1, y + 1, 5, 0.35);
+      }
+    },
+  };
+}
+
+/** A field by a country road, on a day with nothing wrong with it. */
+export function meadow(): Scene {
+  const sky = still((c) => {
+    fade(c, ['#3c9cf0', '#64b8f8', '#94d4fc', '#c8ecfc', '#f0fcf4'], 0, 0, STAGE_W, HORIZON);
+  });
+  const clouds = still((c) => {
+    for (const [x, y, s] of [
+      [44, 56, 1.1],
+      [128, 48, 0.7],
+      [204, 62, 1],
+    ]) {
+      for (const dx of [0, -STAGE_W]) {
+        for (const [colour, lift] of [
+          ['#b8dcf4', 2],
+          ['#ffffff', 0],
+        ] as const) {
+          for (const [ox, oy, r] of [
+            [-15, 3, 6],
+            [-5, -2, 10],
+            [8, 0, 8],
+            [18, 4, 5],
+          ]) {
+            disc(c, colour, x + dx + ox * s, y + oy * s + lift, r * s);
+          }
+        }
+      }
+    }
+  });
+  const land = still((c) => {
+    // Mountains, then hills, back to front.
+    for (const [peak, tall, wide] of [
+      [30, 40, 52],
+      [92, 26, 44],
+      [204, 46, 60],
+      [150, 30, 46],
+    ]) {
+      for (let y = 0; y < tall; y++) {
+        const half = (wide * y) / tall;
+        const top = HORIZON - 14 - tall + y;
+        const snow = y < tall * 0.34 - (y % 3);
+        rect(c, snow ? '#f4faff' : '#8cb0d8', peak - half, top, half, 1);
+        rect(c, snow ? '#c4d8f0' : '#7094c4', peak, top, half, 1);
+      }
+    }
+    for (const [colour, light, base, size, step] of [
+      ['#5cb088', '#80cc98', 114, 6, 0.03],
+      ['#48a058', '#74c464', 121, 4, 0.045],
+    ] as const) {
+      for (let x = 0; x < STAGE_W; x++) {
+        const top = Math.round(base + Math.sin(x * step + base) * size);
+        rect(c, colour, x, top, 1, HORIZON - top + 2);
+        rect(c, light, x, top, 1, 2);
+      }
+    }
+    // A line of trees either side of the way through.
+    const roll = dice(27);
+    for (let i = 0; i < 18; i++) {
+      const x = i < 9 ? i * 9 + roll() * 4 : 158 + (i - 9) * 10 + roll() * 4;
+      const y = 112 + roll() * 6;
+      const r = 8 + roll() * 3;
+      rect(c, '#6c4830', x - 1, y + r - 1, 3, HORIZON + 2 - y - r);
+      disc(c, '#1c5c40', x, y + 1, r);
+      disc(c, '#2c8450', x - 1, y - 1, r - 2);
+      disc(c, '#54b060', x - 2, y - 3, r - 5);
+    }
+    fade(c, ['#90d860', '#74c44c', '#58ac40', '#449838'], 0, HORIZON, STAGE_W, STAGE_H - HORIZON);
+    // Mown stripes, so the ground lies flat.
+    for (let y = HORIZON; y < STAGE_H; y++) {
+      const depth = (y - HORIZON) / (STAGE_H - HORIZON);
+      if (Math.floor(Math.sqrt(depth) * 7) % 2) {
+        c.globalAlpha = 0.14;
+        rect(c, '#ffffb0', 0, y, STAGE_W, 1);
+        c.globalAlpha = 1;
+      }
+    }
+    const blades = dice(61);
+    for (let i = 0; i < 210; i++) {
+      const y = HORIZON + 4 + blades() * 64;
+      const tall = 1 + ((y - HORIZON) / 68) * 4;
+      rect(c, blades() > 0.5 ? '#b4ec70' : '#388430', blades() * STAGE_W, y, 1, tall);
+    }
+    for (let i = 0; i < 30; i++) {
+      const [x, y] = [blades() * STAGE_W, HORIZON + 8 + blades() * 58];
+      const colour = ['#ffffff', '#ffd848', '#f890b8'][i % 3];
+      rect(c, colour, x - 1, y, 3, 1);
+      rect(c, colour, x, y - 1, 1, 3);
+      rect(c, '#f0a030', x, y, 1, 1);
+    }
+  });
+  return {
+    light: '#fff2b0',
+    draw(c, ms) {
+      c.drawImage(sky, 0, 0);
+      const drift = Math.floor((ms / 210) % STAGE_W);
+      c.drawImage(clouds, drift, 0);
+      c.drawImage(clouds, drift - STAGE_W, 0);
+      c.drawImage(land, 0, 0);
+      // Two butterflies who are also having a nice day.
+      for (const [i, colour] of ['#ffffff', '#ffd848'].entries()) {
+        const x = 60 + i * 110 + Math.sin(ms / 1300 + i * 2) * 34;
+        const y = 122 + Math.sin(ms / 700 + i) * 9;
+        const open = Math.floor(ms / 130 + i) % 2 ? 2 : 1;
+        rect(c, colour, x - open, y - 1, open, 3);
+        rect(c, colour, x + 1, y - 1, open, 3);
+        rect(c, '#403050', x, y - 1, 1, 3);
+      }
+    },
+    front(c, ms) {
+      // Long grass along the front, leaning with the wind.
+      const roll = dice(88);
+      for (let x = -4; x < STAGE_W + 4; x += 5) {
+        const tall = 6 + roll() * 9;
+        const lean = Math.sin(ms / 800 + x / 34) * 3;
+        const foot = { x: x + roll() * 4, y: STAGE_H };
+        line(
+          c,
+          roll() > 0.5 ? '#2c7434' : '#3c8c3c',
+          foot,
+          { x: foot.x + lean, y: foot.y - tall },
+          2,
+        );
+      }
+    },
+  };
+}
+
+/** A big hall with a lit floor and every seat taken. */
+export function arena(): Scene {
+  const colours = ['#f0604c', '#ffc83c', '#4c8cf0', '#58c070', '#f088c0', '#e8ecf8'];
+  const back = still((c) => {
+    fade(c, ['#0c1030', '#18204c', '#28346c'], 0, 0, STAGE_W, HORIZON);
+    // Tiers of seats, each a bit nearer.
+    for (let t = 0; t < 4; t++) {
+      rect(c, ['#1c2450', '#222c60', '#283470', '#303e80'][t], 0, 66 + t * 14, STAGE_W, 15);
+      rect(c, '#4c5ca8', 0, 66 + t * 14, STAGE_W, 1);
+    }
+    rect(c, '#101430', 0, 120, STAGE_W, 8);
+    rect(c, '#ffc83c', 0, 120, STAGE_W, 1);
+    // The big screen over the floor.
+    rect(c, '#080a1c', 78, 44, 84, 32);
+    rect(c, '#5c6cb8', 78, 44, 84, 1);
+    fade(c, ['#3458c0', '#5c8cf0', '#94c8ff'], 81, 47, 78, 26);
+    fade(c, ['#5870b8', '#40549c', '#2c3c7c', '#202c60'], 0, HORIZON, STAGE_W, STAGE_H - HORIZON);
+    // Boards running away from you.
+    for (let k = -14; k <= 14; k++) {
+      line(c, '#344484', { x: 120 + k * 10, y: HORIZON }, { x: 120 + k * 27, y: STAGE_H });
+    }
+    for (const r of [30, 29]) ring(c, r === 30 ? '#ffffff' : '#b8c8f8', 120, HORIZON + 34, r, 1);
+    rect(c, '#e8f0ff', 0, HORIZON + 33, 90, 2);
+    rect(c, '#e8f0ff', 150, HORIZON + 33, 90, 2);
+  });
+  return {
+    light: '#8ab4ff',
+    draw(c, ms) {
+      c.drawImage(back, 0, 0);
+      const roll = dice(19);
+      for (let t = 0; t < 4; t++) {
+        for (let x = 3; x < STAGE_W; x += 8 - (t % 2)) {
+          const colour = mix(
+            colours[Math.floor(roll() * colours.length)],
+            '#182050',
+            0.5 - t * 0.1,
+          );
+          // A wave goes round now and then.
+          const up = Math.max(0, Math.sin(ms / 420 - x / 26)) * 3 * roll();
+          const y = 72 + t * 14 - up;
+          if (x > 74 && x < 166 && t === 0) continue;
+          rect(c, mix(['#f0c8a0', '#a86c44', '#704830'][Math.floor(roll() * 3)], '#182050', 0.35), x, y - 2, 4, 4); // prettier-ignore
+          rect(c, colour, x - 1, y + 2, 6, 5);
+        }
+      }
+      // The screen shows a star, because it always does.
+      const spin = Math.sin(ms / 500);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        line(c, '#ffe88a', { x: 120, y: 60 }, { x: 120 + Math.cos(a) * 10 * spin, y: 60 + Math.sin(a) * 10 }, 4); // prettier-ignore
+      }
+      for (let i = 0; i < 6; i++) {
+        const x = 20 + i * 40;
+        rect(c, '#080a1c', x - 5, 40, 10, 4);
+        glow(c, '#cfe0ff', x, 45, 13, 0.5);
+        rect(c, '#ffffff', x - 3, 44, 6, 2);
+      }
+      const flash = dice(Math.floor(ms / 170));
+      for (let i = 0; i < 2; i++) {
+        const [x, y] = [flash() * STAGE_W, 72 + flash() * 44];
+        rect(c, '#ffffff', x - 2, y, 5, 1);
+        rect(c, '#ffffff', x, y - 2, 1, 5);
       }
     },
   };

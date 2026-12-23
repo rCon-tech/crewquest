@@ -12,7 +12,7 @@ import {
   type Friend,
   type Photo,
 } from '@crewquest/db';
-import { CAST_MAX, CAST_MIN, parsePack } from '@crewquest/pack-schema';
+import { CAST_MAX, CAST_MIN, readPack } from '@crewquest/pack-schema';
 import { notFound } from 'next/navigation';
 import { Checklist } from '@/components/studio/Checklist';
 import { Form } from '@/components/studio/Form';
@@ -56,7 +56,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const missing = missingPhotoSettings();
   const blockers = canEdit ? await generationBlockers(db(), game.id) : [];
   const latest = await latestRun(db(), game.id);
-  const live = game.status === 'ready' ? parsePack(game.pack) : null;
+  const live = game.status === 'ready' ? readPack(game.pack) : null;
   const story = live && (await latestRun(db(), game.id, 'story'));
 
   return (

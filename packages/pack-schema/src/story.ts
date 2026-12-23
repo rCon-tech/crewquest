@@ -1,16 +1,19 @@
 import { z } from 'zod';
+import { lookSchema } from './look';
 import { name, slug, text } from './text';
 
 /**
- * Story mode, as data. Every story has the same shape, so every game can be finished: everyone's ego
- * gets loose for a night and takes their place, and you go from stop to stop winning your friends
- * back. What Claude writes is where, why, who's behind it, and every word.
+ * Story mode, as data. Every story has the same shape, so every game can be finished: you wake up,
+ * someone sends for you and asks for help, and you pick your first character. Then you go from town
+ * to town, winning over the rest of the crew on the roads and beating whoever runs each place, until
+ * you can take on the final four and the champion.
  *
- * Anyone in the cast can play it as themselves. Your own ego turns up at the stop where you'd have
- * been, so nothing here may assume who's playing.
+ * The characters are the friends. Everybody else is made up for the story: who sends you off, your
+ * rival, and the people who run the towns. What Claude writes is who they are, where it is, and every
+ * word. The maps are drawn by the web app.
  */
 
-/** The painted places a stop can be. `lib/stage/scenes.ts` in the web app draws them. */
+/** The painted places a battle can be. `lib/stage/scenes.ts` in the web app draws them. */
 export const SCENES = [
   'rooftop',
   'club',
@@ -20,10 +23,16 @@ export const SCENES = [
   'flat',
   'beach',
   'campsite',
+  'meadow',
+  'arena',
 ] as const;
 export type SceneId = (typeof SCENES)[number];
 
-/** Things that can be lying about. `lib/story/things.ts` in the web app draws them. */
+/** What a town and the road into it look like. `lib/world` in the web app draws them. */
+export const TOWN_LOOKS = ['village', 'city', 'seaside', 'woods', 'hills', 'business'] as const;
+export type TownLook = (typeof TOWN_LOOKS)[number];
+
+/** Pictures for what the leaders give you. `lib/story/things.ts` in the web app draws them. */
 export const THINGS = [
   'bag',
   'book',
@@ -52,130 +61,132 @@ export const THINGS = [
 ] as const;
 export type ThingId = (typeof THINGS)[number];
 
-/** Fewest and most stops, counting the last. `stopsFor` says how many a cast gets. */
-export const STOPS_MIN = 3;
-export const STOPS_MAX = 5;
-/** Friends at one stop besides its boss. */
-export const LOOKOUTS_MAX = 2;
-
-/** Everyone but the companion is at a stop, and nobody waits more than 3 to a place. */
-export const stopsFor = (cast: number) => Math.min(STOPS_MAX, Math.max(STOPS_MIN, cast - 1));
+/** How many towns a new story gets, and the most the format allows. */
+export const TOWNS = 5;
+export const TOWNS_MIN = 3;
+export const TOWNS_MAX = 8;
+export const FINALISTS = 4;
+export const LOCALS = 3;
 
 /** How long each kind of text can be. The generator tells Claude the same numbers. */
 export const STORY_TEXT = {
   line: [2, 160],
-  choice: [2, 70],
   name: [2, 28],
   title: [2, 40],
+  role: [2, 40],
   hook: [10, 160],
   epilogue: [10, 160],
 } as const satisfies Record<string, readonly [number, number]>;
 
 const words = (kind: keyof typeof STORY_TEXT) => text(STORY_TEXT[kind][0], STORY_TEXT[kind][1]);
 
-/** One line of the script. `who` is null for the narrator. */
-export const lineSchema = z.object({ who: slug.nullable(), text: words('line') });
+/**
+ * One line of the script. Every scene has one person in it besides you, and the narrator says the
+ * rest. `{player}` and `{guide}` stand for names chosen when the game starts, and `{them}` and
+ * `{their}` for the player, for when people talk about them.
+ */
+export const lineSchema = z.object({ by: z.enum(['them', 'narrator']), text: words('line') });
 export type Line = z.infer<typeof lineSchema>;
 const lines = (min: number, max: number) => z.array(lineSchema).min(min).max(max);
 
-export const stopSchema = z.object({
+export const personSchema = z.object({
   name: name(STORY_TEXT.name[1]),
-  scene: z.enum(SCENES),
-  arrive: lines(2, 8),
-  /** Things to look at. One of them gives away what will throw the boss. */
-  things: z
-    .array(
-      z.object({
-        icon: z.enum(THINGS),
-        name: words('name'),
-        lines: lines(1, 4),
-        clue: z.boolean(),
-      }),
-    )
-    .min(2)
-    .max(3)
-    .refine((t) => t.filter((x) => x.clue).length === 1, 'exactly one thing is the clue'),
-  /** Friends whose egos stand between you and the boss. */
-  lookouts: z
-    .array(z.object({ friend: slug, challenge: lines(1, 4), beaten: lines(1, 4) }))
-    .max(LOOKOUTS_MAX),
-  boss: z.object({
-    friend: slug,
-    entrance: lines(2, 6),
-    /** What the boss says that you answer. The right answer uses the clue. */
-    dare: words('line'),
-    replies: z
-      .array(z.object({ text: words('choice'), answer: words('line'), works: z.boolean() }))
-      .length(3)
-      .refine((r) => r.filter((x) => x.works).length === 1, 'exactly one reply works'),
-    beaten: lines(2, 6),
-  }),
-  stamp: z.object({ icon: z.enum(THINGS), name: name(STORY_TEXT.name[1]) }),
+  /** What they do, such as "Head of Payroll". */
+  role: words('role'),
+  look: lookSchema,
 });
-export type Stop = z.infer<typeof stopSchema>;
+export type Person = z.infer<typeof personSchema>;
+
+/** Someone you battle. The engine fills the rest of their team. */
+export const opponentSchema = personSchema.extend({
+  /** The character they're known for, who comes out last. */
+  ace: slug,
+  before: lines(1, 6),
+  beaten: lines(1, 6),
+});
+export type Opponent = z.infer<typeof opponentSchema>;
+
+export const townSchema = z.object({
+  name: name(STORY_TEXT.name[1]),
+  look: z.enum(TOWN_LOOKS),
+  /** What the sign on the way in says. */
+  sign: words('line'),
+  road: z.object({ name: name(STORY_TEXT.name[1]), challenger: opponentSchema }),
+  locals: z.array(personSchema.extend({ says: lines(1, 3) })).length(LOCALS),
+  hall: z.object({ name: name(STORY_TEXT.name[1]), scene: z.enum(SCENES) }),
+  leader: opponentSchema,
+  /** What you get for beating the leader. */
+  prize: z.object({ icon: z.enum(THINGS), name: name(STORY_TEXT.name[1]) }),
+  /** The guide rings you afterwards. */
+  call: lines(1, 4),
+});
+export type Town = z.infer<typeof townSchema>;
 
 export const storySchema = z.object({
   /** New for every story, so a save can't carry over into a different one. */
   id: z.string().regex(/^[a-z0-9-]{4,40}$/),
   title: name(STORY_TEXT.title[1]),
   hook: words('hook'),
-  /** The friend whose ego missed them. They're with you from the start. */
-  companion: slug,
-  opening: lines(3, 10),
-  /** In order. The boss of the last one is behind it all. */
-  stops: z.array(stopSchema).min(STOPS_MIN).max(STOPS_MAX),
-  /** Just before the last stop, when you become your glow-up. */
-  glowUp: lines(2, 6),
+  /** What to call the things you win, as in "3 lanyards". */
+  prizes: words('name'),
+  home: z.object({
+    name: name(STORY_TEXT.name[1]),
+    look: z.enum(TOWN_LOOKS),
+    /** Whoever gets you out of bed and says you're wanted. */
+    waker: personSchema.extend({ says: lines(2, 6) }),
+  }),
+  guide: personSchema.extend({
+    /** Where you meet them. */
+    place: name(STORY_TEXT.name[1]),
+    /** They explain what's wrong and ask for your help. */
+    asks: lines(3, 10),
+    /** Once you've picked your first character. */
+    sendsOff: lines(2, 6),
+  }),
+  /** Picks a character after you do. */
+  rival: personSchema.extend({
+    before: lines(1, 5),
+    beaten: lines(1, 4),
+    /** The second time, on the road to the final. */
+    beforeAgain: lines(1, 5),
+    beatenAgain: lines(1, 4),
+  }),
+  towns: z.array(townSchema).min(TOWNS_MIN).max(TOWNS_MAX),
+  final: z.object({
+    name: name(STORY_TEXT.name[1]),
+    /** What the four of them are called together. */
+    four: name(STORY_TEXT.name[1]),
+    look: z.enum(TOWN_LOOKS),
+    road: name(STORY_TEXT.name[1]),
+    scene: z.enum(SCENES),
+    arrive: lines(1, 5),
+    finalists: z.array(opponentSchema).length(FINALISTS),
+    champion: opponentSchema,
+  }),
+  /** With the guide, once the champion is beaten. */
   ending: lines(3, 10),
-  /** Where everyone ends up, one for each friend. */
-  epilogue: z.array(z.object({ friend: slug, text: words('epilogue') })),
+  /** What each character says when they join you, and where they end up. */
+  crew: z.array(z.object({ friend: slug, joins: words('line'), epilogue: words('epilogue') })),
 });
 export type Story = z.infer<typeof storySchema>;
 
-/** The friends met at a stop, boss last. */
-export const friendsAt = (stop: Pick<Stop, 'lookouts' | 'boss'>): string[] => [
-  ...stop.lookouts.map((l) => l.friend),
-  stop.boss.friend,
-];
-
 type Problem = { path: (string | number)[]; message: string };
 
-/** What's wrong between the story and the cast: someone missing, or speaking before they're back. */
+/** What's wrong between the story and the cast. */
 export function storyProblems(story: Story, cast: readonly string[]): Problem[] {
   const problems: Problem[] = [];
-  const say = (path: Problem['path'], message: string) => problems.push({ path, message });
-  const speakers = new Set([story.companion]);
-  const check = (path: Problem['path'], script: Line[], also: string[] = []) =>
-    script.forEach((l, i) => {
-      if (l.who !== null && !speakers.has(l.who) && !also.includes(l.who)) {
-        say([...path, i, 'who'], `${l.who} isn’t here to say this`);
-      }
-    });
-
-  if (!cast.includes(story.companion)) say(['companion'], 'the companion isn’t in the cast');
-  check(['opening'], story.opening);
-  const met = [story.companion];
-  story.stops.forEach((stop, i) => {
-    const at = ['stops', i];
-    const here = friendsAt(stop);
-    met.push(...here);
-    check([...at, 'arrive'], stop.arrive, here);
-    stop.things.forEach((t, j) => check([...at, 'things', j, 'lines'], t.lines, here));
-    stop.lookouts.forEach((l, j) => {
-      check([...at, 'lookouts', j, 'challenge'], l.challenge, here);
-      check([...at, 'lookouts', j, 'beaten'], l.beaten, here);
-    });
-    check([...at, 'boss', 'entrance'], stop.boss.entrance, here);
-    check([...at, 'boss', 'beaten'], stop.boss.beaten, here);
-    here.forEach((id) => speakers.add(id));
-    if (i === story.stops.length - 2) check(['glowUp'], story.glowUp);
+  const inCast = (path: Problem['path'], id: string) => {
+    if (!cast.includes(id)) problems.push({ path, message: `${id} isn’t in the cast` });
+  };
+  story.towns.forEach((t, i) => {
+    inCast(['towns', i, 'road', 'challenger', 'ace'], t.road.challenger.ace);
+    inCast(['towns', i, 'leader', 'ace'], t.leader.ace);
   });
-  check(['ending'], story.ending);
-  const everyoneOnce = (ids: string[]) =>
-    ids.length === cast.length && cast.every((id) => ids.includes(id));
-  if (!everyoneOnce(met)) say(['stops'], 'everyone but the companion must be at exactly one stop');
-  if (!everyoneOnce(story.epilogue.map((e) => e.friend))) {
-    say(['epilogue'], 'everyone needs exactly one line');
+  story.final.finalists.forEach((f, i) => inCast(['final', 'finalists', i, 'ace'], f.ace));
+  inCast(['final', 'champion', 'ace'], story.final.champion.ace);
+  const written = story.crew.map((c) => c.friend);
+  if (written.length !== cast.length || !cast.every((id) => written.includes(id))) {
+    problems.push({ path: ['crew'], message: 'everyone in the cast needs exactly one entry' });
   }
   return problems;
 }
