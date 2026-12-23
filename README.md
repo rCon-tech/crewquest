@@ -1,8 +1,7 @@
 # CrewQuest
 
-A party game made from your friend group. An organiser uploads their friends (with each friend's
-consent), and CrewQuest generates a game where the friends are the cast: a story mode and a
-battle mode against the CPU.
+A party game made from your friend group. An organiser adds their friends, and CrewQuest generates
+a game where the friends are the cast: a story mode and a battle mode against the CPU.
 
 The generator writes each game as **data**, a content pack checked against a schema. Nothing it
 writes is ever run as code, and one shared runtime plays every pack.
@@ -55,6 +54,24 @@ Who may sign up is decided in Clerk, not in this code: the Clerk app must stay i
 access mode. Every studio page and server action starts with `requireOrganiser()`
 (`apps/web/src/lib/organiser.ts`), and the queries in `packages/db/src/studio.ts` only match the
 signed-in organiser's own rows. Clerk never loads on `/play`.
+
+## Photos
+
+- **The organiser speaks for their friends.** Friends don't approve anything in the app. The organiser
+  declares at `/studio/welcome` that everyone is 18 or over and happy to be in the game.
+- **Nothing is made early.** `generationBlockers` (`packages/db/src/blockers.ts`) must return an empty
+  list before anything is generated. It covers the number of friends and every photo's check.
+- **Storage** is a _private_ Vercel Blob store (`apps/web/src/lib/photo-store.ts`). Connecting one to
+  the Vercel project sets `BLOB_STORE_ID`. In `next dev` without a store, files go in
+  `apps/web/.local-photos`. Photos are only ever served through routes that check who is asking.
+- **Checks** use Claude and need `ANTHROPIC_API_KEY`. Claude reports what a photo shows, and `decide`
+  in `apps/web/src/lib/photo-check.ts` applies the content policy. If a check can't be done the photo
+  stays unchecked and blocks the game. Without the key, uploads are off and friends can still be drawn.
+- **Review.** Photos Claude isn't sure about wait at `/studio/review` for the person whose sign-in
+  email is `REVIEWER_EMAIL`, or anyone with `is_reviewer` set in the database.
+
+Matching against known child abuse imagery (Thorn Safer or PhotoDNA) isn't built. Add it before
+anyone outside the invite list can upload.
 
 ## Ground rules
 

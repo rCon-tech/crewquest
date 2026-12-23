@@ -10,13 +10,13 @@ export default async function WelcomePage() {
     <div className="gb-panel my-6 flex flex-col gap-5">
       <h1 className="text-2xl">Before you start</h1>
       <p>
-        You’re about to put real people in a game. Everyone in it must be 18 or over, and each
-        friend has to approve their own part before the game gets made.
+        You’re about to put real people in a game. Everyone in it must be 18 or over and happy for
+        you to use their photos.
       </p>
       <Form action={confirmAdultAction} submit="Carry on">
         <label className="flex items-start gap-3">
           <input type="checkbox" name="adult" required className="gb-check" />
-          <span>I’m 18 or over, and so is everyone I’ll add.</span>
+          <span>I’m 18 or over, so is everyone I’ll add, and they’re happy to be in it.</span>
         </label>
       </Form>
     </div>

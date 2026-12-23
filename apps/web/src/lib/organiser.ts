@@ -26,3 +26,18 @@ export async function requireOrganiser(): Promise<Organiser> {
   if (!organiser.adultConfirmedAt) redirect('/studio/welcome');
   return organiser;
 }
+
+/**
+ * Whether someone works the review queue. REVIEWER_EMAIL, set in Vercel, names the first one, so
+ * nobody has to edit the database. Clerk has confirmed the address belongs to them.
+ */
+export function isReviewer(organiser: Organiser): boolean {
+  const named = process.env.REVIEWER_EMAIL?.trim().toLowerCase();
+  return organiser.isReviewer || (Boolean(named) && organiser.email.toLowerCase() === named);
+}
+
+export async function requireReviewer(): Promise<Organiser> {
+  const organiser = await requireOrganiser();
+  if (!isReviewer(organiser)) notFound();
+  return organiser;
+}

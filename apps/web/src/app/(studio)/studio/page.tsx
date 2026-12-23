@@ -1,11 +1,12 @@
-import { db, listGames } from '@crewquest/db';
+import { db, listGames, photosToReview } from '@crewquest/db';
 import Link from 'next/link';
 import { GameStatus } from '@/components/studio/Status';
-import { requireOrganiser } from '@/lib/organiser';
+import { isReviewer, requireOrganiser } from '@/lib/organiser';
 
 export default async function StudioPage() {
   const organiser = await requireOrganiser();
   const games = await listGames(db(), organiser.id);
+  const toReview = isReviewer(organiser) ? (await photosToReview(db())).length : 0;
   return (
     <>
       <div className="my-6 flex flex-wrap items-center justify-between gap-3">
@@ -14,6 +15,11 @@ export default async function StudioPage() {
           New game
         </Link>
       </div>
+      {toReview > 0 && (
+        <Link href="/studio/review" className="gb-button gb-amber mb-6 block">
+          {toReview} {toReview === 1 ? 'photo' : 'photos'} to review
+        </Link>
+      )}
       {games.length === 0 ? (
         <p className="gb-panel">Nothing here yet. Start a game, then add 4 to 12 friends to it.</p>
       ) : (

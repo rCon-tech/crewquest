@@ -100,7 +100,7 @@ export function FriendFields({ friend }: { friend?: FriendInput }) {
       ))}
       <Field
         label="Anything off limits?"
-        help="One per line. The game will never joke about these. They can add their own later."
+        help="One per line. The game will never joke about these."
       >
         <textarea
           name="offLimits"
@@ -119,7 +119,7 @@ export function FriendFields({ friend }: { friend?: FriendInput }) {
         <span>
           <span className="block font-bold">Draw them instead of using a photo</span>
           <span className="block text-slate">
-            We’ll go by your description of what they look like.
+            We’ll go by your description of what they look like. Any photos of them are deleted.
           </span>
         </span>
       </label>

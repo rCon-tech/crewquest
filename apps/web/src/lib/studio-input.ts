@@ -17,8 +17,16 @@ export const TONES: { id: GameInput['tone']; label: string; hint: string }[] = [
 ];
 
 export const PROMPTS = [
-  { id: 'knownFor', label: 'What are they known for?', hint: 'Always late, always has snacks' },
-  { id: 'catchphrases', label: 'Any catchphrases?', hint: '“One more, then home”' },
+  {
+    id: 'knownFor',
+    label: 'What are they known for?',
+    hint: 'Always late, always has snacks',
+  },
+  {
+    id: 'catchphrases',
+    label: 'Any catchphrases?',
+    hint: '“One more, then home”',
+  },
   {
     id: 'jokes',
     label: 'Running jokes about them?',
@@ -86,7 +94,7 @@ export function readFriend(form: FormData): Checked<FriendInput> {
   }
   const drawnOnly = form.get('drawnOnly') === 'on';
   if (drawnOnly && !profile.look) {
-    return fail('Describe what they look like, so we can draw them without a photo.');
+    return fail('To be drawn without a photo, fill in the question about how they look.');
   }
   return { ok: true, value: { displayName, profile, offLimits, drawnOnly } };
 }

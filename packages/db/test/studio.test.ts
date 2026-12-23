@@ -119,27 +119,4 @@ describe('friends', () => {
     }
     expect(await addFriend(db, o.id, id, friend('One more'))).toBe('full');
   });
-
-  it('must approve again after an edit, and an edit never undoes a no', async () => {
-    const { o, id, friendId } = await gameWithOne();
-    const setStatus = (consentStatus: 'approved' | 'declined' | 'withdrawn') =>
-      db
-        .update(schema.friends)
-        .set({ consentStatus, consentedAt: new Date() })
-        .where(eq(schema.friends.id, friendId));
-    const read = async () => (await gameWithFriends(db, o.id, id))!.friends[0];
-
-    await setStatus('approved');
-    expect(await updateFriend(db, o.id, id, friendId, friend('Ashley'))).toBe(true);
-    expect(await read()).toMatchObject({
-      displayName: 'Ashley',
-      consentStatus: 'pending',
-      consentedAt: null,
-    });
-    for (const no of ['declined', 'withdrawn'] as const) {
-      await setStatus(no);
-      await updateFriend(db, o.id, id, friendId, friend('Ash'));
-      expect((await read()).consentStatus).toBe(no);
-    }
-  });
 });

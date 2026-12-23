@@ -1,5 +1,5 @@
 import { CAST_MAX } from '@crewquest/pack-schema';
-import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import type { AnyDb } from './games';
 import { newConsentToken, newGameId } from './ids';
 import * as schema from './schema';
@@ -120,11 +120,14 @@ export async function updateGame(
   return rows.length > 0;
 }
 
-/** Deletes a game and, by cascade, everything recorded about its friends. */
+/**
+ * Deletes a game and, by cascade, everything recorded about its friends. The caller deletes the
+ * photo files first. A frozen game (status hidden) holds something under investigation and stays.
+ */
 export async function deleteGame(db: AnyDb, organiserId: string, gameId: string): Promise<boolean> {
   const rows = await db
     .delete(schema.games)
-    .where(owned(organiserId, gameId))
+    .where(and(owned(organiserId, gameId), ne(schema.games.status, 'hidden')))
     .returning({ id: schema.games.id });
   return rows.length > 0;
 }
@@ -145,8 +148,7 @@ export async function addFriend(
     .groupBy(schema.games.id);
   if (!game) return 'not_found';
   if (game.friends >= CAST_MAX) return 'full';
-  // The column needs a hash from the start. This token is thrown away, so no link works until
-  // the consent step issues a real one.
+  // The column needs a unique hash, but nothing reads it: friends have no link of their own.
   await db
     .insert(schema.friends)
     .values({ gameId, ...input, consentTokenHash: newConsentToken().hash });
@@ -162,10 +164,6 @@ const editableFriend = (db: AnyDb, organiserId: string, gameId: string, friendId
     ),
   );
 
-/**
- * Edits a friend. They approved exactly what they were shown, so an edit sends an approval back
- * to pending. A friend who declined or withdrew stays that way whatever the organiser edits.
- */
 export async function updateFriend(
   db: AnyDb,
   organiserId: string,
@@ -173,14 +171,9 @@ export async function updateFriend(
   friendId: string,
   input: FriendInput,
 ): Promise<boolean> {
-  const { consentStatus, consentedAt } = schema.friends;
   const rows = await db
     .update(schema.friends)
-    .set({
-      ...input,
-      consentStatus: sql`case when ${consentStatus} = 'approved' then 'pending'::consent_status else ${consentStatus} end`,
-      consentedAt: sql`case when ${consentStatus} = 'approved' then null else ${consentedAt} end`,
-    })
+    .set(input)
     .where(editableFriend(db, organiserId, gameId, friendId))
     .returning({ id: schema.friends.id });
   return rows.length > 0;
