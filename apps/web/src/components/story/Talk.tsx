@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { Speaker } from '@/lib/story/play';
 import { Figure } from '../Avatar';
 import { MessageBox } from '../MessageBox';
-import { Bust } from './Bust';
+import { Drawn } from './Drawn';
 
 /** Somebody talking, over the bottom of the screen. */
 export function Talk({
@@ -35,10 +35,10 @@ export function Talk({
       <div className="relative min-h-0 flex-1">
         {who && (
           <div
-            className={`gb-speaker absolute right-1 bottom-0 w-[42%] ${talking ? '' : 'brightness-75'} ${phone ? 'gb-phone' : ''}`}
+            className={`gb-speaker absolute right-1 bottom-0 ${who.kind === 'person' ? 'w-[52%]' : 'w-[42%]'} ${talking ? '' : 'brightness-75'} ${phone ? 'gb-phone' : ''}`}
           >
             {who.kind === 'person' ? (
-              <Bust look={who.person.look} className="w-full" />
+              <Drawn look={who.person.look} className="w-full" />
             ) : (
               <Figure member={friend!} className="block w-full" />
             )}

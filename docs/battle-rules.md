@@ -32,7 +32,8 @@ turn for 1 extra energy and is always allowed.
 
 `power × 0.6 × Banter ÷ Composure × same-type bonus (1.25) × type (4, 2, 1, ½ or ¼) × hot streak`
 
-There is no random roll, so the number on the move preview is the damage dealt.
+There is no random roll. The attack menu gives no numbers: it says whether a move's type is Super
+effective, Normal or Not effective against whoever is out.
 
 ## Hot streaks
 

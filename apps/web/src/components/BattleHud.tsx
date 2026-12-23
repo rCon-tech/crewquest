@@ -5,7 +5,10 @@ import { Avatar } from './Avatar';
 
 const STAT_SHORT = { banter: 'BAN', composure: 'COM', initiative: 'INI' } as const;
 
-/** One side's bar across the top of the stage: who is out, how they are, and who is waiting. */
+/**
+ * One side's panel: who is out, how they are, and who is waiting. Each fills the corner next to its
+ * own fighter: theirs at the top left, yours at the bottom right.
+ */
 export function SidePanel({
   state,
   view,
@@ -22,11 +25,11 @@ export function SidePanel({
   const active = view.active[side];
   const { member, stats } = team.battlers[active];
   const shown = view.battlers[side][active];
-  const flip = side === 1;
+  const flip = side === 0;
   return (
     <section
-      aria-label={flip ? 'Their crew' : 'Your crew'}
-      className={`flex min-w-0 flex-1 flex-col gap-1 ${flip ? 'items-end' : 'items-start'}`}
+      aria-label={side === 0 ? 'Your crew' : 'Their crew'}
+      className={`absolute flex w-[48%] gap-1 ${flip ? 'right-1.5 bottom-1.5 flex-col-reverse items-end' : 'top-1.5 left-1.5 flex-col items-start'}`}
     >
       <div className="gb-hud w-full px-1.5 pt-0.5 pb-1.5">
         <div className={`flex items-center gap-1 ${flip ? 'flex-row-reverse' : ''}`}>
@@ -56,16 +59,16 @@ export function SidePanel({
           </span>
         </div>
       </div>
-      <div className={`flex items-start gap-1 ${flip ? 'flex-row-reverse' : ''}`}>
+      <div className={`flex gap-1 ${flip ? 'flex-row-reverse items-end' : 'items-start'}`}>
         {team.battlers.map((b, i) => {
           if (i === active) return null;
           const hp = view.battlers[side][i].hp;
           return (
-            <span key={i} title={b.member.friend} className="w-7">
+            <span key={i} title={b.member.friend} className="w-6">
               <span className="sr-only">
                 {b.member.friend}: {hp} Stamina
               </span>
-              <Avatar member={b.member} size={28} dim={hp === 0} />
+              <Avatar member={b.member} size={24} dim={hp === 0} />
               <span className="mt-0.5 block h-1.5 border border-ink bg-ink">
                 <span
                   className={`block h-full ${barColour(hp / b.stats.stamina)}`}

@@ -4,8 +4,22 @@ export const hex = z.string().regex(/^#[0-9a-f]{6}$/i, 'a colour like #12ab9f');
 
 /** How to draw someone: a friend with no photo, or anyone met in a story. */
 export const lookSchema = z.object({
+  /** The shape of their face and shoulders. Worked out from the rest if it's missing. */
+  build: z.enum(['soft', 'even', 'broad']).optional(),
   skin: hex,
-  hair: z.enum(['short', 'curly', 'slick', 'swept', 'quiff', 'long', 'buzz', 'bald']),
+  hair: z.enum([
+    'short',
+    'curly',
+    'slick',
+    'swept',
+    'quiff',
+    'long',
+    'bob',
+    'ponytail',
+    'bun',
+    'buzz',
+    'bald',
+  ]),
   hairColour: hex,
   faceHair: z.enum(['none', 'stubble', 'beard', 'bigbeard']),
   eyes: z.enum(['open', 'round', 'glasses', 'shades']),

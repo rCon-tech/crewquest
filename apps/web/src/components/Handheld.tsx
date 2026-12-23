@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Backdrop } from './Backdrop';
+import { TitlePicture } from './TitlePicture';
 
 /** The console's dark, glossy screen surround with its power light. Whatever's inside is on screen. */
 export function Screen({
@@ -50,15 +50,6 @@ export function HomeLink() {
   );
 }
 
-/** Some of the demo crew, back row first. Their faces are computer-generated. */
-const LINE_UP = [
-  { id: 'dev', left: '10%', width: '38%' },
-  { id: 'tom', left: '54%', width: '38%' },
-  { id: 'niamh', left: '-10%', width: '44%' },
-  { id: 'marcus', left: '66%', width: '44%' },
-  { id: 'priya', left: '27%', width: '46%' },
-];
-
 /** The title screen on a handheld console, with the page's own content below it. */
 export function Handheld({
   children,
@@ -73,23 +64,11 @@ export function Handheld({
       {!home && <HomeLink />}
       <Screen>
         <div className="relative isolate flex aspect-[6/5] flex-col items-center text-center">
-          <Backdrop scene="rooftop" className="absolute inset-0 -z-10 h-full w-full" />
+          <TitlePicture className="absolute inset-0 -z-10 h-full w-full" />
           <h1 className="gb-logo mt-5 text-[clamp(2.75rem,16vw,4.9rem)]">CrewQuest</h1>
           <p className="mt-4 rounded-full bg-ink px-4 text-sm text-paper">
             A game starring your friends
           </p>
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[56%]">
-            {LINE_UP.map(({ id, left, width }) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={id}
-                src={`/crew/${id}.webp`}
-                alt=""
-                className="absolute bottom-0 max-w-none"
-                style={{ left, width }}
-              />
-            ))}
-          </div>
         </div>
       </Screen>
       {home && <Controls />}

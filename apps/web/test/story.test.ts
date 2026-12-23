@@ -36,12 +36,14 @@ import {
   peopleHere,
   pickFirst,
   readSave,
+  sceneOf,
   starterOf,
   tidyName,
   type Happening,
   type Save,
   type You,
 } from '@/lib/story/play';
+import { lookFor } from '@/lib/story/you';
 import { THING_ART, THING_COLOURS, THING_SIZE } from '@/lib/story/things';
 import { readNotes, readStoryNotes } from '@/lib/studio-input';
 import { mapOf, type MapId } from '@/lib/world/maps';
@@ -52,7 +54,7 @@ if (!parsed.ok || !parsed.pack.story) throw new Error('the demo has no story');
 const { pack } = parsed;
 const story = parsed.pack.story;
 
-const you: You = { name: 'Rowan', they: 'she', look: pack.cast[0].look, guide: 'Nana Pat' };
+const you: You = { name: 'Rowan', they: 'she', look: lookFor('she'), guide: 'Nana Pat' };
 
 /** Plays the whole story, losing each battle once, and calls `see` with everything that happens. */
 function playThrough(starter: string, see: (save: Save, h: Happening) => void): Save {
@@ -173,6 +175,21 @@ describe('playing a story', () => {
     }
   });
 
+  it('draws she, he and they differently, and keeps what you picked for yourself', () => {
+    const looks = (['she', 'he', 'they'] as const).map((they) => lookFor(they, { hair: 'curly' }));
+    expect(new Set(looks.map((l) => l.build)).size).toBe(3);
+    for (const look of looks) expect(look.hair).toBe('curly');
+    expect(new Set((['she', 'he', 'they'] as const).map((they) => lookFor(they).hair)).size).toBe(
+      3,
+    );
+  });
+
+  it('gives a player from an older save the build that goes with what they’re called', () => {
+    const { build: _, ...look } = lookFor('he');
+    const old = { ...begin(story, you), you: { ...you, they: 'he', look } };
+    expect(readSave(JSON.stringify(old), pack)?.you.look).toEqual(lookFor('he'));
+  });
+
   it('keeps every way on shut until it’s been earned', () => {
     let save: Save = { ...begin(story, you), map: 'home' };
     const way = (from: MapId, to: MapId) =>
@@ -183,6 +200,27 @@ describe('playing a story', () => {
     expect(gate(story, save, way('town-2', 'road-2'))).toBeNull();
     save = { ...save, map: 'room-1' };
     expect(gate(story, save, way('room-1', 'room-2'))).toContain(story.final.finalists[1].name);
+  });
+
+  it('fights each battle in the sort of place it starts in', () => {
+    const { towns, final, home } = story;
+    const last = towns.length;
+    const places: [Fight, string][] = [
+      [{ kind: 'rival', again: false }, `home-${home.look}`],
+      [{ kind: 'rival', again: true }, `road-${final.look}`],
+      [{ kind: 'found', road: last, friend: 'sam' }, `grass-${final.look}`],
+      [{ kind: 'champion' }, `final-${final.look}`],
+      ...final.finalists.map((_, index): [Fight, string] => [
+        { kind: 'finalist', index },
+        `final-${final.look}`,
+      ]),
+      ...towns.flatMap(({ look }, n): [Fight, string][] => [
+        [{ kind: 'found', road: n, friend: 'sam' }, `grass-${look}`],
+        [{ kind: 'challenger', road: n }, `road-${look}`],
+        [{ kind: 'leader', town: n }, `hall-${look}`],
+      ]),
+    ];
+    for (const [fight, place] of places) expect(sceneOf(story, fight)).toBe(place);
   });
 
   it('keeps names short and free of placeholders', () => {

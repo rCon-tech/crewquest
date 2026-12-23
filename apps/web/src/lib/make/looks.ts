@@ -22,7 +22,7 @@ const edge = z.number().describe('0 (left or top edge of the photo) to 1 (right 
 
 const seenSchema = z.object({
   look: z.object({
-    ...lookSchema.omit({ props: true }).shape,
+    ...lookSchema.omit({ props: true, build: true }).shape,
     skin: colour,
     hairColour: colour,
     hatColour: colour,

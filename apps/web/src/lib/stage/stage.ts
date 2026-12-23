@@ -1,9 +1,9 @@
 import type { Side } from '@crewquest/engine';
 import { CLOSE_UP_MS, FLIGHT_MS, type Cue, type View } from '@/lib/playback';
 import { burstColours, drawBurst, drawCast, drawConfetti, drawDust, drawFlames, drawFlight, drawHeal, drawRest, drawSpeedLines, drawStat, drawStatus } from './effects'; // prettier-ignore
-import { canvas, clamp, disc, easeIn, easeOut, lerp, mix, overshoot, part, rect, STAGE_H, STAGE_W, type Ctx, type Point } from './pixels'; // prettier-ignore
-import { paintScene, type SceneId } from './scenes';
-import type { Scene } from './set';
+import { canvas, clamp, disc, easeIn, easeOut, lerp, mix, overshoot, part, rect, STAGE_H, STAGE_W, type Ctx, type Mark, type Point } from './pixels'; // prettier-ignore
+import { paintScene, type Place } from './scenes';
+import { DEEPER, type Scene } from './set';
 import type { Figure } from './sprites';
 
 /**
@@ -12,12 +12,21 @@ import type { Figure } from './sprites';
  * skipping ahead or changing speed can never leave the picture out of step with the battle.
  */
 
-const FLOOR = 178;
-const SPOT: Record<Side, number> = { 0: 64, 1: 176 };
-/** How wide a figure's picture is drawn, in art pixels. The person fills about the middle half. */
+/** You're at the bottom left, close up. They're at the top right, further back and so smaller. */
+const SPOT: Record<Side, { x: number; floor: number; scale: number }> = {
+  0: { x: 64, floor: 185, scale: 1.08 },
+  1: { x: 180, floor: 107, scale: 0.86 },
+};
+/** How far down the floor goes, in the scene's own measurements. */
+const BOTTOM = STAGE_H + DEEPER;
+/** How wide a figure's picture is drawn at full size. The person fills about the middle half. */
 const FIGURE = 114;
 const other = (side: Side): Side => (side === 0 ? 1 : 0);
-const chest = (side: Side): Point => ({ x: SPOT[side], y: FLOOR - 46 });
+const mark = (side: Side): Mark => {
+  const spot = SPOT[side];
+  return { ...spot, y: spot.floor - 46 * spot.scale };
+};
+const feet = (side: Side, dx = 0): Point => ({ x: SPOT[side].x + dx, y: SPOT[side].floor });
 
 /** Where a cut-out is and how it's being held. */
 type Pose = {
@@ -42,18 +51,27 @@ export type Frame = {
   ms: number;
 };
 
+export const paintForBattle = (place: Place): Scene => paintScene(place, BOTTOM);
+
 export class BattleStage {
-  private scene: Scene;
   private back = canvas(STAGE_W, STAGE_H);
   private fx = canvas(STAGE_W, STAGE_H);
 
   constructor(
-    scene: SceneId,
+    /** Painted down to `BOTTOM`. */
+    private scene: Scene,
     private teams: [Figure[], Figure[]],
     /** Less movement: no shaking, flashing, spinning or zooming. */
     private calm: boolean,
-  ) {
-    this.scene = paintScene(scene);
+  ) {}
+
+  /** The scene, moved up so there's room on the floor for both sides. */
+  private place(ms: number): void {
+    const c = this.back.ctx;
+    c.save();
+    c.translate(0, -DEEPER);
+    this.scene.draw(c, ms);
+    c.restore();
   }
 
   /** `scale` is how many real pixels one art pixel covers. */
@@ -64,9 +82,8 @@ export class BattleStage {
     if (cue?.kind === 'close-up') return this.closeUp(c, cue, t, ms);
     if (cue?.kind === 'versus') return this.versus(c, t, ms);
 
-    const back = this.back.ctx;
-    this.scene.draw(back, ms);
-    for (const side of [0, 1] as const) this.stand(back, view, cue, side, t);
+    this.place(ms);
+    for (const side of [1, 0] as const) this.stand(this.back.ctx, view, cue, side, t);
 
     const camera = this.camera(cue, t);
     c.setTransform(
@@ -86,13 +103,11 @@ export class BattleStage {
       rect(c, '#0c0620', -20, -20, STAGE_W + 40, STAGE_H + 40);
       c.globalAlpha = 1;
     }
-    if (cue?.kind === 'attack' && cue.mate !== undefined) {
-      const mate = this.teams[cue.side][cue.mate];
-      this.figure(c, mate, this.matePose(cue.side, t, cue.wait));
-    }
-    // Whoever is attacking goes in front.
-    const front = cue && 'side' in cue && cue.kind === 'attack' ? cue.side : 0;
-    for (const side of [other(front), front] as Side[]) {
+    // Your side is nearer, so it goes in front.
+    for (const side of [1, 0] as const) {
+      if (cue?.kind === 'attack' && cue.side === side && cue.mate !== undefined) {
+        this.figure(c, this.teams[side][cue.mate], this.matePose(side, t, cue.wait));
+      }
       const index = cue?.kind === 'leave' && cue.side === side ? cue.index : view.active[side];
       const pose = this.pose(frame, side, ms);
       if (pose) this.figure(c, this.teams[side][index], pose);
@@ -101,7 +116,10 @@ export class BattleStage {
     const fx = this.fx.ctx;
     fx.clearRect(0, 0, STAGE_W, STAGE_H);
     this.effects(fx, frame, ms);
+    fx.save();
+    fx.translate(0, -DEEPER);
     this.scene.front?.(fx, ms);
+    fx.restore();
     pixels(c, this.fx.el);
     c.setTransform(scale, 0, 0, scale, 0, 0);
     this.words(c, cue, t);
@@ -110,28 +128,30 @@ export class BattleStage {
   /** The coloured base each cut-out slots into, with its shadow. */
   private stand(c: Ctx, view: View, cue: Cue | null, side: Side, t: number): void {
     const team = this.teams[side];
-    const x = SPOT[side];
+    const { x, floor, scale: k } = SPOT[side];
     const colour = team[view.active[side]].colour;
     const arriving = cue?.kind === 'enter' && cue.side === side && t < 330;
     const near = arriving ? part(t, 0, 330) : 1;
+    const oval = (shade: string, drop: number, r: number, squash: number) =>
+      disc(c, shade, x, floor + drop * k, r * k, squash);
     c.globalAlpha = 0.45;
-    disc(c, '#0c0620', x, FLOOR + 5, 47, 0.2);
+    oval('#0c0620', 5, 47, 0.2);
     c.globalAlpha = 1;
-    disc(c, '#181430', x, FLOOR + 4, 42, 0.21);
-    disc(c, mix(colour, '#181430', 0.45), x, FLOOR + 3, 40, 0.2);
-    disc(c, '#181430', x, FLOOR, 41, 0.2);
-    disc(c, colour, x, FLOOR - 1, 39, 0.19);
-    disc(c, mix(colour, '#ffffff', 0.4), x, FLOOR - 2, 35, 0.16);
-    disc(c, mix(colour, '#ffffff', 0.12), x, FLOOR - 1, 34, 0.16);
+    oval('#181430', 4, 42, 0.21);
+    oval(mix(colour, '#181430', 0.45), 3, 40, 0.2);
+    oval('#181430', 0, 41, 0.2);
+    oval(colour, -1, 39, 0.19);
+    oval(mix(colour, '#ffffff', 0.4), -2, 35, 0.16);
+    oval(mix(colour, '#ffffff', 0.12), -1, 34, 0.16);
     if (view.up[side]) {
       c.globalAlpha = 0.4;
-      disc(c, '#181430', x, FLOOR - 1, 30 * near, 0.15);
+      oval('#181430', -1, 30 * near, 0.15);
       c.globalAlpha = 1;
     }
   }
 
   private camera(cue: Cue | null, t: number) {
-    const still = { x: 0, y: 0, zoom: 1, at: { x: STAGE_W / 2, y: FLOOR } };
+    const still = { x: 0, y: 0, zoom: 1, at: { x: STAGE_W / 2, y: STAGE_H * 0.8 } };
     if (this.calm || !cue) return still;
     if (cue.kind === 'hit') {
       const power = { weak: 1, normal: 3, strong: 6, huge: 9 }[cue.strength];
@@ -141,12 +161,12 @@ export class BattleStage {
         x: Math.round(Math.sin(after / 17) * power * fade),
         y: Math.round(Math.cos(after / 23) * power * 0.6 * fade),
         zoom: 1.02 + (power / 9) * 0.12 * (1 - easeOut(part(t, 60, 520))) - 0.02 * part(t, 60, 520),
-        at: chest(cue.side),
+        at: mark(cue.side),
       };
     }
     if (cue.kind === 'attack' && cue.big) {
       const zoom = 1 + 0.1 * easeOut(part(t, 0, cue.wait + 200));
-      return { ...still, zoom, at: chest(cue.side) };
+      return { ...still, zoom, at: mark(cue.side) };
     }
     if (cue.kind === 'knock-out') {
       const after = t - 620;
@@ -159,23 +179,24 @@ export class BattleStage {
   /** How someone is standing, or null while they're off the stage. */
   private pose({ view, cue, t }: Frame, side: Side, ms: number): Pose | null {
     const mine = cue && 'side' in cue && cue.side === side;
+    const spot = SPOT[side];
     const away = side === 0 ? -1 : 1;
     const breath = Math.sin(ms / 520 + side * 1.7);
     const asleep = view.battlers[side][view.active[side]].status === 'asleep';
     const pose: Pose = {
-      x: SPOT[side],
-      y: FLOOR,
+      x: spot.x,
+      y: spot.floor,
       lean: breath * 0.014 + (asleep ? away * 0.16 + breath * 0.02 : 0),
       turn: 1,
       squash: 1 + breath * 0.008,
-      scale: 1,
+      scale: spot.scale,
       white: 0,
       alpha: 1,
     };
     if (mine && cue.kind === 'leave') {
       const p = part(t, 0, 520);
       pose.turn = this.calm ? 1 : Math.cos(p * Math.PI * 3);
-      pose.y -= easeIn(p) * 150 + Math.sin(part(t, 0, 160) * Math.PI) * -3;
+      pose.y -= easeIn(p) * (spot.floor + 6) + Math.sin(part(t, 0, 160) * Math.PI) * -3;
       pose.alpha = this.calm ? 1 - p : 1;
       return p < 1 ? pose : null;
     }
@@ -185,14 +206,14 @@ export class BattleStage {
       pose.lean = Math.sin(wobble * 15) * 0.09 * (1 - wobble * 0.3) + away * easeIn(fall) * 1.45;
       if (t > 640) pose.lean += -away * Math.abs(Math.sin(part(t, 640, 860) * Math.PI)) * 0.09;
       // Lands towards the middle, so the fall stays in the picture.
-      pose.x -= away * easeIn(fall) * 26;
+      pose.x -= away * easeIn(fall) * 26 * spot.scale;
       pose.alpha = 1 - part(t, 980, 1300);
       return pose.alpha > 0 ? pose : null;
     }
     if (!view.up[side]) return null;
     if (cue?.kind === 'win' && cue.winner === side) {
       const hop = Math.abs(Math.sin(t / 210));
-      pose.y -= hop * 9;
+      pose.y -= hop * 9 * spot.scale;
       pose.lean += Math.sin(t / 210) * 0.05;
       return pose;
     }
@@ -200,7 +221,7 @@ export class BattleStage {
     switch (cue.kind) {
       case 'enter': {
         const drop = part(t, 0, 330);
-        pose.y -= (1 - easeIn(drop)) * 190;
+        pose.y -= (1 - easeIn(drop)) * (spot.floor + 12);
         const settle = part(t, 330, 900);
         if (t > 330) {
           pose.lean += Math.sin(settle * 17) * 0.11 * (1 - settle);
@@ -214,10 +235,13 @@ export class BattleStage {
         const wind = part(t, cue.wait - 200, cue.wait);
         const go = part(t, cue.wait, cue.wait + 130);
         const home = part(t, cue.wait + 240, cue.wait + FLIGHT_MS);
-        const reach = cue.big ? 40 : 26;
+        const reach = cue.big ? 44 : 28;
         const push = easeOut(go) * (1 - home);
         const pull = Math.sin(wind * Math.PI * 0.5) * (1 - go);
-        pose.x += -away * reach * push + away * 11 * pull;
+        const move = -away * reach * push + away * 11 * pull;
+        pose.x += move;
+        // Along the line between the two of them.
+        pose.y -= move * SLOPE;
         pose.lean += -away * 0.24 * push + away * 0.15 * pull;
         pose.y -= Math.sin(go * Math.PI) * 8 * (1 - home);
         pose.scale += (cue.big ? 0.12 : 0.06) * push;
@@ -235,6 +259,7 @@ export class BattleStage {
         const after = part(t, HOLD_MS, 560);
         const knock = t < HOLD_MS ? 1 : 1 - easeOut(after);
         pose.x += away * 15 * power * knock;
+        pose.y -= away * 15 * power * knock * SLOPE;
         pose.lean = away * 0.2 * power * knock + Math.sin(after * 13) * 0.08 * power * (1 - after);
         pose.squash = 1 - 0.07 * power * knock;
         pose.white = this.calm
@@ -267,17 +292,18 @@ export class BattleStage {
 
   /** The other half of a team-up jumps in from the wings, then goes in alongside. */
   private matePose(side: Side, t: number, wait: number): Pose {
+    const { x, floor, scale } = SPOT[side];
     const away = side === 0 ? -1 : 1;
     const come = overshoot(part(t, 0, 240));
     const go = easeOut(part(t, wait, wait + 130)) * (1 - part(t, wait + 240, wait + FLIGHT_MS));
     const leave = easeIn(part(t, wait + 380, wait + FLIGHT_MS));
     return {
-      x: SPOT[side] + away * (110 - come * 78) - away * go * 52 + away * leave * 100,
-      y: FLOOR - 9 - Math.sin(part(t, 0, 240) * Math.PI) * 24,
+      x: x + away * scale * (110 - come * 78) - away * go * 52 + away * leave * 100,
+      y: floor - 9 * scale - Math.sin(part(t, 0, 240) * Math.PI) * 24 + away * go * 52 * SLOPE,
       lean: -away * 0.2 * go,
       turn: 1,
       squash: 1,
-      scale: 0.94,
+      scale: 0.94 * scale,
       white: 0,
       alpha: 1,
     };
@@ -304,44 +330,45 @@ export class BattleStage {
     for (const side of [0, 1] as Side[]) {
       const b = view.battlers[side][view.active[side]];
       if (!view.up[side] || cue?.kind === 'enter') continue;
-      drawFlames(c, SPOT[side], FLOOR + 5, b.streak, ms);
-      if (b.status) drawStatus(c, b.status, { x: SPOT[side], y: FLOOR - 62 }, ms);
+      drawFlames(c, mark(side), b.streak, ms);
+      if (b.status) drawStatus(c, b.status, mark(side), ms);
     }
-    if (!cue) return;
+    if (!cue || !('side' in cue)) {
+      if (cue?.kind === 'win' && cue.winner === 0) drawConfetti(c, t);
+      return;
+    }
+    const me = mark(cue.side);
     switch (cue.kind) {
       case 'enter':
-        drawDust(c, SPOT[cue.side], part(t, 330, 800));
+        drawDust(c, feet(cue.side), part(t, 330, 800), me.scale);
         break;
       case 'attack': {
-        const to = chest(other(cue.side));
-        const from = { ...chest(cue.side), x: lerp(SPOT[cue.side], to.x, 0.3) };
+        const to = mark(other(cue.side));
+        const from = { ...me, x: lerp(me.x, to.x, 0.3), y: lerp(me.y, to.y, 0.3) };
         const p = part(t, cue.wait + 60, cue.wait + FLIGHT_MS);
-        if (t > cue.wait && t < cue.wait + 300) drawDust(c, SPOT[cue.side], part(t, cue.wait, cue.wait + 300), 0.7); // prettier-ignore
+        if (t > cue.wait && t < cue.wait + 300) drawDust(c, feet(cue.side), part(t, cue.wait, cue.wait + 300), 0.7 * me.scale); // prettier-ignore
         drawFlight(c, cue.type, from, to, p, cue.big);
         break;
       }
       case 'cast':
-        drawCast(c, cue.type, chest(cue.side), part(t, cue.wait - 150, cue.wait + FLIGHT_MS));
+        drawCast(c, cue.type, me, part(t, cue.wait - 150, cue.wait + FLIGHT_MS));
         break;
       case 'hit': {
-        const size = { weak: 13, normal: 20, strong: 28, huge: 37 }[cue.strength];
-        drawBurst(c, cue.type, chest(cue.side), part(t, -40, 640), size, cue.amount * 31 + 7);
+        const size = { weak: 13, normal: 20, strong: 28, huge: 37 }[cue.strength] * me.scale;
+        drawBurst(c, cue.type, me, part(t, -40, 640), size, cue.amount * 31 + 7);
         break;
       }
       case 'heal':
-        drawHeal(c, chest(cue.side), part(t, 0, 1100));
+        drawHeal(c, me, part(t, 0, 1100));
         break;
       case 'stat':
-        drawStat(c, chest(cue.side), part(t, 0, 900), cue.rising);
+        drawStat(c, me, part(t, 0, 900), cue.rising);
         break;
       case 'rest':
-        drawRest(c, chest(cue.side), part(t, 0, 850));
+        drawRest(c, me, part(t, 0, 850));
         break;
       case 'knock-out':
-        drawDust(c, SPOT[cue.side] + (cue.side === 0 ? -34 : 34), part(t, 620, 1150), 1.2);
-        break;
-      case 'win':
-        if (cue.winner === 0) drawConfetti(c, t);
+        drawDust(c, feet(cue.side, cue.side === 0 ? -34 : 34), part(t, 620, 1150), 1.2 * me.scale);
         break;
     }
   }
@@ -356,7 +383,8 @@ export class BattleStage {
     const pop = overshoot(part(t, 60, 260));
     const rise = Math.sin(part(t, 60, 420) * Math.PI) * 13;
     c.globalAlpha = 1 - part(t, 800, 1000);
-    const at = { x: SPOT[cue.side], y: 88 - rise + (heal ? -p * 6 : 0) };
+    const { x, floor, scale } = SPOT[cue.side];
+    const at = { x, y: floor - 90 * scale - rise + (heal ? -p * 6 : 0) };
     const colour = heal ? '#7dffa0' : strong ? '#ffe04a' : '#ffffff';
     write(c, `${heal ? '+' : ''}${cue.amount}`, at, (strong ? 36 : 27) * pop, colour);
     c.globalAlpha = 1;
@@ -372,7 +400,7 @@ export class BattleStage {
     // It opens from a slit across the middle, and closes the same way.
     const open = easeOut(part(t, 0, 190)) * (1 - easeIn(part(t, CLOSE_UP_MS - 130, CLOSE_UP_MS)));
     const shut = cue.who.length > 1 ? easeOut(part(t, 0, 190)) : open;
-    this.scene.draw(this.back.ctx, ms);
+    this.place(ms);
     pixels(c, this.back.el);
     c.save();
     const half = (STAGE_H / 2) * Math.max(0.01, shut);
@@ -457,6 +485,9 @@ export class BattleStage {
     if (pop > 0) write(c, 'VS', { x: STAGE_W / 2, y: 98 }, lerp(110, 56, easeOut(pop)), '#ffe04a');
   }
 }
+
+/** How steeply the line from one side to the other climbs. */
+const SLOPE = (SPOT[0].floor - SPOT[1].floor) / (SPOT[1].x - SPOT[0].x);
 
 /** How long everything freezes as a hit lands. */
 const HOLD_MS = 90;

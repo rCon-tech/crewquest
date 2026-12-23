@@ -80,7 +80,6 @@ Plan the whole story: the trouble, the places and the people. The lines come lat
 - The guide is who the organiser asked for, if they said. Otherwise pick somebody this group would drop everything for.
 - The rival is a pest, not a villain, and thinks they're the hero of this.
 - look is how a town is drawn: "village" is cottages and hedges, "city" is tall brick buildings, "seaside" has a beach down one side, "woods" is dark pines, "hills" is deep snow, "business" is offices and neat lawns. Use at least 4 different ones.
-- scene is the picture behind a battle: "rooftop" at sunset, "club", "street" on a rainy night, "festival" in a sunny field, "pub", "flat" (a living room at night), "beach", "campsite" at night, "meadow", "arena" (a packed stadium). Use a different one for each leader, and save the grandest for the final.
 - Each prize should be the sort of thing that leader would have.
 - The champion should be a surprise that makes sense, for a reason that's completely them. Somebody met earlier is good.
 - hook, names and roles are shown before anyone has a name, so don't use {player} or {guide} in them.`;

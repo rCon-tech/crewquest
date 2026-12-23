@@ -8,13 +8,13 @@ writes is ever run as code, and one shared runtime plays every pack.
 
 ## Layout
 
-| Path                   | What it is                                                                                                                                                                                                                                                      |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/pack-schema` | The content pack: zod schema, name rules, the shared move library, type chart, and a fixture pack of 8 invented friends.                                                                                                                                        |
-| `packages/engine`      | The battle engine (pure and seeded), the CPU, the simulator and the balance gate. Takes a `Ruleset` built from a pack; imports no content.                                                                                                                      |
-| `packages/db`          | Postgres schema and migrations (Drizzle, Neon). Migrations run before every Vercel build using the `DATABASE_URL` Vercel's Neon integration sets; without it they're skipped. After changing `src/schema.ts`, run `pnpm --filter @crewquest/db generate`.       |
-| `apps/web`             | The player (Next.js): `/play/<gameId>` loads a pack, then story mode, or team select and battle mode against the CPU. `/play/demo` is the invented demo crew. The studio (`/studio`) is where an invited organiser signs in and sets up a game and its friends. |
-| `docs/`                | Battle rules and the content policy.                                                                                                                                                                                                                            |
+| Path                   | What it is                                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/pack-schema` | The content pack: zod schema, name rules, the shared move library, type chart, and a fixture pack of 8 invented friends.                                                                                                                                                                                                             |
+| `packages/engine`      | The battle engine (pure and seeded), the CPU, the simulator and the balance gate. Takes a `Ruleset` built from a pack; imports no content.                                                                                                                                                                                           |
+| `packages/db`          | Postgres schema and migrations (Drizzle, Neon). Migrations run before every Vercel build using the `DATABASE_URL` Vercel's Neon integration sets; without it they're skipped. After changing `src/schema.ts`, run `pnpm --filter @crewquest/db generate`.                                                                            |
+| `apps/web`             | The player (Next.js): `/play/<gameId>` loads a pack, then story mode, or team select and battle mode against the CPU. `/play/demo` is a test game with an invented crew: it works locally and on previews, never on the live site. The studio (`/studio`) is where an invited organiser signs in and sets up a game and its friends. |
+| `docs/`                | Battle rules and the content policy.                                                                                                                                                                                                                                                                                                 |
 
 ## Commands
 
@@ -34,9 +34,11 @@ font. The colours and the `gb-` classes are in `apps/web/src/app/globals.css`, a
 `apps/web/src/lib/clerk-appearance.ts` gives Clerk's own forms the same look. The console is our own
 drawing; keep real console names and logos off it.
 
-People are always their own photos, cut out like stand-up cards, in front of pixel-art scenes. A friend
-with no photo is drawn as pixels instead (`apps/web/src/lib/portrait.ts`). The demo crew's faces are
-computer-generated and belong to nobody (`apps/web/public/crew/README.md`).
+In a game, friends are always their own photos, cut out like stand-up cards, in front of pixel-art
+scenes. A friend with no photo is drawn as pixels instead (`apps/web/src/lib/portrait.ts`). The test
+game's faces are computer-generated and belong to nobody (`apps/web/public/crew/README.md`). The title
+screen has no photos: its little crew is drawn like story mode's people
+(`apps/web/src/lib/world/title-crew.ts`).
 
 ## How a battle plays
 
@@ -54,8 +56,8 @@ With reduced motion switched on, nothing shakes, flashes or spins.
 ## On a phone
 
 The web app installs to a phone's home screen (`apps/web/src/app/manifest.ts`). A service worker
-(`apps/web/public/sw.js`) saves the home screen and the demo game so they play with no signal. The
-studio and real games are never saved. It only runs in a production build, so to try it use
+(`apps/web/public/sw.js`) saves the home screen and an offline page, so the installed app opens with
+no signal. The studio and games are never saved. It only runs in a production build, so to try it use
 `pnpm --filter @crewquest/web build` and then `start`. The win/loss record lives in the browser's
 own storage (`apps/web/src/lib/record.ts`) and is never sent anywhere. After changing the icon's
 character, run `node scripts/icons.ts` in `apps/web`.
@@ -69,6 +71,11 @@ character, run `node scripts/icons.ts` in `apps/web`.
   `packages/pack-schema/src/story.ts` has the shape and its checks.
 - **The friends are the characters.** Everybody else is made up for the story and drawn in pixels from
   a `look`.
+- **Drawing people** happens in `apps/web/src/lib/world`: `people.ts` draws the pixel figures on the
+  map, with shapes lit by `ink.ts` and hair built lock by lock in `hair.ts`. `apps/web/src/lib/art` draws the
+  same looks big and smooth, inked like a cartoon, for setting up, talking and the start of a battle. A look's `build`
+  sets the face and shoulders. Choosing she, he or they sets the player's starting look
+  (`apps/web/src/lib/story/you.ts`), and anything they then pick for themselves stays.
 - **The world** is in `apps/web/src/lib/world`: the layouts as text, how they join up, and the painting.
   It's all drawn in code for this game. Claude never makes a map, and `apps/web/test/world.test.ts`
   checks that everywhere can be reached.
@@ -79,8 +86,9 @@ character, run `node scripts/icons.ts` in `apps/web`.
 - **Writing one** (`apps/web/src/lib/make/story.ts`) is a separate go from making the game, with its own
   spending limit. The game stays live meanwhile, and gets its story once every line has been checked.
 - **Saves** stay on the phone, one for each game.
-- **Battle scenes** are painted in `apps/web/src/lib/stage`. A new one needs a painter there and an entry in
-  `SCENES`.
+- **Battle scenes** are painted in `apps/web/src/lib/stage`. A story battle looks like the spot on the map
+  where it starts (`sceneOf` in `play.ts` and `story-places.ts`): long grass, the road, the guide's, a
+  leader's hall or the final. Battle mode picks one of `SCENES` at random.
 
 ## Studio sign-in
 

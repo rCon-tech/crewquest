@@ -1,7 +1,7 @@
 import { buildRuleset, simulateBattle, startBattle, type BattleEvent } from '@crewquest/engine';
 import { parsePack } from '@crewquest/pack-schema';
 import demo from '@crewquest/pack-schema/fixtures/thursday-lot.pack.json';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pickFoes } from '@/lib/foes';
 import { narrate } from '@/lib/narrate';
 import { findPack, loadPack } from '@/lib/packs';
@@ -15,7 +15,16 @@ const fakeFetch = (status: number, body: unknown) =>
   (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
 
 describe('loading a game', () => {
-  it('serves the demo crew and nothing else yet', async () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('has the test game everywhere but the live site', async () => {
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    expect(await findPack('demo')).not.toBeNull();
+    vi.stubEnv('VERCEL_ENV', 'production');
+    expect(await findPack('demo')).toBeNull();
+  });
+
+  it('serves the test game and nothing else without a database', async () => {
     expect(await findPack('demo')).not.toBeNull();
     expect(await findPack('someone-elses-game')).toBeNull();
     expect(await findPack('../../etc/passwd')).toBeNull();

@@ -6,7 +6,6 @@ import {
   effectiveness,
   legalActions,
   moveCost,
-  moveDamage,
   movesOf,
   switchTargets,
   type Action,
@@ -38,6 +37,7 @@ export function Actions({
   const can = (a: Action) => legal.some((x) => JSON.stringify(x) === JSON.stringify(a));
   const combo = availableCombo(rules, state, 0);
   const bench = switchTargets(state, 0);
+  const against = (type: Move['type']) => effectiveness(rules.chart, type, foe.member.types);
 
   if (swapping && !waiting) {
     return (
@@ -61,8 +61,7 @@ export function Actions({
             key={m.id}
             move={m}
             cost={moveCost(me, m)}
-            damage={moveDamage(rules, state, 0, m)}
-            multiplier={m.power > 0 ? effectiveness(rules.chart, m.type, foe.member.types) : 1}
+            against={m.power > 0 ? against(m.type) : null}
             signature={index === 3}
             disabled={!can({ kind: 'move', index })}
             onClick={() => onAct({ kind: 'move', index })}
@@ -80,8 +79,7 @@ export function Actions({
           <span className="min-w-0 flex-1 leading-none">
             <span className="block truncate text-lg leading-none">Team up: {combo.combo.name}</span>
             <span className="text-xs">
-              Power {combo.combo.power} · once a battle · with{' '}
-              {state.teams[0].battlers[combo.partner].member.friend}
+              <Effect against={against(combo.combo.type)} /> · once a battle
             </span>
           </span>
           <Cost cost={combo.combo.cost} />
@@ -120,19 +118,24 @@ function Cost({ cost }: { cost: number }) {
   );
 }
 
+/** How well an attack's type works on whoever it would hit, in words rather than numbers. */
+function Effect({ against }: { against: number }) {
+  if (against > 1) return <span className="text-gold">Super effective</span>;
+  return against < 1 ? <span className="opacity-75">Not effective</span> : <span>Normal</span>;
+}
+
 function MoveButton({
   move,
   cost,
-  damage,
-  multiplier,
+  against,
   signature,
   disabled,
   onClick,
 }: {
   move: Move;
   cost: number;
-  damage: number;
-  multiplier: number;
+  /** How well its type works on whoever it would hit, or null if it doesn't attack. */
+  against: number | null;
   signature: boolean;
   disabled: boolean;
   onClick: () => void;
@@ -151,10 +154,8 @@ function MoveButton({
         {move.name}
       </span>
       <span className="flex w-full items-center gap-1.5 text-xs leading-none">
-        {move.power > 0 ? (
-          <span className={multiplier >= 2 ? 'text-gold' : multiplier < 1 ? 'opacity-75' : ''}>
-            {damage} dmg{multiplier !== 1 && ` ×${multiplier}`}
-          </span>
+        {against !== null ? (
+          <Effect against={against} />
         ) : (
           <span>{move.type ? TYPE_LABEL[move.type] : 'Help'}</span>
         )}

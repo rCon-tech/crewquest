@@ -1,47 +1,41 @@
 /*
- * Keeps the home screen and the demo game playable with no signal. It saves only the files listed
- * here and the scripts, styles and fonts they use. Studio pages and real friends' games are never
- * saved.
+ * Lets the installed app open with no signal. It saves only the pages listed here and the scripts,
+ * styles and fonts they use. Studio pages and friends' games are never saved.
  */
 const CACHE = 'crewquest-offline';
-const PAGES = ['/', '/play/demo', '/offline'];
-const PACK = '/api/games/demo/pack';
-const DATA = [PACK];
-/** Where the demo crew's pictures are. Real friends' pictures are served from somewhere else. */
-const PICTURES = '/crew/';
-/** The saved list of every file the demo needs. Written after the files themselves. */
-const LIST = '/saved-files.json';
+const PAGES = ['/', '/offline'];
 /** How long to wait on a weak signal before using the saved copy. */
 const PATIENCE_MS = 4000;
 
-self.addEventListener('install', () => self.skipWaiting());
+// Saving here too means a new version of this file clears out what an older one saved.
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  event.waitUntil(saveOnce());
+});
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener('message', (event) => {
+  if (event.data === 'save') event.waitUntil(saveOnce());
+});
 
 let saving = null;
 
-self.addEventListener('message', (event) => {
-  if (event.data !== 'save-demo') return;
-  // One save at a time, so two open tabs can't tidy away each other's files.
+/** One save at a time, so two open tabs can't tidy away each other's files. */
+function saveOnce() {
   saving ??= save()
-    // Offline, or a file failed. What was saved before is untouched, and may still be complete.
+    // Offline, or a file failed. What was saved before is untouched.
     .catch(() => {})
-    .then(isComplete)
-    .catch(() => false)
     .finally(() => (saving = null));
-  event.waitUntil(saving.then((ready) => event.ports[0].postMessage(ready)));
-});
+  return saving;
+}
 
 /**
- * Saves the live version. The order matters: new scripts first, then the pages that use them, then
- * the list, and only then are old files removed. Stopping part-way always leaves a playable set.
+ * Saves the live version. The order matters: new scripts first, then the pages that use them, and
+ * only then are old files removed. Stopping part-way always leaves a working set.
  */
 async function save() {
   const cache = await caches.open(CACHE);
   const fresh = new Map();
-  await Promise.all([...PAGES, ...DATA].map(async (url) => fresh.set(url, await download(url))));
-  const { cast = [] } = await fresh.get(PACK).clone().json();
-  const pictures = cast.flatMap((c) => (c.sprite ? [PICTURES + c.sprite.photo] : []));
-  await Promise.all(pictures.map(async (url) => fresh.set(url, await download(url))));
+  await Promise.all(PAGES.map(async (url) => fresh.set(url, await download(url))));
 
   const assets = new Set();
   const addAsset = async (url) => {
@@ -59,10 +53,8 @@ async function save() {
   for (const page of PAGES) await addAll(assetsIn(await fresh.get(page).clone().text(), page));
 
   for (const [url, res] of fresh) await cache.put(url, res);
-  const files = [...fresh.keys(), ...assets];
-  await cache.put(LIST, new Response(JSON.stringify(files)));
 
-  const keep = new Set([...files, LIST].map(absolute));
+  const keep = new Set([...fresh.keys(), ...assets].map(absolute));
   for (const old of await cache.keys()) if (!keep.has(old.url)) await cache.delete(old);
 }
 
@@ -87,17 +79,6 @@ function assetsIn(text, from) {
   });
 }
 
-/** Whether every file on the list is still saved. Phones may clear storage when they run short. */
-async function isComplete() {
-  const cache = await caches.open(CACHE);
-  const list = await cache.match(LIST);
-  if (!list) return false;
-  const found = await Promise.all(
-    (await list.json()).map((url) => cache.match(url, { ignoreVary: true })),
-  );
-  return found.every(Boolean);
-}
-
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -105,8 +86,6 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     const page = PAGES.includes(url.pathname);
     event.respondWith(page ? liveOrSaved(request, url.pathname) : liveOrOfflinePage(request));
-  } else if (DATA.includes(url.pathname) || url.pathname.startsWith(PICTURES)) {
-    event.respondWith(liveOrSaved(request, url.pathname));
   } else if (url.pathname.startsWith('/_next/static/')) {
     // A built file never changes under the same name, so the saved copy is always right.
     event.respondWith(saved(url.pathname + url.search).then((res) => res ?? fetch(request)));

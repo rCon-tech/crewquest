@@ -263,7 +263,7 @@ function partnerStanding(team: Team, self: Battler, partnerId: string): boolean 
 }
 
 /**
- * Damage for one hit. No random roll: what you see on the card is what you get.
+ * Damage for one hit. No random roll.
  * `banter` overrides the attacker's own (combos average both friends').
  */
 export function computeDamage(
@@ -292,8 +292,7 @@ export function computeDamage(
 
 /**
  * The total damage a move would do right now from `side`'s active creature to the other side's,
- * counting multi-hits, crew hits and partner bonuses. Exact, because damage has no roll: the
- * battle screen shows this number on the move button.
+ * counting multi-hits, crew hits and partner bonuses. Exact, because damage has no roll.
  */
 export function moveDamage(rules: Ruleset, state: BattleState, side: Side, move: Move): number {
   if (move.power === 0) return 0;

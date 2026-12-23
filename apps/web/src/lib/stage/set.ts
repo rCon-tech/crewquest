@@ -4,6 +4,11 @@ import { canvas, dice, fade, line, rect, STAGE_H, STAGE_W, type Ctx } from './pi
 
 /** Where the floor starts. Everyone stands below this. */
 export const HORIZON = 128;
+/**
+ * A battle needs floor for one side to stand well behind the other, so it's painted this much deeper
+ * and the same amount is cropped off the sky.
+ */
+export const DEEPER = 40;
 
 export type Scene = {
   /** Everything behind the fighters, at `ms` on the stage's clock. */
@@ -15,7 +20,7 @@ export type Scene = {
 };
 
 export function still(paint: (c: Ctx) => void): HTMLCanvasElement {
-  const { el, ctx } = canvas(STAGE_W, STAGE_H);
+  const { el, ctx } = canvas(STAGE_W, STAGE_H + DEEPER);
   paint(ctx);
   return el;
 }
@@ -58,15 +63,21 @@ export function skyline(
 }
 
 /** Boards or slabs running away to a point, with cross joins that get closer together. */
-export function floor(c: Ctx, colours: string[], join: string, spokes: number): void {
-  fade(c, colours, 0, HORIZON, STAGE_W, STAGE_H - HORIZON);
-  const tall = STAGE_H - HORIZON;
+export function floor(
+  c: Ctx,
+  colours: string[],
+  join: string,
+  spokes: number,
+  bottom = STAGE_H,
+): void {
+  fade(c, colours, 0, HORIZON, STAGE_W, bottom - HORIZON);
+  const tall = bottom - HORIZON;
   for (let i = -spokes; i <= spokes; i++) {
     line(
       c,
       join,
       { x: STAGE_W / 2 + i * (STAGE_W / spokes) * 0.62, y: HORIZON },
-      { x: STAGE_W / 2 + i * (STAGE_W / spokes) * 1.7, y: STAGE_H },
+      { x: STAGE_W / 2 + i * (STAGE_W / spokes) * 1.7, y: bottom },
     );
   }
   for (let i = 1; i < 7; i++) rect(c, join, 0, HORIZON + tall * (i / 7) ** 1.7, STAGE_W, 1);

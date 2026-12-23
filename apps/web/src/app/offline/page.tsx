@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Handheld } from '@/components/Handheld';
+import { TryAgain } from '@/components/TryAgain';
 
 export const metadata: Metadata = { title: 'CrewQuest: offline' };
 
@@ -10,11 +10,9 @@ export default function OfflinePage() {
     <Handheld>
       <div className="gb-panel text-center">
         <h2 className="text-2xl">You’re offline</h2>
-        <p>This page needs a connection. You can still battle the demo crew.</p>
+        <p>This page needs a connection. Try again when you’ve got a signal.</p>
       </div>
-      <Link href="/play/demo" className="gb-button gb-red text-2xl uppercase">
-        Battle mode
-      </Link>
+      <TryAgain />
     </Handheld>
   );
 }

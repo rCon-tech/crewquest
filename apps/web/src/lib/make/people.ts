@@ -44,7 +44,19 @@ const OUTFITS: Record<string, Pick<Look, 'neck' | 'outer'>> = {
 const names = <T extends object>(of: T) => Object.keys(of) as [keyof T & string];
 
 export const wearsSchema = z.object({
-  hair: z.enum(['short', 'curly', 'slick', 'swept', 'quiff', 'long', 'buzz', 'bald']),
+  hair: z.enum([
+    'short',
+    'curly',
+    'slick',
+    'swept',
+    'quiff',
+    'long',
+    'bob',
+    'ponytail',
+    'bun',
+    'buzz',
+    'bald',
+  ]),
   hair_colour: z.enum(names(HAIR)),
   face_hair: z.enum(['none', 'stubble', 'beard', 'bigbeard']),
   eyes: z.enum(['open', 'round', 'glasses', 'shades']),
