@@ -19,7 +19,11 @@ function worker(site: Record<string, string>) {
   const on: Record<string, (event: unknown) => void> = {};
   const net = { site, down: false };
   runInNewContext(source, {
-    self: { addEventListener: (k: string, f: never) => (on[k] = f), location: { origin: ORIGIN } },
+    self: {
+      addEventListener: (k: string, f: never) => (on[k] = f),
+      skipWaiting: () => {},
+      location: { origin: ORIGIN },
+    },
     caches: { open: async () => cache },
     fetch: async (req: string | { url: string }) => {
       if (net.down) throw new TypeError('offline');
@@ -36,12 +40,15 @@ function worker(site: Record<string, string>) {
     store,
     paths: () => [...store.keys()].map((u) => u.slice(ORIGIN.length)).sort(),
     save: () =>
-      new Promise<boolean>((resolve) =>
+      new Promise<void>((resolve, reject) =>
         on.message({
-          data: 'save-demo',
-          ports: [{ postMessage: resolve }],
-          waitUntil: () => {},
+          data: 'save',
+          waitUntil: (work: Promise<void>) => work.then(resolve, reject),
         }),
+      ),
+    install: () =>
+      new Promise<void>((resolve, reject) =>
+        on.install({ waitUntil: (work: Promise<void>) => work.then(resolve, reject) }),
       ),
     /** What the worker answers a request with, or null when it stays out of the way. */
     get: async (path: string, mode = 'navigate') => {
@@ -55,14 +62,9 @@ function worker(site: Record<string, string>) {
   };
 }
 
-const PACK = '{"cast":[{"sprite":{"photo":"priya.webp"}},{}]}';
-
 const site = (v: string) => ({
   '/': `home ${v} <script src="/_next/static/${v}.js"></script>`,
-  '/play/demo': `demo ${v} <link href="/_next/static/css/${v}.css">`,
-  '/offline': 'you are offline',
-  '/api/games/demo/pack': PACK,
-  '/crew/priya.webp': 'a picture',
+  '/offline': `you are offline <link href="/_next/static/css/${v}.css">`,
   '/studio': 'private studio',
   [`/_next/static/${v}.js`]: `js ${v}`,
   [`/_next/static/css/${v}.css`]: '@font-face{src:url(../media/f.woff2)}',
@@ -70,34 +72,15 @@ const site = (v: string) => ({
 });
 
 describe('the offline worker', () => {
-  it('says ready once everything is saved, then plays with no signal', async () => {
+  it('opens the home screen and the offline page with no signal', async () => {
     const w = worker(site('v1'));
-    expect(await w.save()).toBe(true);
-    expect(w.paths()).toContain('/_next/static/media/f.woff2');
+    await w.save();
     w.net.down = true;
-    expect(await w.save()).toBe(true);
-    expect(await w.get('/')).toContain('home v1');
-    expect(await w.get('/play/demo?from=home')).toContain('demo v1');
+    await w.save();
+    expect(await w.get('/?from=icon')).toContain('home v1');
+    expect(await w.get('/studio')).toContain('you are offline');
     expect(await w.get('/_next/static/v1.js', 'no-cors')).toBe('js v1');
-    expect(await w.get('/api/games/demo/pack', 'cors')).toBe(PACK);
-    expect(await w.get('/crew/priya.webp', 'no-cors')).toBe('a picture');
-  });
-
-  it('is not ready while any file is missing', async () => {
-    const { '/_next/static/media/f.woff2': _font, ...broken } = site('v1');
-    const w = worker(broken);
-    expect(await w.save()).toBe(false);
-    w.net.site = site('v1');
-    expect(await w.save()).toBe(true);
-    w.net.down = true;
-    w.store.delete(`${ORIGIN}/_next/static/v1.js`);
-    expect(await w.save()).toBe(false);
-  });
-
-  it('is not ready when first opened with no signal', async () => {
-    const w = worker(site('v1'));
-    w.net.down = true;
-    expect(await w.save()).toBe(false);
+    expect(await w.get('/_next/static/media/f.woff2', 'no-cors')).toBe('font');
   });
 
   it('moves to a new version and drops the old files, or keeps the old one whole', async () => {
@@ -105,26 +88,38 @@ describe('the offline worker', () => {
     await w.save();
     const { '/_next/static/v2.js': _js, ...broken } = site('v2');
     w.net.site = broken;
-    expect(await w.save()).toBe(true);
+    await w.save();
     w.net.down = true;
     expect(await w.get('/')).toContain('home v1');
+    expect(await w.get('/_next/static/v1.js', 'no-cors')).toBe('js v1');
     w.net.down = false;
     w.net.site = site('v2');
-    expect(await w.save()).toBe(true);
+    await w.save();
     expect(w.paths()).not.toContain('/_next/static/v1.js');
     w.net.down = true;
     expect(await w.get('/')).toContain('home v2');
   });
 
-  it('never saves the studio or a real game', async () => {
+  it('clears out the demo game that older versions saved, as soon as it installs', async () => {
+    const w = worker(site('v2'));
+    const old = ['/play/demo', '/api/games/demo/pack', '/crew/priya.webp', '/saved-files.json'];
+    for (const path of old) w.store.set(ORIGIN + path, new Response('old'));
+    await w.install();
+    expect(w.paths()).toEqual(
+      Object.keys(site('v2'))
+        .filter((p) => p !== '/studio')
+        .sort(),
+    );
+  });
+
+  it('never saves the studio or a game', async () => {
     const w = worker(site('v1'));
     await w.save();
     expect(await w.get('/studio')).toBe('private studio');
     expect(await w.get('/api/games/a-real-game/pack', 'cors')).toBeNull();
     expect(await w.get('/api/games/a-real-game/sprites/a.webp', 'no-cors')).toBeNull();
-    expect(w.paths().filter((p) => /studio|real/.test(p))).toEqual([]);
+    expect(w.paths().filter((p) => /studio|play|api/.test(p))).toEqual([]);
     w.net.down = true;
-    expect(await w.get('/studio')).toBe('you are offline');
-    expect(await w.get('/play/a-real-game')).toBe('you are offline');
+    expect(await w.get('/play/a-real-game')).toContain('you are offline');
   });
 });

@@ -4,11 +4,14 @@ import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { studioReady } from './studio-config';
 
-/** The signed-in organiser, creating their row on a first visit. Sends anyone else to sign in. */
-export const signedInOrganiser = cache(async (): Promise<Organiser> => {
+/**
+ * The signed-in organiser, creating their row on a first visit. Sends anyone else to sign in, and
+ * then on to `next`.
+ */
+export const signedInOrganiser = cache(async (next = '/studio'): Promise<Organiser> => {
   if (!studioReady()) notFound();
   const { userId, redirectToSignIn } = await auth();
-  if (!userId) return redirectToSignIn({ returnBackUrl: '/studio' });
+  if (!userId) return redirectToSignIn({ returnBackUrl: next });
   const existing = await findOrganiser(db(), userId);
   if (existing) return existing;
   const user = await currentUser();
@@ -21,8 +24,8 @@ export const signedInOrganiser = cache(async (): Promise<Organiser> => {
  * The organiser, once they've declared they are 18 or over. Every studio page and every studio
  * action starts with this call; it is the only thing standing between a request and the data.
  */
-export async function requireOrganiser(): Promise<Organiser> {
-  const organiser = await signedInOrganiser();
+export async function requireOrganiser(next?: string): Promise<Organiser> {
+  const organiser = await signedInOrganiser(next);
   if (!organiser.adultConfirmedAt) redirect('/studio/welcome');
   return organiser;
 }

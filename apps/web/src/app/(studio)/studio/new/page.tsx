@@ -4,7 +4,7 @@ import { requireOrganiser } from '@/lib/organiser';
 import { createGameAction } from '@/lib/studio-actions';
 
 export default async function NewGamePage() {
-  await requireOrganiser();
+  await requireOrganiser('/studio/new');
   return (
     <>
       <h1 className="my-6 text-3xl">New game</h1>

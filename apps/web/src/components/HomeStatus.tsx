@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { prepareOffline } from '@/lib/offline';
 import { parseRecord, savedRecord } from '@/lib/record';
 
@@ -9,11 +9,15 @@ function onStorage(changed: () => void) {
   return () => window.removeEventListener('storage', changed);
 }
 
-/** Wins and losses on this phone. Draws are rare, so they show only once there is one. */
+/**
+ * Wins and losses on this phone, once there are any. Draws are rare, so they show only once there is
+ * one.
+ */
 export function BattleRecord() {
   const { won, lost, drawn } = parseRecord(
     useSyncExternalStore(onStorage, savedRecord, () => null),
   );
+  if (won + lost + drawn === 0) return null;
   return (
     <dl
       aria-label="Your battle record"
@@ -35,27 +39,8 @@ function Count({ label, value, colour }: { label: string; value: number; colour:
   );
 }
 
-/** Appears only once the demo is confirmed saved on this device. The gap is always there. */
-export function OfflineNote() {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let live = true;
-    prepareOffline().then((saved) => live && setReady(saved));
-    return () => {
-      live = false;
-    };
-  }, []);
-  return (
-    <p role="status" className="flex min-h-6 items-center justify-center gap-2 text-sm">
-      {ready && (
-        <>
-          <span
-            aria-hidden
-            className="size-2.5 rounded-full bg-[#78f878] shadow-[0_0_8px_#78f878]"
-          />
-          Ready to play offline
-        </>
-      )}
-    </p>
-  );
+/** Keeps the home screen opening with no signal. Shows nothing. */
+export function SaveForOffline() {
+  useEffect(() => void prepareOffline(), []);
+  return null;
 }
