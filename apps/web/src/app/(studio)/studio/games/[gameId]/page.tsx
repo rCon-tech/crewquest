@@ -8,15 +8,17 @@ import {
   isEditable,
   latestRun,
   monthSpend,
+  storyNotes,
   type Friend,
   type Photo,
 } from '@crewquest/db';
-import { CAST_MAX, CAST_MIN } from '@crewquest/pack-schema';
+import { CAST_MAX, CAST_MIN, parsePack } from '@crewquest/pack-schema';
 import { notFound } from 'next/navigation';
 import { Checklist } from '@/components/studio/Checklist';
 import { Form } from '@/components/studio/Form';
 import { FriendPhotos } from '@/components/studio/FriendPhotos';
 import { BeingMade, MadeGame, MakeGame } from '@/components/studio/MakeGame';
+import { MakeStory } from '@/components/studio/MakeStory';
 import { Opener } from '@/components/studio/Opener';
 import { FriendFields, GameFields } from '@/components/studio/fields';
 import { nextStep } from '@/lib/next-step';
@@ -54,6 +56,8 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const missing = missingPhotoSettings();
   const blockers = canEdit ? await generationBlockers(db(), game.id) : [];
   const latest = await latestRun(db(), game.id);
+  const live = game.status === 'ready' ? parsePack(game.pack) : null;
+  const story = live && (await latestRun(db(), game.id, 'story'));
 
   return (
     <div className="flex flex-col gap-6 py-6">
@@ -83,6 +87,24 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
       {game.status === 'generating' && <BeingMade step={latest?.step ?? null} />}
       {game.status === 'ready' && (
         <MadeGame gameId={game.id} costUsd={Number(latest?.run.costUsd ?? 0)} />
+      )}
+      {live?.ok && (
+        <MakeStory
+          gameId={game.id}
+          title={live.pack.story?.title ?? null}
+          notes={await storyNotes(db(), game.id)}
+          run={
+            story && {
+              status: story.run.status,
+              step: story.step,
+              error: story.run.error,
+              costUsd: Number(story.run.costUsd),
+            }
+          }
+          spentUsd={await monthSpend(db())}
+          limitUsd={monthLimitUsd()}
+          hasKey={hasPhotoChecks()}
+        />
       )}
 
       <section className="flex flex-col gap-3">

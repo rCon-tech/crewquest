@@ -8,11 +8,16 @@ import { loadPack } from '@/lib/packs';
 import { prepareOffline } from '@/lib/offline';
 import { Battle } from './Battle';
 import { HomeLink } from './Handheld';
+import { ModeMenu } from './ModeMenu';
+import { StoryMode } from './story/StoryMode';
 import { TeamSelect } from './TeamSelect';
 
 type Stage =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
+  /** Story or battle. Skipped for a game with no story yet. */
+  | { kind: 'menu' }
+  | { kind: 'story' }
   | { kind: 'select' }
   | { kind: 'battle'; team: string[]; foes: string[]; difficulty: Difficulty; seed: number };
 
@@ -27,7 +32,7 @@ export function Game({ gameId }: { gameId: string }) {
         if (!live) return;
         if (result.kind === 'ok') {
           setPack(result.pack);
-          setStage({ kind: 'select' });
+          setStage(firstStage(result.pack));
         } else if (result.kind === 'missing') {
           setStage({ kind: 'error', message: 'We couldn’t find that game. Check the link.' });
         } else {
@@ -55,10 +60,32 @@ export function Game({ gameId }: { gameId: string }) {
       </Centered>
     );
   }
-  if (stage.kind === 'select') {
+  if (stage.kind === 'menu' && pack.story) {
+    return (
+      <ModeMenu
+        gameId={gameId}
+        pack={pack}
+        story={pack.story}
+        onStory={() => setStage({ kind: 'story' })}
+        onBattle={() => setStage({ kind: 'select' })}
+      />
+    );
+  }
+  if (stage.kind === 'story' && pack.story) {
+    return (
+      <StoryMode
+        gameId={gameId}
+        pack={pack}
+        story={pack.story}
+        onExit={() => setStage({ kind: 'menu' })}
+      />
+    );
+  }
+  if (stage.kind !== 'battle') {
     return (
       <TeamSelect
         pack={pack}
+        onBack={pack.story ? () => setStage({ kind: 'menu' }) : undefined}
         onStart={(team, difficulty) => {
           const seed = Math.floor(Math.random() * 2 ** 31);
           setStage({ kind: 'battle', team, foes: pickFoes(pack, team, seed), difficulty, seed });
@@ -78,6 +105,12 @@ export function Game({ gameId }: { gameId: string }) {
       onExit={() => setStage({ kind: 'select' })}
     />
   );
+}
+
+/** A link can go straight to one mode with #story or #battle. */
+function firstStage(pack: Pack): Stage {
+  if (!pack.story || window.location.hash === '#battle') return { kind: 'select' };
+  return { kind: window.location.hash === '#story' ? 'story' : 'menu' };
 }
 
 function Centered({ children }: { children: React.ReactNode }) {

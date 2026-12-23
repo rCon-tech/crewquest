@@ -7,6 +7,7 @@ export const TITLE_MAX = 40;
 export const GROUP_MAX = 40;
 export const FRIEND_NAME_MAX = 30;
 export const ANSWER_MAX = 300;
+export const STORY_NOTES_MAX = 1500;
 export const OFF_LIMITS_MAX = 10;
 export const OFF_LIMIT_LENGTH = 80;
 
@@ -97,4 +98,12 @@ export function readFriend(form: FormData): Checked<FriendInput> {
     return fail('To be drawn without a photo, fill in the question about how they look.');
   }
   return { ok: true, value: { displayName, profile, offLimits, drawnOnly } };
+}
+
+/** What the organiser wants in the story. Fine to leave empty. */
+export function readStoryNotes(form: FormData): Checked<string> {
+  const notes = field(form, 'notes');
+  return notes.length > STORY_NOTES_MAX
+    ? fail(`Keep it to ${STORY_NOTES_MAX} characters.`)
+    : { ok: true, value: notes };
 }

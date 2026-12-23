@@ -2,7 +2,8 @@ import type { Side } from '@crewquest/engine';
 import { CLOSE_UP_MS, FLIGHT_MS, type Cue, type View } from '@/lib/playback';
 import { burstColours, drawBurst, drawCast, drawConfetti, drawDust, drawFlames, drawFlight, drawHeal, drawRest, drawSpeedLines, drawStat, drawStatus } from './effects'; // prettier-ignore
 import { canvas, clamp, disc, easeIn, easeOut, lerp, mix, overshoot, part, rect, STAGE_H, STAGE_W, type Ctx, type Point } from './pixels'; // prettier-ignore
-import { paintScene, type Scene, type SceneId } from './scenes';
+import { paintScene, type SceneId } from './scenes';
+import type { Scene } from './set';
 import type { Figure } from './sprites';
 
 /**

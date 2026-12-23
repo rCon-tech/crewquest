@@ -6,7 +6,7 @@ import type { Seen } from './looks';
 
 /** The one big creative step: Claude turns the friends into a cast of characters. */
 
-const TONES: Record<Game['tone'], string> = {
+export const TONES: Record<Game['tone'], string> = {
   gentle: 'Gentle: warm and kind. Celebrate each person. Safe to play with the in-laws.',
   cheeky: 'Cheeky: affectionate teasing, like a good night out with people who love each other.',
   roast:

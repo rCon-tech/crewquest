@@ -66,6 +66,13 @@ averaged, and the same-type bonus applies if either has the combo's type.
 Nine personality types: Smarts, Muscle, Chaos, Chill, Charm, Hype, Swagger, Grind and Flair. Each
 is strong against 3, resisted by 3, weak to 3 and resists 3 (`packages/pack-schema/src/types.ts`).
 
+## Story mode
+
+The same rules, with levels. Your crew goes from level 20 at the first stop to 50 at the last, and
+every stat goes up in step, so early battles are short. The other side is a little below your level,
+or above it when they're outnumbered. Saying the right thing to a boss starts them Flustered. Every
+loss in a row takes 9% off their level. Before the last stop you become your glow-up, worth 4 levels.
+
 ## Balance gate
 
 `balanceReport` plays thousands of random 3v3 CPU battles from a cast. A cast passes when no type

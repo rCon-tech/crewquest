@@ -19,8 +19,10 @@ export function SidePanel({ state, view, side }: { state: BattleState; view: Vie
     >
       <div className="gb-hud w-full px-1.5 pt-0.5 pb-1.5">
         <div className={`flex items-center gap-1 ${flip ? 'flex-row-reverse' : ''}`}>
-          <p className="min-w-0 flex-1 truncate text-base leading-tight">
-            <span className={flip ? 'float-right' : ''}>{member.friend}</span>
+          <p
+            className={`min-w-0 flex-1 ${flip ? 'text-right' : ''} ${member.friend.length > 10 ? 'line-clamp-2 text-[1.1rem] leading-[0.8]' : 'truncate text-base leading-tight'}`}
+          >
+            {member.friend}
           </p>
           {member.types.map((t) => (
             <span

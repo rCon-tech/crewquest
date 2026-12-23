@@ -13,6 +13,10 @@ const LIGHT: Record<SceneId, string> = {
   club: '#c04cff',
   street: '#4a8cff',
   festival: '#ffe9a8',
+  pub: '#ffb45c',
+  flat: '#ffc890',
+  beach: '#fff0c0',
+  campsite: '#ff9a4c',
 };
 
 export const sceneFor = (seed: number): SceneId => SCENES[Math.abs(seed) % SCENES.length];

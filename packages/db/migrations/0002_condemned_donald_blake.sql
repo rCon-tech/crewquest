@@ -1,0 +1,1 @@
+ALTER TABLE "generation_runs" ADD COLUMN "kind" text DEFAULT 'game' NOT NULL;

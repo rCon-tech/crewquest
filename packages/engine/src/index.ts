@@ -6,3 +6,4 @@ export * from './cpu';
 export * from './simulate';
 export * from './balance';
 export * from './tune';
+export * from './story';

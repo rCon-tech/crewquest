@@ -1,6 +1,8 @@
 /** What a run is doing, in the organiser's words, from the name of its latest step. */
 export function progressText(step: string | null): string {
   if (step?.startsWith('look:')) return 'Looking at your photos…';
+  if (step === 'story:plan') return 'Working out what happens…';
+  if (step?.startsWith('story:stop')) return 'Writing each stop of the night…';
   switch (step) {
     case 'write':
       return 'Writing your characters…';

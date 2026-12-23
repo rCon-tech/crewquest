@@ -17,7 +17,9 @@ import {
   ownPhoto,
   removeFriend,
   reopenGame,
+  saveStoryNotes,
   startRun,
+  startStoryRun,
   updateFriend,
   updateGame,
 } from '@crewquest/db';
@@ -25,13 +27,14 @@ import { CAST_MAX } from '@crewquest/pack-schema';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
-import { monthLimitUsd, RUN_LIMIT_USD } from './make/cost';
+import { monthLimitUsd, RUN_LIMIT_USD, STORY_LIMIT_USD } from './make/cost';
 import { makeGame } from './make/run';
+import { makeStory } from './make/story';
 import { requireOrganiser, requireReviewer, signedInOrganiser } from './organiser';
 import { hasPhotoChecks } from './photo-check';
 import { deleteSprites } from './photo-store';
 import { deletePhotos, deleteRejectedFile, photosReady, recheckPhoto, takePhoto } from './photos';
-import { readFriend, readGame } from './studio-input';
+import { readFriend, readGame, readStoryNotes } from './studio-input';
 
 /**
  * The studio's server actions. Anyone can post to an action, so each one identifies the
@@ -108,6 +111,36 @@ export async function makeGameAction(gameId: string): Promise<FormState> {
     };
   }
   after(() => makeGame(db(), organiser.id, gameId, run.runId, startedAt));
+  return saved(gameId);
+}
+
+/** Starts writing a live game's story. Nothing about the game changes until the story is ready. */
+export async function makeStoryAction(
+  gameId: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const startedAt = Date.now();
+  const organiser = await requireOrganiser();
+  if (!hasPhotoChecks()) return { error: 'The site is missing ANTHROPIC_API_KEY.' };
+  const notes = readStoryNotes(form);
+  if (!notes.ok) return { error: notes.error };
+  const found = await gameWithFriends(db(), organiser.id, gameId);
+  if (found?.game.status !== 'ready') return { error: LOCKED };
+  await saveStoryNotes(db(), gameId, notes.value);
+  const run = await startStoryRun(db(), organiser.id, gameId, {
+    runUsd: STORY_LIMIT_USD,
+    monthUsd: monthLimitUsd(),
+  });
+  if (!run.ok) {
+    return {
+      error:
+        run.why === 'monthly_limit'
+          ? 'This month’s spending limit doesn’t leave room for a story.'
+          : 'A story is already being written for this game. Refresh the page to see it.',
+    };
+  }
+  after(() => makeStory(db(), organiser.id, gameId, run.runId, startedAt));
   return saved(gameId);
 }
 

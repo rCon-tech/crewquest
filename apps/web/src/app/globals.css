@@ -383,6 +383,27 @@
       0 9px #181430;
   }
 
+  /* An ego: its friend's photo, turned up too far, with a glow round it. */
+  .gb-ego {
+    filter: saturate(1.5) contrast(1.12) drop-shadow(0 0 2px #ff5cf0) drop-shadow(0 0 7px #c03cff);
+  }
+
+  .gb-glow-up {
+    filter: brightness(1.08) drop-shadow(0 0 3px #ffd848) drop-shadow(0 0 14px #ffb020);
+  }
+
+  .gb-stamp {
+    transform: rotate(-12deg);
+  }
+
+  .gb-shine {
+    filter: drop-shadow(0 0 4px #ffe88a);
+  }
+
+  .gb-speaker {
+    transition: filter 0.2s;
+  }
+
   .gb-cursor.gb-more {
     transform: rotate(90deg);
   }
@@ -399,6 +420,33 @@
     .gb-arrive {
       transform-origin: 50% 100%;
       animation: gb-arrive 0.4s;
+    }
+
+    .gb-speaker {
+      animation: gb-walk-on 0.32s cubic-bezier(0.2, 1.4, 0.5, 1);
+    }
+
+    .gb-talking > * {
+      transform-origin: 50% 100%;
+      animation: gb-talk 0.42s 2;
+    }
+
+    .gb-breathe {
+      transform-origin: 50% 100%;
+      animation: gb-breathe 2.6s ease-in-out infinite;
+    }
+
+    .gb-waddle {
+      transform-origin: 50% 100%;
+      animation: gb-waddle 0.28s linear infinite;
+    }
+
+    .gb-shine {
+      animation: gb-shine 1.4s ease-in-out infinite;
+    }
+
+    .gb-stamp {
+      animation: gb-stamp 0.5s cubic-bezier(0.3, 0, 0.6, 1);
     }
 
     .gb-combo {
@@ -443,5 +491,57 @@
   }
   60% {
     transform: translateX(3%) rotate(4deg);
+  }
+}
+
+@keyframes gb-walk-on {
+  from {
+    transform: translateX(var(--from)) rotate(6deg);
+  }
+}
+
+/* These use the separate rotate and translate properties, so a figure facing left stays that way. */
+@keyframes gb-talk {
+  25% {
+    rotate: -1.5deg;
+    translate: 0 -1.5%;
+  }
+  75% {
+    rotate: 1.5deg;
+  }
+}
+
+@keyframes gb-breathe {
+  50% {
+    scale: 1 1.018;
+  }
+}
+
+@keyframes gb-waddle {
+  25% {
+    rotate: -7deg;
+    translate: 0 -4%;
+  }
+  75% {
+    rotate: 7deg;
+    translate: 0 -4%;
+  }
+}
+
+@keyframes gb-shine {
+  50% {
+    translate: 0 -8%;
+    filter: drop-shadow(0 0 8px #fff2a8);
+  }
+}
+
+@keyframes gb-stamp {
+  from {
+    transform: rotate(20deg) scale(5);
+    opacity: 0;
+  }
+  60% {
+    transform: rotate(-12deg) scale(0.85);
+    opacity: 1;
   }
 }

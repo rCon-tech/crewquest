@@ -454,5 +454,840 @@
       "power": 100,
       "cost": 4
     }
-  ]
+  ],
+  "story": {
+    "id": "demo-night-1",
+    "title": "The Night Our Egos Got Out",
+    "hook": "One photo booth, eight loose egos and a night that somebody has planned. Get your friends back before it’s over.",
+    "companion": "priya",
+    "opening": [
+      {
+        "who": null,
+        "text": "Seven o’clock, Thursday. Same pub, same table, same sticky menu."
+      },
+      {
+        "who": null,
+        "text": "There’s a photo booth in the corner. It wasn’t there last week."
+      },
+      {
+        "who": "priya",
+        "text": "It isn’t on the itinerary. I don’t like things that aren’t on the itinerary."
+      },
+      {
+        "who": null,
+        "text": "Everyone squeezes in anyway. Flash. Flash. Flash. Then the curtain swings back, and the seats are empty."
+      },
+      {
+        "who": null,
+        "text": "The photo strip drops out, still wet. Eight faces on it. Every one of them winks at you."
+      },
+      {
+        "who": "priya",
+        "text": "Those aren’t photos. Those are everyone’s egos. And they’ve just walked out in everyone’s shoes."
+      },
+      {
+        "who": null,
+        "text": "Your own ego gets one good tug at you, trips on the curtain and legs it into the night."
+      },
+      {
+        "who": "priya",
+        "text": "Mine tried that too. I told it I was fully booked until March."
+      },
+      {
+        "who": null,
+        "text": "On the back of the strip, in tidy handwriting: FIVE STOPS. HOME BY TEN."
+      },
+      {
+        "who": "priya",
+        "text": "Ten? Who on earth goes home at ten?"
+      }
+    ],
+    "stops": [
+      {
+        "name": "The Crooked Oar",
+        "scene": "pub",
+        "arrive": [
+          {
+            "who": null,
+            "text": "The back bar has a velvet rope across it now. Behind the rope, somebody is swirling a glass at nobody."
+          },
+          {
+            "who": "tom",
+            "text": "Mm. Notes of oak. Notes of leather. Notes of me."
+          },
+          {
+            "who": "priya",
+            "text": "Tom’s ego has been out for four minutes and it’s already got a special voice."
+          },
+          {
+            "who": "priya",
+            "text": "Have a look round first. Every ego has one thing it can’t bear anybody mentioning. Find it."
+          }
+        ],
+        "things": [
+          {
+            "icon": "bottle",
+            "name": "The ’82 reserve",
+            "lines": [
+              {
+                "who": null,
+                "text": "The label says 1982. In biro."
+              },
+              {
+                "who": null,
+                "text": "There’s another label underneath. It says £6.49, and it says screw top."
+              }
+            ],
+            "clue": true
+          },
+          {
+            "icon": "coat",
+            "name": "A very good coat",
+            "lines": [
+              {
+                "who": null,
+                "text": "The coat has its own chair. The chair has its own drink."
+              },
+              {
+                "who": "priya",
+                "text": "Don’t touch it. Tom would know. Tom always knows."
+              }
+            ],
+            "clue": false
+          },
+          {
+            "icon": "book",
+            "name": "The wine list",
+            "lines": [
+              {
+                "who": null,
+                "text": "Forty pages, with marks out of ten in the margins. On the last page the ego has marked itself. Eleven."
+              }
+            ],
+            "clue": false
+          }
+        ],
+        "lookouts": [],
+        "boss": {
+          "friend": "tom",
+          "entrance": [
+            {
+              "who": "tom",
+              "text": "Ah. Guests. I’d shake hands, but I’ve only just moisturised."
+            },
+            {
+              "who": "priya",
+              "text": "We’d like Tom back, please. The table’s booked for eight."
+            },
+            {
+              "who": "tom",
+              "text": "Tom has friends. I have an audience. Do keep up."
+            }
+          ],
+          "dare": "Try the ’82. Take your time. Most people weep.",
+          "replies": [
+            {
+              "text": "I’m getting plums. And a hint of plum.",
+              "answer": "Plums! Finally, somebody with a tongue. No, you still can’t sit down.",
+              "works": false
+            },
+            {
+              "text": "Lovely. Is that a screw top?",
+              "answer": "It’s a modern closure. Serious wines have them now! Stop smiling. Stop it.",
+              "works": true
+            },
+            {
+              "text": "I’d rather have a lager.",
+              "answer": "I’m going to pretend that was a cough.",
+              "works": false
+            }
+          ],
+          "beaten": [
+            {
+              "who": null,
+              "text": "The ego goes off like a cork. Tom is left standing there, holding a glass of something pink."
+            },
+            {
+              "who": "tom",
+              "text": "Did I say “notes of me”? Out loud? With people in?"
+            },
+            {
+              "who": "priya",
+              "text": "The whole pub heard. It’s in the shared doc."
+            },
+            {
+              "who": "tom",
+              "text": "Then I’m coming with you. And nobody else ever hears about the screw top."
+            },
+            {
+              "who": null,
+              "text": "There’s a feather on the bar. Small, white and very, very soft."
+            }
+          ]
+        },
+        "stamp": {
+          "icon": "bottle",
+          "name": "Properly Decanted"
+        }
+      },
+      {
+        "name": "The Long Queue",
+        "scene": "street",
+        "arrive": [
+          {
+            "who": null,
+            "text": "Eight o’clock, and it’s raining. The queue for Club Catastrophe goes round the corner, past the chip shop and back to itself."
+          },
+          {
+            "who": "tom",
+            "text": "It’s a circle. We have joined a circle."
+          },
+          {
+            "who": "sam",
+            "text": "Evening, gorgeous people! Are you on the list? You’re not on the list. Love the shoes, though."
+          },
+          {
+            "who": "priya",
+            "text": "Sam’s on first-name terms with every bouncer in town. Sam’s ego thinks it is every bouncer in town."
+          }
+        ],
+        "things": [
+          {
+            "icon": "sign",
+            "name": "The guest list",
+            "lines": [
+              {
+                "who": null,
+                "text": "It’s one name long. The name is Sam. It’s been underlined, and then kissed."
+              }
+            ],
+            "clue": false
+          },
+          {
+            "icon": "phone",
+            "name": "A buzzing phone",
+            "lines": [
+              {
+                "who": null,
+                "text": "It’s Sam’s. Thirty messages to the real bouncer. “Hi mate, it’s Sam!” “Sam from before!” “Sam with the hair!”"
+              },
+              {
+                "who": null,
+                "text": "All thirty have been read. None of them has an answer."
+              }
+            ],
+            "clue": true
+          },
+          {
+            "icon": "food",
+            "name": "Abandoned chips",
+            "lines": [
+              {
+                "who": null,
+                "text": "Still warm. They’ve been in this queue so long that somebody is holding their place."
+              }
+            ],
+            "clue": false
+          }
+        ],
+        "lookouts": [
+          {
+            "friend": "marcus",
+            "challenge": [
+              {
+                "who": "marcus",
+                "text": "HALT! Nobody gets past the arms!"
+              },
+              {
+                "who": "tom",
+                "text": "Marcus, put the lamp post down."
+              },
+              {
+                "who": "marcus",
+                "text": "It’s not a lamp post. It’s LEG DAY."
+              }
+            ],
+            "beaten": [
+              {
+                "who": null,
+                "text": "The ego drops. A moment later, very gently, so does the lamp post."
+              },
+              {
+                "who": "marcus",
+                "text": "Ow. Why does everything hurt? Did I win something?"
+              },
+              {
+                "who": "marcus",
+                "text": "Never mind. Does anyone need carrying? I feel like I owe people a carry."
+              }
+            ]
+          }
+        ],
+        "boss": {
+          "friend": "sam",
+          "entrance": [
+            {
+              "who": "sam",
+              "text": "You got past the arms? I love that for you. Truly."
+            },
+            {
+              "who": "sam",
+              "text": "But this is my door, beautiful. This whole street is my door."
+            },
+            {
+              "who": "priya",
+              "text": "It’s a chip shop’s door. Give us Sam back."
+            }
+          ],
+          "dare": "Every bouncer in this city adores me. Go on, ask one!",
+          "replies": [
+            {
+              "text": "What if we say please?",
+              "answer": "Adorable. I’m telling everyone about you. Back of the queue.",
+              "works": false
+            },
+            {
+              "text": "You’ve got something in your teeth.",
+              "answer": "That’s charm, darling. It gets everywhere.",
+              "works": false
+            },
+            {
+              "text": "We did. He left you on read.",
+              "answer": "He’s BUSY! He’s got a lot of doors! Thirty is a normal number of messages!",
+              "works": true
+            }
+          ],
+          "beaten": [
+            {
+              "who": null,
+              "text": "The ego blows one last kiss and goes out like a match. The queue blinks, looks at itself, and goes home."
+            },
+            {
+              "who": "sam",
+              "text": "Oh no. Did I call a stranger beautiful?"
+            },
+            {
+              "who": "marcus",
+              "text": "You called a bollard beautiful."
+            },
+            {
+              "who": "sam",
+              "text": "In fairness, look at it. Come on, I can get us in. I’ll just ask nicely."
+            },
+            {
+              "who": "sam",
+              "text": "Here’s a funny thing, though. One of our lot came by ten minutes ago. Wanted to know what time it shuts."
+            }
+          ]
+        },
+        "stamp": {
+          "icon": "ticket",
+          "name": "On the List"
+        }
+      },
+      {
+        "name": "Club Catastrophe",
+        "scene": "club",
+        "arrive": [
+          {
+            "who": null,
+            "text": "Nearly nine. Inside, it’s raining glitter. It isn’t falling from anything. It’s just the weather in here now."
+          },
+          {
+            "who": "niamh",
+            "text": "FIVE, SIX, SEVEN, EIGHT! Nobody goes home until everybody’s been a STARFISH!"
+          },
+          {
+            "who": "marcus",
+            "text": "I’d make a really good starfish."
+          },
+          {
+            "who": "sam",
+            "text": "Some of these people have been dancing for an hour. Look at their little faces."
+          }
+        ],
+        "things": [
+          {
+            "icon": "box",
+            "name": "Something behind a speaker",
+            "lines": [
+              {
+                "who": null,
+                "text": "It’s a hoover. A big one. The sort that means business."
+              },
+              {
+                "who": null,
+                "text": "There’s a note on it from the cleaners. “Do NOT let Niamh see this.”"
+              }
+            ],
+            "clue": true
+          },
+          {
+            "icon": "shoe",
+            "name": "One silver shoe",
+            "lines": [
+              {
+                "who": null,
+                "text": "Left foot. There’s no sign of the right one."
+              },
+              {
+                "who": "priya",
+                "text": "That’s Jo’s. Jo sheds a shoe every time. So Jo’s ego has been through here, and it went up."
+              }
+            ],
+            "clue": false
+          },
+          {
+            "icon": "speaker",
+            "name": "The big speaker",
+            "lines": [
+              {
+                "who": null,
+                "text": "It’s playing the same eight bars for the ninetieth time. The crowd still cheers, but it’s begging."
+              }
+            ],
+            "clue": false
+          }
+        ],
+        "lookouts": [
+          {
+            "friend": "ade",
+            "challenge": [
+              {
+                "who": "ade",
+                "text": "Sleep? SLEEP? I’ve had eleven coffees and I can hear colours!"
+              },
+              {
+                "who": "ade",
+                "text": "I’m on the bar, I’m on the door, I’m on the coats, and at midnight I’m a baker!"
+              },
+              {
+                "who": "sam",
+                "text": "Ade, mate. When did you last blink?"
+              }
+            ],
+            "beaten": [
+              {
+                "who": null,
+                "text": "The ego finally blinks. That’s all it takes."
+              },
+              {
+                "who": "ade",
+                "text": "Oh, that’s better. What day is it? No, don’t tell me."
+              },
+              {
+                "who": "ade",
+                "text": "Something’s not right tonight. I saw somebody yawn. A big, happy yawn. At nine o’clock!"
+              }
+            ]
+          }
+        ],
+        "boss": {
+          "friend": "niamh",
+          "entrance": [
+            {
+              "who": "niamh",
+              "text": "NEW DANCERS! You’re in the back row! You’re ALL in the back row! I’m the front row!"
+            },
+            {
+              "who": "ade",
+              "text": "Niamh, love, these people need a sit down."
+            },
+            {
+              "who": "niamh",
+              "text": "Sitting is just dancing that’s GIVEN UP!"
+            }
+          ],
+          "dare": "This floor sparkles because I sparkle! What could possibly stop me?",
+          "replies": [
+            {
+              "text": "We found the hoover.",
+              "answer": "You wouldn’t. That’s three years of glitter. That’s not a mess, that’s an ARCHIVE!",
+              "works": true
+            },
+            {
+              "text": "My feet hurt.",
+              "answer": "That’s the glitter getting in! It means it’s WORKING!",
+              "works": false
+            },
+            {
+              "text": "Do you take requests?",
+              "answer": "Yes! I request that you MOVE!",
+              "works": false
+            }
+          ],
+          "beaten": [
+            {
+              "who": null,
+              "text": "The music stops. The whole dance floor sits down at once and says “ooh”."
+            },
+            {
+              "who": "niamh",
+              "text": "There’s glitter in my ear. There’s glitter in both my ears. I can hear it."
+            },
+            {
+              "who": "niamh",
+              "text": "That was the best worst night of my life. Where next? I’m not going home yet."
+            },
+            {
+              "who": "priya",
+              "text": "Somebody wants us to. Look at the strip. Home by ten."
+            },
+            {
+              "who": "sam",
+              "text": "Nobody we know has ever wanted to be home by ten."
+            }
+          ]
+        },
+        "stamp": {
+          "icon": "speaker",
+          "name": "Full Starfish"
+        }
+      },
+      {
+        "name": "The Last Bar Up",
+        "scene": "rooftop",
+        "arrive": [
+          {
+            "who": null,
+            "text": "Half past nine. A fire escape, six floors, and a shoe on every landing."
+          },
+          {
+            "who": "niamh",
+            "text": "That’s six shoes. How many feet has this ego got?"
+          },
+          {
+            "who": "jo",
+            "text": "HEAR ME OUT! One more bar! But we go ACROSS the roofs! In a BATH!"
+          },
+          {
+            "who": "ade",
+            "text": "Right. Whatever it says next, nobody say yes."
+          }
+        ],
+        "things": [
+          {
+            "icon": "letter",
+            "name": "A napkin",
+            "lines": [
+              {
+                "who": null,
+                "text": "A list, in eyeliner. “One more bar. One more bar. One more bar.” It goes on over the page."
+              }
+            ],
+            "clue": false
+          },
+          {
+            "icon": "umbrella",
+            "name": "A cocktail umbrella",
+            "lines": [
+              {
+                "who": null,
+                "text": "Full size. There’s a cocktail under it, and the cocktail has got an umbrella too. That one’s normal."
+              }
+            ],
+            "clue": false
+          },
+          {
+            "icon": "book",
+            "name": "The Big Plan",
+            "lines": [
+              {
+                "who": null,
+                "text": "It’s a flip chart. Page one says HEAR ME OUT, in red, underlined four times."
+              },
+              {
+                "who": null,
+                "text": "Page two is blank. So are all the others."
+              }
+            ],
+            "clue": true
+          }
+        ],
+        "lookouts": [],
+        "boss": {
+          "friend": "jo",
+          "entrance": [
+            {
+              "who": "jo",
+              "text": "You lot! Perfect! I need a bath, a rope and somebody who isn’t scared of geese!"
+            },
+            {
+              "who": "tom",
+              "text": "We’ve got a scarf."
+            },
+            {
+              "who": "jo",
+              "text": "THE SCARF WORKS! THIS IS WHY I LOVE THE SCARF!"
+            }
+          ],
+          "dare": "It’s the best plan anyone’s ever had! Don’t you want to know what it is?",
+          "replies": [
+            {
+              "text": "No. No. Absolutely not.",
+              "answer": "That’s EXACTLY what the geese said!",
+              "works": false
+            },
+            {
+              "text": "Is any of it legal?",
+              "answer": "None of it’s ILLEGAL. I asked a man. He might have been a goose.",
+              "works": false
+            },
+            {
+              "text": "Go on, then. We’re listening.",
+              "answer": "You’re... what? Nobody’s ever... right. Yes. So. The plan. The plan is... give me a second.",
+              "works": true
+            }
+          ],
+          "beaten": [
+            {
+              "who": null,
+              "text": "The ego runs out of sentence and falls over. Jo sits up where it was, in one shoe."
+            },
+            {
+              "who": "jo",
+              "text": "Hello. I’m freezing. Why does my hand say “goose” on it?"
+            },
+            {
+              "who": "jo",
+              "text": "Listen, I saw who put that photo booth in. It came up those stairs and it wasn’t even out of breath. It just took its time."
+            },
+            {
+              "who": "jo",
+              "text": "And it was wearing a duvet."
+            },
+            {
+              "who": null,
+              "text": "Nobody wants to say it. The one person who’s never been on time for anything has been ten minutes ahead of you all night."
+            },
+            {
+              "who": "priya",
+              "text": "Dev."
+            }
+          ]
+        },
+        "stamp": {
+          "icon": "shoe",
+          "name": "Heard Out"
+        }
+      },
+      {
+        "name": "Dev’s Flat",
+        "scene": "flat",
+        "arrive": [
+          {
+            "who": null,
+            "text": "Eight minutes to ten. The door’s open. Inside it’s dim and warm, and it smells of clean washing."
+          },
+          {
+            "who": "dev",
+            "text": "Oh, you made it. Lovely. Shoes off. The kettle’s just boiled."
+          },
+          {
+            "who": "marcus",
+            "text": "That’s a really good sofa. I’m only going to test the sofa."
+          },
+          {
+            "who": "priya",
+            "text": "NOBODY SITS DOWN! That’s how it gets you!"
+          }
+        ],
+        "things": [
+          {
+            "icon": "cup",
+            "name": "A row of mugs",
+            "lines": [
+              {
+                "who": null,
+                "text": "Cocoa, one each, with names on. It’s exactly the right temperature. That’s the worst part."
+              }
+            ],
+            "clue": false
+          },
+          {
+            "icon": "clock",
+            "name": "An alarm clock",
+            "lines": [
+              {
+                "who": null,
+                "text": "It’s set for ten. Behind it there’s a chart of the whole night, timed to the minute and coloured in."
+              },
+              {
+                "who": "priya",
+                "text": "That’s beautiful work. I hate how beautiful that is. Dev’s never made a schedule in their life."
+              }
+            ],
+            "clue": true
+          },
+          {
+            "icon": "letter",
+            "name": "A note for everyone",
+            "lines": [
+              {
+                "who": null,
+                "text": "“Dear all. You never stop, so I’ve stopped it for you. Sleep tight.”"
+              },
+              {
+                "who": "sam",
+                "text": "That’s quite sweet. It’s sweet, and it’s completely unhinged."
+              }
+            ],
+            "clue": false
+          }
+        ],
+        "lookouts": [],
+        "boss": {
+          "friend": "dev",
+          "entrance": [
+            {
+              "who": "dev",
+              "text": "Every Thursday it’s the same. Somebody plans, somebody shouts, somebody loses a shoe."
+            },
+            {
+              "who": "jo",
+              "text": "I’m right here."
+            },
+            {
+              "who": "dev",
+              "text": "So I let the egos out. I thought they’d wear everybody down by ten, and then we could all have one early night."
+            },
+            {
+              "who": "niamh",
+              "text": "You did all this for an EARLY NIGHT?"
+            },
+            {
+              "who": "dev",
+              "text": "It was going ever so well."
+            }
+          ],
+          "dare": "Look at me. Nothing hurries me. Nothing ever has. Why not have a lie down?",
+          "replies": [
+            {
+              "text": "That does sound quite nice.",
+              "answer": "There we are. There’s a cushion behind you. Mind Marcus.",
+              "works": false
+            },
+            {
+              "text": "You made a schedule. You’re stressed.",
+              "answer": "I’m not stressed. I’m on... it’s nine fifty-FOUR? You’re making me LATE!",
+              "works": true
+            },
+            {
+              "text": "It’s not even ten o’clock!",
+              "answer": "And think how smug you’ll be at seven in the morning.",
+              "works": false
+            }
+          ],
+          "beaten": [
+            {
+              "who": null,
+              "text": "The alarm goes off. The ego yawns, stretches, and folds itself up like a blanket."
+            },
+            {
+              "who": "dev",
+              "text": "Sorry I’m late, everyone. Have I missed anything?"
+            },
+            {
+              "who": "priya",
+              "text": "You were early, Dev. For the first time in your life, you were early."
+            },
+            {
+              "who": "dev",
+              "text": "Oh. I didn’t like it."
+            }
+          ]
+        },
+        "stamp": {
+          "icon": "clock",
+          "name": "Not Home by Ten"
+        }
+      }
+    ],
+    "glowUp": [
+      {
+        "who": null,
+        "text": "The photo strip goes warm in your pocket. There’s a new picture on it."
+      },
+      {
+        "who": null,
+        "text": "It’s you. It isn’t your ego. It’s you on the best night you ever had, just as somebody said something daft."
+      },
+      {
+        "who": "priya",
+        "text": "Well, go on. I’m putting it on the itinerary."
+      },
+      {
+        "who": null,
+        "text": "You put it on like a coat. It fits. It always did."
+      }
+    ],
+    "ending": [
+      {
+        "who": null,
+        "text": "Ten o’clock. Everybody’s on Dev’s sofa, which was built for three."
+      },
+      {
+        "who": "tom",
+        "text": "I’d like it noted that my ego had the best coat."
+      },
+      {
+        "who": "marcus",
+        "text": "Mine lifted a lamp post."
+      },
+      {
+        "who": "jo",
+        "text": "Hear me out."
+      },
+      {
+        "who": null,
+        "text": "Nobody breathes."
+      },
+      {
+        "who": "jo",
+        "text": "One more bar?"
+      },
+      {
+        "who": null,
+        "text": "You look at the photo strip. Every face on it is back to normal, except yours. Yours winks."
+      },
+      {
+        "who": "priya",
+        "text": "I’ve already booked it."
+      }
+    ],
+    "epilogue": [
+      {
+        "friend": "priya",
+        "text": "Has added “loose egos” to the shared doc, under Risks. It’s got its own colour."
+      },
+      {
+        "friend": "dev",
+        "text": "Got to the next bar forty minutes after everybody else. All is well."
+      },
+      {
+        "friend": "marcus",
+        "text": "Put the lamp post back. Straightened three others on the way."
+      },
+      {
+        "friend": "jo",
+        "text": "Has found seven shoes so far. No two of them match."
+      },
+      {
+        "friend": "sam",
+        "text": "Got an answer from the bouncer. It’s a thumbs up. It’s been framed."
+      },
+      {
+        "friend": "niamh",
+        "text": "Still finding glitter. Isn’t looking for a way to stop finding glitter."
+      },
+      {
+        "friend": "tom",
+        "text": "Brought wine next Thursday. In a box. Everybody loved it."
+      },
+      {
+        "friend": "ade",
+        "text": "Had a nap. It was nine minutes long and it changed everything."
+      }
+    ]
+  }
 }

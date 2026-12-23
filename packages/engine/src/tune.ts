@@ -69,24 +69,29 @@ function tryOut(pack: Pack, seed: number, battles = QUICK_BATTLES): BalanceRepor
 const unevenness = (report: BalanceReport) =>
   Math.max(...Object.values(report.members).map((m) => Math.abs(m.rate - 0.5)));
 
+const heals = (id: string) => LIBRARY_BY_ID.get(id)!.effects.some((e) => e.kind === 'heal');
+
 /** Swaps the healing move of whoever has the most Stamina to heal for an attack. */
 function dropHeal(pack: Pack): boolean {
-  const heals = (id: string) => LIBRARY_BY_ID.get(id)!.effects.some((e) => e.kind === 'heal');
   const [healer] = pack.cast
     .filter((c) => c.moves.some(heals))
     .sort((a, b) => b.base.stamina - a.base.stamina);
   if (!healer) return false;
-  const attack =
-    MOVE_LIBRARY.find(
-      (m) =>
-        m.power > 0 &&
-        m.power < 100 &&
-        m.cost > 0 &&
-        !healer.moves.includes(m.id) &&
-        healer.types.some((t) => t === m.type),
-    ) ?? MOVE_LIBRARY.find((m) => m.power > 0 && m.power < 100 && !healer.moves.includes(m.id))!;
-  healer.moves = healer.moves.map((id) => (heals(id) ? attack.id : id));
+  healer.moves = withoutHeals(healer).moves;
   return true;
+}
+
+/** The same character with an attack of their own type in place of each healing library move. */
+export function withoutHeals(member: CastMember): CastMember {
+  const moves = [...member.moves];
+  moves.forEach((id, i) => {
+    if (!heals(id)) return;
+    const spare = MOVE_LIBRARY.filter((m) => m.power > 0 && m.power < 100 && !moves.includes(m.id));
+    moves[i] = (
+      spare.find((m) => m.cost > 0 && member.types.some((t) => t === m.type)) ?? spare[0]
+    ).id;
+  });
+  return { ...member, moves };
 }
 
 /** Tries a few different library moves on whoever is furthest from even, and keeps the best. */

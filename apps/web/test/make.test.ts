@@ -6,6 +6,7 @@ import {
   latestRun,
   publishedPack,
   startRun,
+  startStoryRun,
 } from '@crewquest/db';
 import { memoryDb } from '@crewquest/db/test/memory';
 import { buildRuleset, balanceReport } from '@crewquest/engine';
@@ -16,8 +17,17 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { movesFrom, statsFrom, tidyWritten, type Written } from '@/lib/make/assemble';
 import { plainLine, ruleProblems } from '@/lib/make/check-lines';
-import { Budget, costOf, monthLimitUsd, mostItCouldCost, RUN_LIMIT_USD } from '@/lib/make/cost';
+import {
+  Budget,
+  costOf,
+  monthLimitUsd,
+  mostItCouldCost,
+  RUN_LIMIT_USD,
+  STORY_LIMIT_USD,
+} from '@/lib/make/cost';
 import { makeGame } from '@/lib/make/run';
+import { makeStory } from '@/lib/make/story';
+import { aPlan, aStop } from './a-story';
 
 const NAMES = ['Ash', 'Bo', 'Cy', 'Di', 'Ed'];
 const TYPES = ['smarts', 'muscle', 'chaos', 'chill', 'charm'] as const;
@@ -157,15 +167,21 @@ describe('making a game', () => {
     write: () => written(),
     check: () => ({ problems: [] }),
     rewrite: () => ({ lines: [] }),
+    plan: () => aPlan(NAMES.length),
+    stop: () => aStop(),
   };
   const stepOf = (system: string) =>
     system.startsWith('You turn photos')
       ? 'look'
-      : system.startsWith('You write')
-        ? 'write'
-        : system.startsWith('You check')
-          ? 'check'
-          : 'rewrite';
+      : system.startsWith('You write story mode')
+        ? system.includes('Plan the whole story')
+          ? 'plan'
+          : 'stop'
+        : system.startsWith('You write')
+          ? 'write'
+          : system.startsWith('You check')
+            ? 'check'
+            : 'rewrite';
 
   beforeAll(async () => void (db = await memoryDb()), 60_000);
 
@@ -250,7 +266,16 @@ describe('making a game', () => {
       const { game } = (await gameWithFriends(db, o.id, gameId))!;
       return { game, run: (await latestRun(db, gameId))!.run };
     };
-    return { gameId, make };
+    const tell = async () => {
+      const run = await startStoryRun(db, o.id, gameId, {
+        runUsd: STORY_LIMIT_USD,
+        monthUsd: 1000,
+      });
+      if (!run.ok) throw new Error(run.why);
+      await makeStory(db, o.id, gameId, run.runId);
+      return (await latestRun(db, gameId, 'story'))!.run;
+    };
+    return { gameId, make, tell, organiserId: o.id };
   }
   const times = (step: string) => asked.filter((a) => a.step === step).length;
 
@@ -334,4 +359,54 @@ describe('making a game', () => {
     expect(game.status).toBe('failed');
     expect(asked).toEqual([]);
   });
+
+  it('adds a story to a live game, and writes a new one when asked again', async () => {
+    const { gameId, make, tell, organiserId } = await setUp();
+    const limits = { runUsd: STORY_LIMIT_USD, monthUsd: 1000 };
+    expect((await startStoryRun(db, organiserId, gameId, limits)).ok).toBe(false);
+    await make();
+    const run = await tell();
+    expect(run.error).toBeNull();
+    const { story } = (await publishedPack(db, gameId))!;
+    expect(story!.stops).toHaveLength(4);
+    expect(asked.find((a) => a.step === 'plan')!.body).toContain('the ex');
+    // The plan, 4 stops and a check.
+    expect(Number(run.costUsd)).toBeCloseTo(6 * 0.04);
+    await tell();
+    expect((await publishedPack(db, gameId))!.story!.id).not.toBe(story!.id);
+    expect(times('plan')).toBe(2);
+  }, 60_000);
+
+  it('leaves the game as it was when a story fails, and keeps what was finished', async () => {
+    const { gameId, make, tell } = await setUp();
+    await make();
+    const before = await publishedPack(db, gameId);
+    replies.check = () => ({ status: 529 });
+    expect((await tell()).status).toBe('failed');
+    expect(await publishedPack(db, gameId)).toEqual(before);
+    replies.check = good.check;
+    expect((await tell()).status).toBe('succeeded');
+    expect(times('plan')).toBe(1);
+    expect(times('stop')).toBe(4);
+  }, 60_000);
+
+  it('fixes a story line that breaks the rules', async () => {
+    const { gameId, make, tell } = await setUp();
+    await make();
+    replies.stop = () => aStop((s) => (s.boss.dare = 'x'.repeat(400)));
+    replies.rewrite = () => ({ lines: [{ line: 'stop1.boss.dare', text: 'A shorter boast.' }] });
+    expect((await tell()).status).toBe('succeeded');
+    const dares = (await publishedPack(db, gameId))!.story!.stops.map((s) => s.boss.dare);
+    expect(dares[0]).toBe('A shorter boast.');
+    // The others were never rewritten, so they became the plain line.
+    expect(dares[1]).toBe('Right, then. Here we go.');
+  }, 60_000);
+
+  it('writes one story at a time', async () => {
+    const { gameId, make, organiserId } = await setUp();
+    await make();
+    const limits = { runUsd: STORY_LIMIT_USD, monthUsd: 1000 };
+    expect((await startStoryRun(db, organiserId, gameId, limits)).ok).toBe(true);
+    expect((await startStoryRun(db, organiserId, gameId, limits)).ok).toBe(false);
+  }, 60_000);
 });
