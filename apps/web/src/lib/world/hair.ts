@@ -3,8 +3,7 @@ import { oval, type Lock, type Mask, type Ramp, type Sheet } from './ink';
 
 /**
  * Hair, built up lock by lock from the crown. Every place is measured across from the middle of the
- * face and down from the top of the picture, in the big portraits' units. People on the map wear the
- * same hair, squeezed on to a smaller head.
+ * face and down from the crown, for a head 45 wide and 70 tall, then squeezed to fit whoever wears it.
  */
 
 /** How to fit it on a head: where the middle and the top are, and how big it is each way. */
@@ -228,7 +227,7 @@ export class Hair {
     this.s.lock({ curve: at, root: width * 0.5, wide: width, ...more, tip }, this.ramp, this.allowed); // prettier-ignore
   }
 
-  /** A shape in the big portraits' units, fitted to this head. */
+  /** A shape in the units above, fitted to this head. */
   private at(d: string) {
     const { x, y, across, down } = this.fit;
     return (p: Path2D) => p.addPath(new Path2D(d), new DOMMatrix([across, 0, 0, down, x, y]));

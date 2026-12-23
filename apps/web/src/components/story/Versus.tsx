@@ -2,7 +2,7 @@
 
 import type { Look, Person } from '@crewquest/pack-schema';
 import { useEffect, useRef } from 'react';
-import { Bust } from './Bust';
+import { Drawn } from './Drawn';
 
 const SHOW_MS = 2100;
 
@@ -34,10 +34,10 @@ export function Versus({
           <span className="block text-3xl">{them.name}</span>
           <span className="mt-1 block text-lg leading-tight">{them.role}</span>
         </span>
-        <Bust look={them.look} className="h-[118%] w-auto" />
+        <Drawn look={them.look} className="h-[118%] w-auto" />
       </span>
       <span className="gb-from-left absolute inset-x-0 bottom-[6%] flex h-[42%] items-end bg-linear-to-l from-[#1c2c74] to-[#4c94f0]">
-        <Bust look={you} mood="smug" className="h-[118%] w-auto -scale-x-100" />
+        <Drawn look={you} mood="smug" className="h-[118%] w-auto -scale-x-100" />
         <span className="gb-outlined absolute right-3 bottom-2 text-3xl leading-none">{name}</span>
       </span>
       <span className="gb-result absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">VS</span>

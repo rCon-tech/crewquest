@@ -227,7 +227,7 @@ function brows(s: Sheet, look: Look, k: Colours, at: number[]): void {
 
 type Tuft = [curve: Lock['curve'], wide: number, more?: Partial<Lock>];
 
-/** The back of the head, or the side of it when facing left. The front is the same as in `busts.ts`. */
+/** The back of the head, or the side of it when facing left. The front is in `hair.ts`. */
 function hairBehind(s: Sheet, look: Look, k: Colours, view: 'back' | 'side'): void {
   const { ramp } = k.hair;
   const covered = look.hat !== 'none';

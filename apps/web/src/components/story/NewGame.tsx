@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { GUIDE_MAX, NAME_MAX, tidyName, type You } from '@/lib/story/play';
 import { HAIR_COLOURS, lookFor, SKIN, TOPS } from '@/lib/story/you';
 import { MessageBox } from '../MessageBox';
-import { Bust } from './Bust';
+import { Drawn } from './Drawn';
 
 const HAIR: { style: Look['hair']; label: string }[] = [
   { style: 'short', label: 'Short' },
@@ -54,8 +54,15 @@ export function NewGame({ story, onStart }: { story: Story; onStart: (you: You) 
         next();
       }}
     >
-      <div className="gb-screen gb-dream relative flex aspect-[10/8] items-end justify-center overflow-hidden">
-        <Bust look={you.look} mood="warm" className="gb-breathe h-[88%] w-auto" />
+      <div
+        className={`gb-screen gb-dream relative flex items-end justify-center overflow-hidden ${step === 'look' ? 'aspect-[10/8]' : 'h-[min(52dvh,32rem)]'}`}
+      >
+        <Drawn
+          look={you.look}
+          crop={step === 'look' ? 'half' : 'full'}
+          mood="warm"
+          className={`gb-breathe w-auto ${step === 'look' ? 'h-[97%]' : 'mb-2 h-[94%]'}`}
+        />
         {tidyName(you.name) && (
           <p className="gb-frame absolute top-2 left-2 px-2 text-lg">{tidyName(you.name)}</p>
         )}

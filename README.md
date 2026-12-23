@@ -71,8 +71,9 @@ character, run `node scripts/icons.ts` in `apps/web`.
   `packages/pack-schema/src/story.ts` has the shape and its checks.
 - **The friends are the characters.** Everybody else is made up for the story and drawn in pixels from
   a `look`.
-- **Drawing people** happens in `apps/web/src/lib/world`: `ink.ts` lights the shapes, `hair.ts` builds hair
-  lock by lock, `busts.ts` draws the big portraits and `people.ts` the figures on the map. A look's `build`
+- **Drawing people** happens in `apps/web/src/lib/world`: `people.ts` draws the pixel figures on the
+  map, with shapes lit by `ink.ts` and hair built lock by lock in `hair.ts`. `apps/web/src/lib/art` draws the
+  same looks big and smooth, inked like a cartoon, for setting up, talking and the start of a battle. A look's `build`
   sets the face and shoulders. Choosing she, he or they sets the player's starting look
   (`apps/web/src/lib/story/you.ts`), and anything they then pick for themselves stays.
 - **The world** is in `apps/web/src/lib/world`: the layouts as text, how they join up, and the painting.

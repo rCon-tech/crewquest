@@ -14,15 +14,14 @@ const PLAIN = {
   eyes: 'open',
   hat: 'none',
   top: TOPS[0],
-  trousers: '#38405c',
   shoes: '#e8ecf0',
   props: [],
 } satisfies Partial<Look>;
 
 const START: Record<You['they'], Look> = {
-  she: { ...PLAIN, build: 'soft', hair: 'long', outer: 'open', outerColour: '#4868a8', neck: 'crew' }, // prettier-ignore
-  he: { ...PLAIN, build: 'broad', hair: 'short', outer: 'none', neck: 'hood' },
-  they: { ...PLAIN, build: 'even', hair: 'bob', outer: 'jacket', outerColour: '#38406c', neck: 'hood' }, // prettier-ignore
+  she: { ...PLAIN, trousers: '#4c5c94', build: 'soft', hair: 'long', outer: 'open', outerColour: '#4868a8', neck: 'crew' }, // prettier-ignore
+  he: { ...PLAIN, trousers: '#a08a68', build: 'broad', hair: 'short', outer: 'none', neck: 'hood' }, // prettier-ignore
+  they: { ...PLAIN, trousers: '#484c5c', build: 'even', hair: 'bob', outer: 'jacket', outerColour: '#38406c', neck: 'hood' }, // prettier-ignore
 };
 
 /** Your look, keeping everything you've picked for yourself. */
