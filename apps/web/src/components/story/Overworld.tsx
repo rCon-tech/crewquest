@@ -2,16 +2,24 @@
 
 import type { CastMember, Look, Story } from '@crewquest/pack-schema';
 import { useEffect, useImperativeHandle, useRef } from 'react';
-import { canvas, mix, rect, type Ctx } from '@/lib/stage/pixels';
+import { mix, rect, type Ctx } from '@/lib/stage/pixels';
 import { at, mapOf, route, solid, STEP, type Dir, type MapId, type Placed, type Role, type Spot } from '@/lib/world/maps'; // prettier-ignore
 import { paintMap, TILE } from '@/lib/world/paint';
-import { figuresFor } from '@/lib/world/people';
+import { headOf, SHARP } from '@/lib/world/friend';
+import { DETAIL, figureOf, PERSON_FOOT, PERSON_H, PERSON_W } from '@/lib/world/people';
 
 /** What fits on the screen, in art pixels: 13 tiles by 12. */
 const VIEW_W = 208;
 const VIEW_H = 192;
+/** Where feet go on a tile, down from its top, and how far above them a friend's chin is. */
+const FOOT = 14;
+const CHIN = 13;
 const STEP_MS = 185;
 const FADE_MS = 220;
+
+type Step = 0 | 1 | 2;
+/** To the nearest pixel on the screen, which is finer than the map's own. */
+const fine = (v: number) => Math.round(v * SHARP) / SHARP;
 
 export type Controls = { hold: (dir: Dir | null) => void; press: () => void };
 
@@ -94,8 +102,8 @@ export function Overworld(props: Props) {
   return (
     <canvas
       ref={ref}
-      width={VIEW_W}
-      height={VIEW_H}
+      width={VIEW_W * SHARP}
+      height={VIEW_H * SHARP}
       role="img"
       aria-label={`${mapOf(story, map).name}. Tap to walk.`}
       onPointerDown={(e) => {
@@ -105,7 +113,7 @@ export function Overworld(props: Props) {
           ((e.clientY - box.top) / box.height) * VIEW_H,
         );
       }}
-      className="block w-full touch-none bg-ink [image-rendering:pixelated]"
+      className="block w-full touch-none bg-ink"
     />
   );
 }
@@ -132,7 +140,6 @@ class Walk {
   private readonly c: Ctx;
   private readonly map;
   private readonly art;
-  private photo: { of: string; small: HTMLCanvasElement | null } | null = null;
 
   constructor(
     el: HTMLCanvasElement,
@@ -302,12 +309,12 @@ class Walk {
     const camera = (middle: number, size: number, view: number) =>
       size <= view
         ? Math.round((size - view) / 2)
-        : Math.round(Math.min(size - view, Math.max(0, middle + TILE / 2 - view / 2)));
+        : fine(Math.min(size - view, Math.max(0, middle + TILE / 2 - view / 2)));
     this.view = {
       x: camera(me.x, map.w * TILE, VIEW_W),
       y: camera(me.y, map.h * TILE, VIEW_H),
     };
-    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.setTransform(SHARP, 0, 0, SHARP, 0, 0);
     rect(c, map.inside ? '#181424' : '#1c3c34', 0, 0, VIEW_W, VIEW_H);
     c.translate(-this.view.x, -this.view.y);
     c.drawImage(art.ground, 0, 0);
@@ -317,11 +324,11 @@ class Walk {
     const things: Thing[] = art.standing
       .filter((s) => s.x < this.view.x + VIEW_W && s.x + s.image.width > this.view.x)
       .map((s) => ({ base: s.base, draw: () => c.drawImage(s.image, s.x, s.y) }));
-    const figure = (look: Look, dir: Dir, step: number, x: number, y: number): Thing => ({
+    const figure = (look: Look, dir: Dir, step: Step, x: number, y: number): Thing => ({
       base: y + 13,
       draw: () => {
         this.shadow(x, y);
-        c.drawImage(figuresFor(look)[dir][step], Math.round(x), Math.round(y) - 6);
+        this.person(figureOf(look, dir, step), x, y);
         this.grassOver(x, y);
       },
     });
@@ -330,26 +337,25 @@ class Walk {
       const comes = coming && coming.who.role === p.role;
       const x = comes ? coming.x : p.x;
       const walking = comes && coming.wait <= 0 && coming.x > coming.to;
-      const step = walking ? 1 + (Math.floor(this.ms / 120) % 2) : 0;
+      const step = walking ? ([1, 0, 2, 0] as const)[Math.floor(this.ms / 95) % 4] : 0;
       things.push(figure(p.look, this.facingOf(p), step, x * TILE, p.y * TILE));
     }
-    const moving = this.t < 1 ? 1 + this.foot : 0;
-    const step = this.t < 0.6 ? moving : 0;
+    const step = this.t < 0.6 ? (this.foot ? 2 : 1) : 0;
     things.push(figure(you, this.facing, step, me.x, me.y));
     if (follower && at(this.behind.spot) !== at(this.spot)) {
       const b = slide(this.behind.from, this.behind.spot);
-      things.push({ base: b.y + 12, draw: () => this.follow(follower, b.x, b.y) });
+      things.push({ base: b.y + 12, draw: () => this.follow(follower, step, b.x, b.y) });
     }
     things.sort((a, b) => a.base - b.base).forEach((t) => t.draw());
 
     if (coming && coming.wait > 0 && coming.wait < 1000) {
-      const [x, y] = [coming.x * TILE + 3, coming.who.y * TILE - 22];
+      const [x, y] = [coming.x * TILE + 3, coming.who.y * TILE - 32];
       rect(c, '#282440', x, y, 10, 13);
       rect(c, '#ffffff', x + 1, y + 1, 8, 11);
       rect(c, '#e03848', x + 4, y + 2, 2, 6);
       rect(c, '#e03848', x + 4, y + 9, 2, 2);
     }
-    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.setTransform(SHARP, 0, 0, SHARP, 0, 0);
     if (this.fade) {
       const dark = this.fade.out ? this.fade.t : 1 - this.fade.t;
       c.globalAlpha = Math.min(1, dark);
@@ -379,24 +385,35 @@ class Walk {
     if (this.map.tiles[ty]?.[tx] === '"') this.c.drawImage(this.art.blades, tx * TILE, ty * TILE);
   }
 
-  /** The friend behind you: their photo, small, bobbing along. */
-  private follow(member: CastMember, x: number, y: number): void {
+  private person(image: HTMLCanvasElement, x: number, y: number): void {
+    const left = fine(x) + TILE / 2 - PERSON_W / DETAIL / 2;
+    const top = fine(y) + FOOT - PERSON_FOOT / DETAIL;
+    this.c.drawImage(image, left, top, PERSON_W / DETAIL, PERSON_H / DETAIL);
+  }
+
+  /** The friend behind you, with their own face. It always shows, so you can see who it is. */
+  private follow(member: CastMember, step: Step, x: number, y: number): void {
+    const { from, spot } = this.behind;
+    const dir =
+      spot.x < from.x ? 'left' : spot.x > from.x ? 'right' : spot.y < from.y ? 'up' : 'down';
     const src = member.sprite?.photo;
-    const hop = this.t < 1 ? Math.round(Math.abs(Math.sin(this.t * Math.PI)) * 2) : 0;
     this.shadow(x, y);
-    if (src) {
-      if (this.photo?.of !== src) {
-        const photo: typeof this.photo = { of: src, small: null };
-        this.photo = photo;
-        const image = new Image();
-        image.onload = () => void (photo.small = small(image));
-        image.src = src;
+    if (!src) this.person(figureOf(member.look, dir, step), x, y);
+    else {
+      this.person(figureOf(member.look, dir === 'up' ? 'down' : dir, step, true), x, y);
+      const head = headOf(src);
+      if (head) {
+        const { c } = this;
+        // It nods along with each step, and breathes when you stop.
+        const nod = step ? 1 : Math.sin(this.ms / 420) > 0.4 ? 0.5 : 0;
+        const lean = step === 0 ? 0 : step === 1 ? -0.06 : 0.06;
+        c.save();
+        c.translate(fine(x) + TILE / 2, fine(y) + FOOT - CHIN + nod);
+        c.rotate(lean);
+        c.imageSmoothingEnabled = lean !== 0;
+        c.drawImage(head.image, head.x, head.y, head.w, head.h);
+        c.restore();
       }
-      const picture = this.photo.small;
-      if (picture) this.c.drawImage(picture, Math.round(x) - 5, Math.round(y) - 11 - hop);
-    } else {
-      const figure = figuresFor(member.look).down[this.t < 0.6 ? 1 + this.foot : 0];
-      this.c.drawImage(figure, Math.round(x), Math.round(y) - 6 - hop);
     }
     this.grassOver(x, y);
   }
@@ -411,24 +428,4 @@ class Walk {
       rect(this.c, light, l + 2 + ((shift + 4) % 8), t + 12, 4, 1);
     }
   }
-}
-
-const FRIEND = 26;
-
-/** A photo at the size of the people in the world. Halved over and over, so that it stays sharp. */
-function small(photo: HTMLImageElement): HTMLCanvasElement {
-  let size = FRIEND * 16;
-  let { el, ctx } = canvas(size, size);
-  ctx.imageSmoothingEnabled = true;
-  // Trimmed to the head and shoulders, which is all you'd recognise.
-  const { naturalWidth: w, naturalHeight: h } = photo;
-  ctx.drawImage(photo, w * 0.08, h * 0.02, w * 0.84, h * 0.84, 0, 0, size, size);
-  while (size > FRIEND) {
-    size /= 2;
-    const next = canvas(size, size);
-    next.ctx.imageSmoothingEnabled = true;
-    next.ctx.drawImage(el, 0, 0, size, size);
-    ({ el, ctx } = next);
-  }
-  return el;
 }

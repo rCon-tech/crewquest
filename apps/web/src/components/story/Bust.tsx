@@ -2,9 +2,9 @@
 
 import type { Look } from '@crewquest/pack-schema';
 import { useEffect, useRef } from 'react';
-import { BUST, bustOf } from '@/lib/world/people';
+import { BUST, bustOf } from '@/lib/world/busts';
 
-/** Somebody made up for the story, from the waist up. */
+/** Somebody made up for the story, from the chest up. */
 export function Bust({ look, className = '' }: { look: Look; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
