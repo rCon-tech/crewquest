@@ -241,7 +241,7 @@ function MessageBox({ text, speed, onTap }: { text: string; speed: number; onTap
       type="button"
       disabled={!onTap && !typing}
       onClick={() => (typing ? setCount(text.length) : onTap?.())}
-      className="gb-panel relative h-[4.4rem] w-full shrink-0 text-left text-lg leading-[1.1]"
+      className="gb-panel relative h-[4.6rem] w-full shrink-0 p-0 text-left leading-[0.95]"
     >
       <span aria-live="polite" className="sr-only">
         {text}

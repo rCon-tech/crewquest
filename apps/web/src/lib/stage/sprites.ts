@@ -6,6 +6,8 @@ import { canvas, type Ctx } from './pixels';
 export type Figure = {
   id: string;
   colour: string;
+  /** Where the top of their hair is in the picture, from 0 (top) to 1. */
+  top: number;
   /** The photo as it is, for close-ups. */
   plain: HTMLCanvasElement;
   /** Lit by the scene. */
@@ -28,11 +30,20 @@ export async function loadFigure(member: CastMember, light: string): Promise<Fig
   return {
     id: member.id,
     colour: member.colour,
+    top: highest(plain.ctx),
     plain: plain.el,
     lit: coloured(plain.el, light, 0.13, 'soft-light'),
     white: coloured(plain.el, '#ffffff', 1),
     back: coloured(plain.el, '#b98d5e', 1),
   };
+}
+
+function highest(c: Ctx): number {
+  const { data } = c.getImageData(0, 0, SIZE, SIZE);
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] > 128) return Math.floor(i / 4 / SIZE) / SIZE;
+  }
+  return 0;
 }
 
 /** The image, or null if it won't load: the friend is drawn from their look instead. */

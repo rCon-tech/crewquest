@@ -143,10 +143,10 @@ function MoveButton({
       disabled={disabled}
       onClick={onClick}
       title={move.flavour}
-      className={`gb-button flex h-[3.65rem] flex-col justify-between px-2 py-1 text-left ${signature ? 'gb-signature' : ''}`}
+      className={`gb-button flex h-[3.9rem] flex-col justify-between px-2 py-0.5 text-left ${signature ? 'gb-signature' : ''}`}
       style={gloss(move.type ? TYPE_COLOUR[move.type] : '#686890')}
     >
-      <span className="line-clamp-2 text-[1.3rem] leading-[0.92]">
+      <span className="line-clamp-2 text-[1.25rem] leading-[0.85]">
         {signature && <span className="text-gold">★ </span>}
         {move.name}
       </span>

@@ -391,7 +391,8 @@ export class BattleStage {
       const rest = two ? STAGE_W / 2 - from * 52 : STAGE_W / 2 - way * 34;
       const x = rest - from * (1 - slide) * 260 + from * drift;
       const figure = this.teams[cue.side][who];
-      const top = two ? -4 : -30;
+      // Lined up by the top of the hair, so the ribbon stays clear of the face.
+      const top = Math.max(STAGE_H - size, 8 - figure.top * size);
       c.globalAlpha = 0.5;
       c.drawImage(figure.white, x - size / 2 - from * 5, top - 3, size, size);
       c.globalAlpha = 1;
