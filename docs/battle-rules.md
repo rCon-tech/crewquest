@@ -66,6 +66,17 @@ averaged, and the same-type bonus applies if either has the combo's type.
 Nine personality types: Smarts, Muscle, Chaos, Chill, Charm, Hype, Swagger, Grind and Flair. Each
 is strong against 3, resisted by 3, weak to 3 and resists 3 (`packages/pack-schema/src/types.ts`).
 
+## Story mode
+
+The same rules, with levels. Everyone starts at 5 and goes up after every win, most of the way to the
+next leader and never past them: 12 for the first, 42 for the last, then 45 to 50 for the final. The
+engine plays a story's levels in the upper half of its own range, so an early battle still lasts a few
+turns. From level 30 a friend fights as their glow-up, 4% stronger.
+
+The other side is a little below what its level says, or nearer to it when they're outnumbered. Every
+loss takes 9% off them until you win. They know only attacks, so that the same friend on both sides
+can't heal for ever. The numbers are in `packages/engine/src/story.ts`.
+
 ## Balance gate
 
 `balanceReport` plays thousands of random 3v3 CPU battles from a cast. A cast passes when no type

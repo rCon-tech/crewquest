@@ -22,9 +22,12 @@ const DIFFICULTIES: { id: Difficulty; label: string }[] = [
 
 export function TeamSelect({
   pack,
+  onBack,
   onStart,
 }: {
   pack: Pack;
+  /** Back to choosing a mode, for a game that has more than one. */
+  onBack?: () => void;
   onStart: (team: string[], difficulty: Difficulty) => void;
 }) {
   const size = Math.min(TEAM_SIZE, Math.floor(pack.cast.length / 2));
@@ -41,9 +44,15 @@ export function TeamSelect({
   return (
     <main className="flex flex-col gap-3 px-2 pt-[max(0.375rem,env(safe-area-inset-top))] pb-48">
       <header className="flex items-center gap-3">
-        <Link href="/" className="gb-chip">
-          ← Home
-        </Link>
+        {onBack ? (
+          <button type="button" onClick={onBack} className="gb-chip">
+            ← Menu
+          </button>
+        ) : (
+          <Link href="/" className="gb-chip">
+            ← Home
+          </Link>
+        )}
         <h1 className="min-w-0 flex-1 truncate text-right text-xl">{pack.meta.title}</h1>
       </header>
 

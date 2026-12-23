@@ -1,3 +1,4 @@
+import { isTheirs } from '@crewquest/engine';
 import type { CastMember } from '@crewquest/pack-schema';
 import { portrait, PORTRAIT_SIZE } from '@/lib/portrait';
 import { canvas, type Ctx } from './pixels';
@@ -27,15 +28,30 @@ export async function loadFigure(member: CastMember, light: string): Promise<Fig
     plain.ctx.imageSmoothingEnabled = true;
     plain.ctx.drawImage(photo, 0, 0, SIZE, SIZE);
   } else drawPortrait(plain.ctx, member);
+  // Measured first, so the glow doesn't count as hair.
+  const top = highest(plain.ctx);
+  if (isTheirs(member.id)) ringRound(plain.ctx, plain.el);
   return {
     id: member.id,
     colour: member.colour,
-    top: highest(plain.ctx),
+    top,
     plain: plain.el,
     lit: coloured(plain.el, light, 0.13, 'soft-light'),
     white: coloured(plain.el, '#ffffff', 1),
     back: coloured(plain.el, '#b98d5e', 1),
   };
+}
+
+/** Rings the other side of a story battle in red, as both sides can have the same friend. */
+function ringRound(c: Ctx, el: HTMLCanvasElement): void {
+  const shape = coloured(el, '#d83a4a', 1);
+  c.save();
+  c.globalCompositeOperation = 'destination-over';
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    c.drawImage(shape, Math.cos(a) * 6, Math.sin(a) * 6);
+  }
+  c.restore();
 }
 
 function highest(c: Ctx): number {

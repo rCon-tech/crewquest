@@ -6,7 +6,7 @@ import type { Seen } from './looks';
 
 /** The one big creative step: Claude turns the friends into a cast of characters. */
 
-const TONES: Record<Game['tone'], string> = {
+export const TONES: Record<Game['tone'], string> = {
   gentle: 'Gentle: warm and kind. Celebrate each person. Safe to play with the in-laws.',
   cheeky: 'Cheeky: affectionate teasing, like a good night out with people who love each other.',
   roast:
@@ -37,9 +37,9 @@ You get the group, the tone, and each friend with whatever the organiser said ab
 - Refer to a friend by the name given or by "they". Don't assume anyone's gender.
 
 ## Names
-- A character's name plays on the friend's name or their one big trait, such as "Priya Planwell" or "Captain Overpack". Every name must be different.
+- A character's name is the friend's own name turned into a video game creature or hero, so that everyone knows at once who it is: Jeff becomes "Jeffosur", Charlie becomes "Charlatron", Niamh becomes "Niamhazing". Join the name, or most of it, to a word or an ending. Best of all is one that also says what they're like, such as "Devasnooze" for a Dev who's always asleep. One word, up to about 12 letters, easy to say out loud. Every name must be different, and so must every ending.
 - Names must be original. No word ending in "mon", nothing with "dex", and nothing that sounds like a creature, character or feature from an existing game, film or show. If the friend's own name ends in "mon", leave it out of the character's name.
-- glow_up is the powered-up form: a grander name, and a bio that takes the same joke further.
+- glow_up is the powered-up form: a grander name built on the same friend's name, such as "Jeffosurus Rex", and a bio that takes the same joke further.
 
 ## Never
 - Anything on a friend's off-limits list, even indirectly. For a combo, respect both friends' lists.

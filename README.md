@@ -8,13 +8,13 @@ writes is ever run as code, and one shared runtime plays every pack.
 
 ## Layout
 
-| Path                   | What it is                                                                                                                                                                                                                                                |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/pack-schema` | The content pack: zod schema, name rules, the shared move library, type chart, and a fixture pack of 8 invented friends.                                                                                                                                  |
-| `packages/engine`      | The battle engine (pure and seeded), the CPU, the simulator and the balance gate. Takes a `Ruleset` built from a pack; imports no content.                                                                                                                |
-| `packages/db`          | Postgres schema and migrations (Drizzle, Neon). Migrations run before every Vercel build using the `DATABASE_URL` Vercel's Neon integration sets; without it they're skipped. After changing `src/schema.ts`, run `pnpm --filter @crewquest/db generate`. |
-| `apps/web`             | The player (Next.js): `/play/<gameId>` loads a pack, then team select and battle mode against the CPU. `/play/demo` is the invented demo crew. The studio (`/studio`) is where an invited organiser signs in and sets up a game and its friends.          |
-| `docs/`                | Battle rules and the content policy.                                                                                                                                                                                                                      |
+| Path                   | What it is                                                                                                                                                                                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/pack-schema` | The content pack: zod schema, name rules, the shared move library, type chart, and a fixture pack of 8 invented friends.                                                                                                                                        |
+| `packages/engine`      | The battle engine (pure and seeded), the CPU, the simulator and the balance gate. Takes a `Ruleset` built from a pack; imports no content.                                                                                                                      |
+| `packages/db`          | Postgres schema and migrations (Drizzle, Neon). Migrations run before every Vercel build using the `DATABASE_URL` Vercel's Neon integration sets; without it they're skipped. After changing `src/schema.ts`, run `pnpm --filter @crewquest/db generate`.       |
+| `apps/web`             | The player (Next.js): `/play/<gameId>` loads a pack, then story mode, or team select and battle mode against the CPU. `/play/demo` is the invented demo crew. The studio (`/studio`) is where an invited organiser signs in and sets up a game and its friends. |
+| `docs/`                | Battle rules and the content policy.                                                                                                                                                                                                                            |
 
 ## Commands
 
@@ -59,6 +59,28 @@ studio and real games are never saved. It only runs in a production build, so to
 `pnpm --filter @crewquest/web build` and then `start`. The win/loss record lives in the browser's
 own storage (`apps/web/src/lib/record.ts`) and is never sent anywhere. After changing the icon's
 character, run `node scripts/icons.ts` in `apps/web`.
+
+## Story mode
+
+- **Every story has the same shape**, so every game can be finished and stays fair. You say who you
+  are, wake up, get sent to the guide, and pick your first character out of the friends. Then it's five
+  towns with a leader to beat in each, the rest of the friends to find in the long grass, a rival, a
+  final four and a champion. Claude writes the places, the people and every word.
+  `packages/pack-schema/src/story.ts` has the shape and its checks.
+- **The friends are the characters.** Everybody else is made up for the story and drawn in pixels from
+  a `look`.
+- **The world** is in `apps/web/src/lib/world`: the layouts as text, how they join up, and the painting.
+  It's all drawn in code for this game. Claude never makes a map, and `apps/web/test/world.test.ts`
+  checks that everywhere can be reached.
+- **What happens when** is in `apps/web/src/lib/story/play.ts`. It works everything out from the save.
+- **Battles** use battle mode's rules. Levels go from 5 to 50, friends fight as their glow-up from 30,
+  and each loss makes the next go easier. The numbers are in `packages/engine/src/story.ts`, and
+  `pnpm simulate` plays whole stories starting with every friend.
+- **Writing one** (`apps/web/src/lib/make/story.ts`) is a separate go from making the game, with its own
+  spending limit. The game stays live meanwhile, and gets its story once every line has been checked.
+- **Saves** stay on the phone, one for each game.
+- **Battle scenes** are painted in `apps/web/src/lib/stage`. A new one needs a painter there and an entry in
+  `SCENES`.
 
 ## Studio sign-in
 

@@ -1,4 +1,4 @@
-import { parsePack, type Pack } from '@crewquest/pack-schema';
+import { parsePack, type Pack, type Story } from '@crewquest/pack-schema';
 import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import type { AnyDb } from './games';
 import * as schema from './schema';
@@ -15,7 +15,7 @@ export type GenerationRun = typeof schema.generationRuns.$inferSelect;
 /** Vercel stops a run after 5 minutes. One still going after this long has died. */
 export const RUN_DEAD_AFTER_MS = 6 * 60_000;
 
-const { games, generationRuns, generationSteps } = schema;
+const { contextDocs, games, generationRuns, generationSteps } = schema;
 
 const stepsCost = sql`(select coalesce(sum(${generationSteps.costUsd}), 0) from ${generationSteps} where ${generationSteps.runId} = ${generationRuns.id}::text)`;
 
@@ -120,10 +120,102 @@ export async function publishRun(
   await endRun(db, runId, 'succeeded', null);
 }
 
+/** Opens a run to write a live game's story. The game isn't locked, so people can go on playing it. */
+export async function startStoryRun(
+  db: AnyDb,
+  organiserId: string,
+  gameId: string,
+  limits: { runUsd: number; monthUsd: number },
+): Promise<StartRunResult> {
+  const [run] = await db
+    .insert(generationRuns)
+    .values({ gameId, organiserId, kind: 'story', limitUsd: String(limits.runUsd) })
+    .returning({ id: generationRuns.id });
+  const undo = () => db.delete(generationRuns).where(eq(generationRuns.id, run.id));
+  const live = await db
+    .select({ id: games.id })
+    .from(games)
+    .where(
+      and(eq(games.id, gameId), eq(games.organiserId, organiserId), eq(games.status, 'ready')),
+    );
+  // Counted with this one already in, so of two presses at once at most one goes ahead.
+  const going = await db
+    .select({ id: generationRuns.id })
+    .from(generationRuns)
+    .where(
+      and(
+        eq(generationRuns.gameId, gameId),
+        eq(generationRuns.kind, 'story'),
+        eq(generationRuns.status, 'running'),
+      ),
+    );
+  if (live.length === 0 || going.length > 1) {
+    await undo();
+    return { ok: false, why: 'not_editable' };
+  }
+  if ((await monthSpend(db)) > limits.monthUsd) {
+    await undo();
+    return { ok: false, why: 'monthly_limit' };
+  }
+  return { ok: true, runId: run.id };
+}
+
+/** Ends a story run that didn't work. The game is as it was. */
+export const failStoryRun = (db: AnyDb, runId: string, error: string) =>
+  endRun(db, runId, 'failed', error);
+
+/** Adds a story to the version of the game it was written for, replacing any it had. */
+export async function publishStory(
+  db: AnyDb,
+  runId: string,
+  game: { id: string; packVersion: number; pack: Pack },
+  story: Story,
+): Promise<void> {
+  const parsed = parsePack({ ...game.pack, story });
+  if (!parsed.ok) throw new Error(`Invalid story: ${JSON.stringify(parsed.errors)}`);
+  const rows = await db
+    .update(games)
+    .set({ pack: parsed.pack, packVersion: sql`${games.packVersion} + 1` })
+    .where(
+      and(
+        eq(games.id, game.id),
+        eq(games.status, 'ready'),
+        eq(games.packVersion, game.packVersion),
+      ),
+    )
+    .returning({ id: games.id });
+  if (rows.length === 0) throw new Error('The game changed while its story was being written');
+  await endRun(db, runId, 'succeeded', null);
+}
+
+const STORY_NOTES = 'questionnaire' as const;
+
+/** What the organiser said the story should have in it. The caller has checked who owns the game. */
+export async function storyNotes(db: AnyDb, gameId: string): Promise<string> {
+  const [row] = await db
+    .select({ body: contextDocs.body })
+    .from(contextDocs)
+    .where(and(eq(contextDocs.gameId, gameId), eq(contextDocs.kind, STORY_NOTES)))
+    .orderBy(desc(contextDocs.createdAt))
+    .limit(1);
+  return row?.body ?? '';
+}
+
+export async function saveStoryNotes(db: AnyDb, gameId: string, body: string): Promise<void> {
+  await db
+    .delete(contextDocs)
+    .where(and(eq(contextDocs.gameId, gameId), eq(contextDocs.kind, STORY_NOTES)));
+  if (body) await db.insert(contextDocs).values({ gameId, kind: STORY_NOTES, body });
+}
+
 /** Closes runs that died part-way, so their games can be tried again. */
 export async function endDeadRuns(db: AnyDb, now = new Date()): Promise<void> {
   const dead = await db
-    .select({ id: generationRuns.id, gameId: generationRuns.gameId })
+    .select({
+      id: generationRuns.id,
+      gameId: generationRuns.gameId,
+      kind: generationRuns.kind,
+    })
     .from(generationRuns)
     .where(
       and(
@@ -131,14 +223,10 @@ export async function endDeadRuns(db: AnyDb, now = new Date()): Promise<void> {
         lt(generationRuns.createdAt, new Date(now.getTime() - RUN_DEAD_AFTER_MS)),
       ),
     );
+  const error = 'It took too long and stopped. Try again: it carries on from what it had finished.';
   for (const run of dead) {
-    await failRun(
-      db,
-      run.id,
-      run.gameId,
-      'failed',
-      'It took too long and stopped. Try again: it carries on from what it had finished.',
-    );
+    if (run.kind === 'story') await failStoryRun(db, run.id, error);
+    else await failRun(db, run.id, run.gameId, 'failed', error);
   }
 }
 
@@ -152,15 +240,16 @@ export async function reopenGame(db: AnyDb, organiserId: string, gameId: string)
   return rows.length > 0;
 }
 
-/** The latest run for a game, and the step it's on. The caller has checked who owns the game. */
+/** The latest run of a kind for a game, and the step it's on. The caller has checked who owns the game. */
 export async function latestRun(
   db: AnyDb,
   gameId: string,
+  kind: GenerationRun['kind'] = 'game',
 ): Promise<{ run: GenerationRun; step: string | null } | null> {
   const [run] = await db
     .select()
     .from(generationRuns)
-    .where(eq(generationRuns.gameId, gameId))
+    .where(and(eq(generationRuns.gameId, gameId), eq(generationRuns.kind, kind)))
     .orderBy(desc(generationRuns.createdAt))
     .limit(1);
   if (!run) return null;

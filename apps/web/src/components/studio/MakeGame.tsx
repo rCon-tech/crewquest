@@ -51,10 +51,16 @@ export function MakeGame({
   );
 }
 
-export function BeingMade({ step }: { step: string | null }) {
+export function BeingMade({
+  step,
+  title = 'Making your game',
+}: {
+  step: string | null;
+  title?: string;
+}) {
   return (
     <section className="gb-panel flex flex-col gap-2">
-      <h2 className="text-xl">Making your game</h2>
+      <h2 className="text-xl">{title}</h2>
       <p role="status">{progressText(step)}</p>
       <p className="text-slate">
         This takes a few minutes. You can close this page and come back to it.
@@ -76,8 +82,8 @@ export function MadeGame({ gameId, costUsd }: { gameId: string; costUsd: number 
       <details>
         <Opener>Change it or make it again</Opener>
         <p className="my-3">
-          This takes the game offline until you make it again, and everyone gets a new character.
-          Making it again costs about the same.
+          This takes the game offline until you make it again, everyone gets a new character, and
+          it’ll need a new story. Making it again costs about the same.
         </p>
         <form action={reopenGameAction.bind(null, gameId)}>
           <button type="submit" className="gb-button gb-amber">

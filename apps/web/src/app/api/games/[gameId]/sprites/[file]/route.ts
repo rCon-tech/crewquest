@@ -1,4 +1,4 @@
-import { parsePack } from '@crewquest/pack-schema';
+import { readPack } from '@crewquest/pack-schema';
 import { findPack } from '@/lib/packs';
 import { readSprite } from '@/lib/photo-store';
 
@@ -8,7 +8,7 @@ export async function GET(
   ctx: { params: Promise<{ gameId: string; file: string }> },
 ) {
   const { gameId, file } = await ctx.params;
-  const parsed = parsePack(await findPack(gameId));
+  const parsed = readPack(await findPack(gameId));
   const used = parsed.ok && parsed.pack.cast.some((c) => c.sprite?.photo === file);
   const bytes = used ? await readSprite(gameId, file) : null;
   if (!bytes) return new Response('Not found', { status: 404 });

@@ -7,6 +7,7 @@ const lopsided = () =>
   fixturePack((pack) => {
     pack.cast = pack.cast.slice(0, 5);
     pack.combos = [];
+    delete pack.story; // It needs the whole crew.
     pack.cast[2].signature.effects = [];
     pack.cast[0].base = { stamina: 120, banter: 120, composure: 40, initiative: 40 };
     pack.cast[0].signature.power = 95;

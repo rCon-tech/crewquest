@@ -186,7 +186,7 @@ export const reviewFlags = pgTable(
 );
 
 /**
- * One go at making a game. Kept when the game is deleted, so what Claude has cost this month stays
+ * One go at making a game or its story. Kept when the game is deleted, so what Claude has cost this month stays
  * right, which is why the ids here aren't foreign keys. Holds nothing about anyone in the game.
  */
 export const generationRuns = pgTable(
@@ -195,6 +195,10 @@ export const generationRuns = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     gameId: text('game_id').notNull(),
     organiserId: uuid('organiser_id').notNull(),
+    /** A story is written after its game is live, and the game stays live meanwhile. */
+    kind: text('kind', { enum: ['game', 'story'] })
+      .notNull()
+      .default('game'),
     status: runStatusEnum('status').notNull().default('running'),
     /** The most this run may spend. Counted in full until the run ends. */
     limitUsd: numeric('limit_usd', { precision: 10, scale: 4 }).notNull(),

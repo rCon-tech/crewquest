@@ -88,7 +88,7 @@ describe('playing a turn back', () => {
       { kind: 'damage', side: 1, amount: 60, hp: 40, effectiveness: 1, streak: 0 },
     ]);
     expect(steps.map((s) => s.cue?.kind)).toEqual(['close-up', 'attack', 'hit']);
-    expect(steps[0].text).toContain('Marcus Maxlift uses');
+    expect(steps[0].text).toContain('Marcussle uses');
     expect(steps[1].view.battlers[1][0].hp).toBe(before.battlers[1][0].hp);
     expect(steps[2].view.battlers[1][0].hp).toBe(40);
   });

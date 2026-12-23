@@ -32,11 +32,32 @@ function partsOf(id: string): { owner: string; part: string } {
   return { owner, part: owner.startsWith('combo') ? `combo.${part}` : part };
 }
 
+/** What a set of lines must be like, and what stands in for one that can't be put right. */
+export type LineRules = {
+  length: (id: string) => readonly [min: number, max: number];
+  /** Names have stricter rules than sentences. */
+  isName: (id: string) => boolean;
+  /** Whether no two of these may be the same. */
+  isUnique: (id: string) => boolean;
+  plain: (id: string) => string;
+};
+
+const CAST_RULES: LineRules = {
+  length: (id) => LIMITS[partsOf(id).part],
+  isName: (id) => id.endsWith('name'),
+  isUnique: (id) => partsOf(id).part === 'name',
+  plain: plainLine,
+};
+
 /** The rules a program can check: length, borrowed names and two characters with one name. */
-export function ruleProblems(lines: Lines, ids: Iterable<string>): Problem[] {
+export function ruleProblems(
+  lines: Lines,
+  ids: Iterable<string>,
+  rules: LineRules = CAST_RULES,
+): Problem[] {
   const problems: Problem[] = [];
   const checking = new Set(ids);
-  const names = [...lines].filter(([id]) => partsOf(id).part === 'name').map(([id]) => id);
+  const names = [...lines.keys()].filter(rules.isUnique);
   const same = (a: string, b: string) =>
     lines.get(a)!.trim().toLowerCase() === lines.get(b)!.trim().toLowerCase();
   // One of a pair has to change: the later one, or whichever is being checked.
@@ -46,14 +67,13 @@ export function ruleProblems(lines: Lines, ids: Iterable<string>): Problem[] {
         other !== id && same(other, id) && (!checking.has(other) || i < names.indexOf(id)),
     );
   for (const id of checking) {
-    const { part } = partsOf(id);
     const text = lines.get(id)!.trim();
-    const [min, max] = LIMITS[part];
-    const found = part.endsWith('name') ? nameProblems(text) : textProblems(text);
+    const [min, max] = rules.length(id);
+    const found = rules.isName(id) ? nameProblems(text) : textProblems(text);
     if (text.length < min || text.length > max) {
       found.push(`must be ${min} to ${max} characters, and is ${text.length}`);
     }
-    if (part === 'name' && isDouble(id)) found.push('another character already has this name');
+    if (rules.isUnique(id) && isDouble(id)) found.push('something else already has this name');
     if (found.length > 0) problems.push({ line: id, why: found.join('; ') });
   }
   return problems;
@@ -137,11 +157,16 @@ export async function checkLines(
     written: Lines;
     /** The two friends in each combo, by combo id. */
     combos: Map<string, number[]>;
+    /** For anything other than a cast: what the lines are, in words for Claude. */
+    about?: string;
+    rules?: LineRules;
   },
 ): Promise<Lines> {
   const lines = new Map(input.written);
+  const rules = input.rules ?? CAST_RULES;
   const context = {
     tone: input.tone,
+    ...(input.about && { about: input.about }),
     off_limits: input.friends.map((f, i) => ({ friend: i + 1, topics: f.offLimits })),
     combos: Object.fromEntries(input.combos),
   };
@@ -150,7 +175,7 @@ export async function checkLines(
   let toCheck = [...lines.keys()];
   let typed = input.typed;
   for (let rewrites = 0; ; rewrites++) {
-    const problems = ruleProblems(lines, toCheck);
+    const problems = ruleProblems(lines, toCheck, rules);
     const checking = Object.fromEntries([
       ...typed,
       ...toCheck.map((id) => [id, lines.get(id)!] as const),
@@ -182,7 +207,7 @@ export async function checkLines(
 
     toCheck = [...new Set(problems.map((p) => p.line))];
     if (rewrites === REWRITES) {
-      for (const id of toCheck) lines.set(id, plainLine(id));
+      for (const id of toCheck) lines.set(id, rules.plain(id));
       return lines;
     }
     const { lines: rewritten } = await ask(run, {
@@ -194,7 +219,7 @@ export async function checkLines(
         all_lines: Object.fromEntries(lines),
         fix: toCheck.map((id) => ({
           line: id,
-          length: LIMITS[partsOf(id).part].join(' to ') + ' characters',
+          length: rules.length(id).join(' to ') + ' characters',
           why: problems.filter((p) => p.line === id).map((p) => p.why),
         })),
       }),

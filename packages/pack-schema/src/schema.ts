@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LIBRARY_BY_ID } from './library';
-import { nameProblems, textProblems } from './names';
+import { hex, lookSchema } from './look';
 import {
   BASE_MAX,
   BASE_MIN,
@@ -14,46 +14,24 @@ import {
   STATS,
   STATUSES,
 } from './rules';
+import { storyProblems, storySchema } from './story';
+import { name, slug, text } from './text';
 import { CREW_TYPES } from './types';
 
 /**
  * The content pack: everything one generated game contains. Claude writes packs as data and
  * nothing in a pack is ever executed, so every pack is checked against this schema before it
- * is stored or played. Schema version 1 holds what battle mode needs; story mode's world,
- * trainers and bosses arrive with version 2.
+ * is stored or played. The cast is all battle mode needs. The story is written afterwards, so a
+ * pack may not have one yet.
  */
 
 export const SCHEMA_VERSION = 1;
 
-const slug = z
-  .string()
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'lower-case words joined by hyphens')
-  .max(40);
-const hex = z.string().regex(/^#[0-9a-f]{6}$/i, 'a colour like #12ab9f');
 const crewType = z.enum(CREW_TYPES);
 const types = z.union([
   z.tuple([crewType]),
   z.tuple([crewType, crewType]).refine(([a, b]) => a !== b, 'two types must differ'),
 ]);
-
-const name = (max: number) =>
-  z
-    .string()
-    .trim()
-    .min(2)
-    .max(max)
-    .superRefine((value, ctx) => {
-      for (const problem of nameProblems(value)) ctx.addIssue({ code: 'custom', message: problem });
-    });
-const text = (min: number, max: number) =>
-  z
-    .string()
-    .trim()
-    .min(min)
-    .max(max)
-    .superRefine((value, ctx) => {
-      for (const problem of textProblems(value)) ctx.addIssue({ code: 'custom', message: problem });
-    });
 
 export const effectSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -128,25 +106,6 @@ const baseStats = z
   );
 export type BaseStats = z.infer<typeof baseStats>;
 
-/** How to draw a friend who has no photo (`portrait` in the web app). */
-export const lookSchema = z.object({
-  skin: hex,
-  hair: z.enum(['short', 'curly', 'slick', 'swept', 'quiff', 'long', 'buzz', 'bald']),
-  hairColour: hex,
-  faceHair: z.enum(['none', 'stubble', 'beard', 'bigbeard']),
-  eyes: z.enum(['open', 'round', 'glasses', 'shades']),
-  hat: z.enum(['none', 'cap', 'beanie', 'trilby']),
-  hatColour: hex.optional(),
-  top: hex,
-  outer: z.enum(['none', 'jacket', 'open']),
-  outerColour: hex.optional(),
-  neck: z.enum(['crew', 'collar', 'hood', 'turtle', 'v']),
-  trousers: hex,
-  shoes: hex,
-  props: z.array(z.string().max(24)).max(2),
-});
-export type Look = z.infer<typeof lookSchema>;
-
 export const castMemberSchema = z.object({
   id: slug,
   /** The friend's name or nickname as the group uses it. */
@@ -209,6 +168,7 @@ export const packSchema = z
     meta: metaSchema,
     cast: z.array(castMemberSchema).min(CAST_MIN).max(CAST_MAX),
     combos: z.array(comboSchema).max(6),
+    story: storySchema.optional(),
   })
   .superRefine((pack, ctx) => {
     const issue = (path: (string | number)[], message: string) =>
@@ -266,6 +226,9 @@ export const packSchema = z
     for (const [id, n] of comboCount) {
       if (n > 2) issue(['combos'], `${id} is in ${n} combos; the most is 2`);
     }
+    if (pack.story) {
+      for (const p of storyProblems(pack.story, [...ids])) issue(['story', ...p.path], p.message);
+    }
   });
 export type Pack = z.infer<typeof packSchema>;
 
@@ -279,4 +242,15 @@ export function parsePack(
     ok: false,
     errors: result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
   };
+}
+
+/**
+ * Reads a pack that was saved earlier. Story mode's format has changed, so a story from before that
+ * is left out rather than stopping the whole game. Its owner can have a new one written.
+ */
+export function readPack(value: unknown): ReturnType<typeof parsePack> {
+  const parsed = parsePack(value);
+  if (parsed.ok || !parsed.errors.every((e) => e.path.split('.')[0] === 'story')) return parsed;
+  const { story: _, ...rest } = value as Record<string, unknown>;
+  return parsePack(rest);
 }

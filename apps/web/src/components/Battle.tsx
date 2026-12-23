@@ -11,16 +11,18 @@ import {
   type BattleEvent,
   type BattleState,
   type Difficulty,
+  type Entrant,
   type Ruleset,
 } from '@crewquest/engine';
-import type { CastMember } from '@crewquest/pack-schema';
+import type { CastMember, SceneId } from '@crewquest/pack-schema';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { savedSpeed, saveSpeed, type Speed } from '@/lib/battle-speed';
-import { emptyStage, playback, TYPE_MS, viewOf, type Step } from '@/lib/playback';
+import { emptyStage, playback, viewOf, type Step } from '@/lib/playback';
 import { saveResult } from '@/lib/record';
 import { Actions, ChooseReplacement } from './BattleControls';
 import { SidePanel } from './BattleHud';
 import { HomeLink } from './Handheld';
+import { MessageBox } from './MessageBox';
 import { sceneFor, Stage } from './Stage';
 
 type Playing = {
@@ -41,14 +43,23 @@ export function Battle({
   foes,
   difficulty,
   seed,
+  story,
   onExit,
 }: {
   rules: Ruleset;
   title: string;
-  team: string[];
-  foes: string[];
+  team: Entrant[];
+  foes: Entrant[];
   difficulty: Difficulty;
   seed: number;
+  /** Set when the battle is part of a story. It isn't counted in battle mode's record. */
+  story?: {
+    scene: SceneId;
+    challenge: string;
+    /** The level to show for everyone, by id. */
+    levels: ReadonlyMap<string, number>;
+    onFinish: (won: boolean) => void;
+  };
   onExit: () => void;
 }) {
   const cpuRandom = useMemo(() => {
@@ -64,7 +75,7 @@ export function Battle({
       before: start.state,
       steps: [
         {
-          text: `${challenger} and crew want a battle!`,
+          text: story?.challenge ?? `${challenger} and crew want a battle!`,
           cue: { kind: 'versus' },
           view: empty,
           ms: 2600,
@@ -118,7 +129,7 @@ export function Battle({
       after = r.state;
       events.push(...r.events);
     }
-    if (after.phase.kind === 'over') saveResult(after.phase.winner);
+    if (after.phase.kind === 'over' && !story) saveResult(after.phase.winner);
     const more = playback(rules, viewOf(state), after, events);
     setPlaying((p) => ({ state: after, before: state, steps: more, at: 0, shown: p.shown + 1 }));
   };
@@ -149,7 +160,7 @@ export function Battle({
     <main className="flex min-h-dvh flex-col gap-2 px-2 pt-[max(0.375rem,env(safe-area-inset-top))] pb-2">
       <header className="flex items-center justify-between gap-2">
         <button type="button" onClick={onExit} className="gb-chip">
-          ← Crew
+          ← {story ? 'Leave' : 'Crew'}
         </button>
         <h1 className="sr-only">{title}</h1>
         <span
@@ -174,7 +185,7 @@ export function Battle({
 
       <div className="gb-screen relative overflow-hidden" onClick={watching ? next : undefined}>
         <Stage
-          scene={sceneFor(seed)}
+          scene={story?.scene ?? sceneFor(seed)}
           teams={members}
           view={view}
           cue={cue}
@@ -185,8 +196,8 @@ export function Battle({
         <div
           className={`absolute inset-x-0 top-0 flex gap-2 p-1.5 transition-opacity duration-150 ${versus || closeUp ? 'opacity-0' : ''}`}
         >
-          <SidePanel state={state} view={view} side={0} />
-          <SidePanel state={state} view={view} side={1} />
+          <SidePanel state={state} view={view} side={0} levels={story?.levels} />
+          <SidePanel state={state} view={view} side={1} levels={story?.levels} />
         </div>
         {over && phase.kind === 'over' && (
           <p className="gb-result pointer-events-none absolute inset-x-0 top-[34%] text-center">
@@ -202,7 +213,15 @@ export function Battle({
         onTap={watching ? next : undefined}
       />
 
-      {over ? (
+      {over && phase.kind === 'over' && story ? (
+        <button
+          type="button"
+          onClick={() => story.onFinish(phase.winner === 0)}
+          className="gb-button gb-red mt-2 w-full text-2xl"
+        >
+          Carry on
+        </button>
+      ) : over ? (
         <div className="flex flex-col items-center gap-2 pt-2">
           <button type="button" onClick={onExit} className="gb-button gb-red w-full text-2xl">
             Pick a new crew
@@ -226,30 +245,3 @@ export function Battle({
 }
 
 const nameOf = (state: BattleState) => state.teams[0].battlers[state.teams[0].active].member.friend;
-
-/** Types a line out. A tap finishes the line, and another moves on. */
-function MessageBox({ text, speed, onTap }: { text: string; speed: number; onTap?: () => void }) {
-  const [count, setCount] = useState(0);
-  const typing = count < text.length;
-  useEffect(() => {
-    if (!typing) return;
-    const timer = setTimeout(() => setCount((n) => n + 1), TYPE_MS / speed);
-    return () => clearTimeout(timer);
-  }, [typing, count, speed]);
-  return (
-    <button
-      type="button"
-      disabled={!onTap && !typing}
-      onClick={() => (typing ? setCount(text.length) : onTap?.())}
-      className="gb-panel relative h-[4.6rem] w-full shrink-0 p-0 text-left leading-[0.95]"
-    >
-      <span aria-live="polite" className="sr-only">
-        {text}
-      </span>
-      <span aria-hidden>{text.slice(0, count)}</span>
-      {onTap && !typing && (
-        <span aria-hidden className="gb-cursor gb-more absolute right-1 bottom-0" />
-      )}
-    </button>
-  );
-}
