@@ -1,20 +1,26 @@
-import { db, gamePhotos, gameWithFriends, generationBlockers, isEditable } from '@crewquest/db';
+import {
+  db,
+  gamePhotos,
+  gameWithFriends,
+  generationBlockers,
+  isEditable,
+  type Friend,
+  type Photo,
+} from '@crewquest/db';
 import { CAST_MAX, CAST_MIN } from '@crewquest/pack-schema';
 import { notFound } from 'next/navigation';
 import { Checklist } from '@/components/studio/Checklist';
 import { Form } from '@/components/studio/Form';
-import { FriendLink } from '@/components/studio/FriendLink';
 import { FriendPhotos } from '@/components/studio/FriendPhotos';
 import { Opener } from '@/components/studio/Opener';
 import { FriendFields, GameFields } from '@/components/studio/fields';
 import { nextStep } from '@/lib/next-step';
-import { ConsentStatus, GameStatus } from '@/components/studio/Status';
+import { FriendReady, GameStatus } from '@/components/studio/Status';
 import { requireOrganiser } from '@/lib/organiser';
 import { missingPhotoSettings } from '@/lib/photos';
 import {
   addFriendAction,
   deleteGameAction,
-  makeLinkAction,
   removeFriendAction,
   updateFriendAction,
   updateGameAction,
@@ -22,6 +28,12 @@ import {
 
 // Uploading a photo waits for its check. Two tries fit (src/lib/photo-check.ts).
 export const maxDuration = 60;
+
+/** Drawn, or has photos that have all passed: the same rule as generationBlockers. */
+function isReady(friend: Friend, photos: Photo[]) {
+  const theirs = photos.filter((p) => p.friendId === friend.id);
+  return theirs.every((p) => p.check === 'passed') && (friend.drawnOnly || theirs.length > 0);
+}
 
 export default async function GamePage({ params }: { params: Promise<{ gameId: string }> }) {
   const organiser = await requireOrganiser();
@@ -32,6 +44,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const canEdit = isEditable(game);
   const photos = await gamePhotos(db(), organiser.id, gameId);
   const missing = missingPhotoSettings();
+  const blockers = canEdit ? await generationBlockers(db(), game.id) : [];
 
   return (
     <div className="flex flex-col gap-6 py-6">
@@ -48,7 +61,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           This game is on hold while we look into something in it. Nothing in it can be changed.
         </p>
       )}
-      {canEdit && <Checklist blockers={await generationBlockers(db(), game.id)} />}
+      {canEdit && <Checklist blockers={blockers} />}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl">
@@ -58,8 +71,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           </span>
         </h2>
         <p>
-          A game needs {CAST_MIN} to {CAST_MAX} friends. Tap a friend to add their photos and get
-          the link where they say yes or no.
+          A game needs {CAST_MIN} to {CAST_MAX} friends. Tap a friend to add their photos.
         </p>
         <ul className="flex flex-col gap-3">
           {friends.map((f) => (
@@ -78,44 +90,23 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                       </span>
                     )}
                   </span>
-                  <ConsentStatus status={f.consentStatus} />
+                  {canEdit && isReady(f, photos) && <FriendReady />}
                 </Opener>
                 {canEdit && (
                   <div className="mt-4 flex flex-col gap-6">
-                    {f.consentStatus === 'declined' || f.consentStatus === 'withdrawn' ? (
-                      <p>
-                        {f.displayName} doesn’t want to be in the game, so we’ve deleted what you
-                        added about them. Remove them to carry on without them.
-                      </p>
-                    ) : (
-                      <>
-                        <FriendPhotos
-                          gameId={game.id}
-                          friend={f}
-                          photos={photos.filter((p) => p.friendId === f.id)}
-                          missing={missing}
-                        />
-                        {f.consentStatus === 'pending' ? (
-                          <FriendLink
-                            action={makeLinkAction.bind(null, game.id, f.id)}
-                            friendName={f.displayName}
-                            groupName={game.groupName}
-                          />
-                        ) : (
-                          <p>
-                            {f.displayName} said yes. If you change anything below or add a photo,
-                            they’ll need to open their link and say yes again.
-                          </p>
-                        )}
-                        <Form
-                          action={updateFriendAction.bind(null, game.id, f.id)}
-                          submit="Save"
-                          savedText="Saved"
-                        >
-                          <FriendFields friend={f} />
-                        </Form>
-                      </>
-                    )}
+                    <FriendPhotos
+                      gameId={game.id}
+                      friend={f}
+                      photos={photos.filter((p) => p.friendId === f.id)}
+                      missing={missing}
+                    />
+                    <Form
+                      action={updateFriendAction.bind(null, game.id, f.id)}
+                      submit="Save"
+                      savedText="Saved"
+                    >
+                      <FriendFields friend={f} />
+                    </Form>
                     <form action={removeFriendAction.bind(null, game.id, f.id)}>
                       <button type="submit" className="gb-button gb-red">
                         Remove {f.displayName}

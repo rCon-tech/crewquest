@@ -12,7 +12,6 @@ import {
   gameWithFriends,
   isEditable,
   isQuarantined,
-  makeConsentLink,
   ownPhoto,
   removeFriend,
   updateFriend,
@@ -145,18 +144,6 @@ export async function removePhotoAction(gameId: string, photoId: string): Promis
   const photo = await ownPhoto(db(), organiser.id, photoId, { editable: true });
   if (photo) await deletePhotos([photo]);
   revalidatePath(`/studio/games/${gameId}`);
-}
-
-/** Makes a friend's link and returns its path. This is the only time the link can be read. */
-export async function makeLinkAction(
-  gameId: string,
-  friendId: string,
-): Promise<{ path?: string; error?: string }> {
-  const organiser = await requireOrganiser();
-  const token = await makeConsentLink(db(), organiser.id, gameId, friendId);
-  if (!token) return { error: LOCKED };
-  revalidatePath(`/studio/games/${gameId}`);
-  return { path: `/friend/${token}` };
 }
 
 export async function decidePhotoAction(photoId: string, approve: boolean): Promise<void> {

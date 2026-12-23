@@ -7,9 +7,9 @@ doc.
 ## Who can be in a game
 
 - The organiser must be 18 or over.
-- Everyone pictured or named must be 18 or over and must have approved their own profile on their
-  consent page. The organiser cannot consent for anyone else.
-- A friend can withdraw at any time; they are then removed from the game and their photos deleted.
+- Everyone pictured or named must be 18 or over and happy to be in the game. The organiser declares
+  this for them before adding anyone. Friends don't approve anything in the app (Rich, 23 Dec 2026).
+- A friend who changes their mind asks the organiser, who removes them; their photos are then deleted.
 - No real public figures, celebrities or brands, in uploads or in generated games.
 
 ## Never allowed (hard block, no appeal)
@@ -24,7 +24,7 @@ doc.
 ## Not allowed (rejected with a reason; the organiser can fix and resubmit)
 
 - Real public figures or brands.
-- People who are not consenting friends, such as a stranger clearly in the shot.
+- People who aren't in the game, such as a stranger clearly in the shot.
 - Photos showing weapons, drug use or self-harm.
 - Harassment of a specific person, including a friend in the game.
 - Personal data such as addresses, phone numbers, workplaces or health details in the context

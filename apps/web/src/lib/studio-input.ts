@@ -16,30 +16,25 @@ export const TONES: { id: GameInput['tone']; label: string; hint: string }[] = [
   { id: 'roast', label: 'Roast', hint: 'No mercy, but off-limits lists still count.' },
 ];
 
-/** `you` is the same question put to the friend themselves. */
 export const PROMPTS = [
   {
     id: 'knownFor',
     label: 'What are they known for?',
-    you: 'What are you known for?',
     hint: 'Always late, always has snacks',
   },
   {
     id: 'catchphrases',
     label: 'Any catchphrases?',
-    you: 'Any catchphrases?',
     hint: '“One more, then home”',
   },
   {
     id: 'jokes',
     label: 'Running jokes about them?',
-    you: 'Running jokes about you?',
     hint: 'The tent. Everyone remembers the tent.',
   },
   {
     id: 'look',
     label: 'What do they look like?',
-    you: 'What do you look like?',
     hint: 'Curly red hair, round glasses, green hoodie',
   },
 ] as const;

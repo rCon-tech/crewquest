@@ -50,10 +50,7 @@ const ownedGames = (db: AnyDb, organiserId: string, editable: boolean) =>
 export type AddPhotoResult =
   { ok: true; photo: Photo } | { ok: false; why: 'full' | 'drawn' | 'not_found' };
 
-/**
- * Records an uploaded photo as unchecked. The friend approved exactly what they were shown, so a
- * new photo sends an approval back to pending.
- */
+/** Records an uploaded photo as unchecked. */
 export async function addPhoto(
   db: AnyDb,
   organiserId: string,
@@ -70,27 +67,13 @@ export async function addPhoto(
         eq(friends.id, friendId),
         eq(friends.gameId, gameId),
         inArray(friends.gameId, ownedGames(db, organiserId, true)),
-        // Nothing more is collected about someone who said no.
-        inArray(friends.consentStatus, ['pending', 'approved']),
       ),
     )
     .groupBy(friends.id);
   if (!friend) return { ok: false, why: 'not_found' };
   if (friend.drawnOnly) return { ok: false, why: 'drawn' };
   if (friend.photos >= PHOTOS_MAX) return { ok: false, why: 'full' };
-  // The photo goes in first: approving is refused while a photo is unchecked, so an approval
-  // can't slip in between these two steps.
   const [photo] = await db.insert(photos).values({ friendId, storageKey }).returning();
-  const asked = await db
-    .update(friends)
-    .set({ consentStatus: 'pending', consentedAt: null })
-    .where(and(eq(friends.id, friendId), inArray(friends.consentStatus, ['pending', 'approved'])))
-    .returning({ id: friends.id });
-  if (asked.length === 0) {
-    // They said no while this was uploading.
-    await db.delete(photos).where(eq(photos.id, photo.id));
-    return { ok: false, why: 'not_found' };
-  }
   return { ok: true, photo };
 }
 
@@ -123,14 +106,6 @@ export async function ownPhoto(
     )
     .limit(1);
   return row?.photo ?? null;
-}
-
-export async function friendPhotos(db: AnyDb, friendId: string): Promise<Photo[]> {
-  return db
-    .select()
-    .from(photos)
-    .where(eq(photos.friendId, friendId))
-    .orderBy(asc(photos.createdAt), asc(photos.id));
 }
 
 /** Forgets photos whose files are already deleted. Quarantined photos stay. */

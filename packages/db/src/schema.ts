@@ -91,7 +91,10 @@ export const games = pgTable(
   (t) => [index('games_organiser_idx').on(t.organiserId)],
 );
 
-/** A friend in a game: their profile, and their own consent. */
+/**
+ * A friend in a game. The consent columns and adult_declared are left over from when friends approved
+ * their own part; nothing reads them now.
+ */
 export const friends = pgTable(
   'friends',
   {
@@ -110,10 +113,8 @@ export const friends = pgTable(
     /** A drawn look instead of photos. */
     drawnOnly: boolean('drawn_only').notNull().default(false),
     consentStatus: consentStatusEnum('consent_status').notNull().default('pending'),
-    /** SHA-256 of the magic-link token on their consent page. The token itself is never stored. */
     consentTokenHash: text('consent_token_hash').notNull(),
     consentedAt: timestamp('consented_at', { withTimezone: true }),
-    /** Declared on the consent page. */
     adultDeclared: boolean('adult_declared').notNull().default(false),
     createdAt: created(),
     updatedAt: updated(),

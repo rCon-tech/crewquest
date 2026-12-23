@@ -8,10 +8,6 @@ function describe(b: Blocker): string {
       return `${b.friend} needs a photo, or to be drawn.`;
     case 'photo_unchecked':
       return `${b.friend} has a photo that hasn’t passed its check. Wait for it or remove it.`;
-    case 'not_approved':
-      return `${b.friend} hasn’t said yes.`;
-    case 'said_no':
-      return `${b.friend} said no. Remove them to carry on.`;
     case 'context_unchecked':
       return 'Your notes about the group haven’t passed their check.';
     case 'game_status':
@@ -24,8 +20,7 @@ export function Checklist({ blockers }: { blockers: Blocker[] }) {
   if (blockers.length === 0) {
     return (
       <p className="gb-panel">
-        Everyone has said yes and every photo is ready. Making the game is the next part we’re
-        building.
+        Your friends and their photos are ready. Making the game is the next part we’re building.
       </p>
     );
   }

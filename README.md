@@ -1,8 +1,7 @@
 # CrewQuest
 
-A party game made from your friend group. An organiser uploads their friends (with each friend's
-consent), and CrewQuest generates a game where the friends are the cast: a story mode and a
-battle mode against the CPU.
+A party game made from your friend group. An organiser adds their friends, and CrewQuest generates
+a game where the friends are the cast: a story mode and a battle mode against the CPU.
 
 The generator writes each game as **data**, a content pack checked against a schema. Nothing it
 writes is ever run as code, and one shared runtime plays every pack.
@@ -56,14 +55,12 @@ access mode. Every studio page and server action starts with `requireOrganiser()
 (`apps/web/src/lib/organiser.ts`), and the queries in `packages/db/src/studio.ts` only match the
 signed-in organiser's own rows. Clerk never loads on `/play`.
 
-## Photos and friends' approval
+## Photos
 
-- **Friends say yes themselves.** The organiser makes each friend a private link (`/friend/<token>`).
-  There they see everything the game would use, change it, say yes, or say no. Only a hash of the
-  token is stored. Any later change to what they saw needs a new yes. A no deletes their photos and
-  profile, and takes down a finished game.
-- **Nothing is made early.** `generationBlockers` (`packages/db/src/consent.ts`) must return an empty
-  list before anything is generated. It covers every friend's yes and every photo's check.
+- **The organiser speaks for their friends.** Friends don't approve anything in the app. The organiser
+  declares at `/studio/welcome` that everyone is 18 or over and happy to be in the game.
+- **Nothing is made early.** `generationBlockers` (`packages/db/src/blockers.ts`) must return an empty
+  list before anything is generated. It covers the number of friends and every photo's check.
 - **Storage** is a _private_ Vercel Blob store (`apps/web/src/lib/photo-store.ts`). Connecting one to
   the Vercel project sets `BLOB_STORE_ID`. In `next dev` without a store, files go in
   `apps/web/.local-photos`. Photos are only ever served through routes that check who is asking.
