@@ -128,7 +128,7 @@ const baseStats = z
   );
 export type BaseStats = z.infer<typeof baseStats>;
 
-/** What the drawn kit dresses a chibi body in. The sprite service maps each value to art. */
+/** How to draw a friend who has no photo (`portrait` in the web app). */
 export const lookSchema = z.object({
   skin: hex,
   hair: z.enum(['short', 'curly', 'slick', 'swept', 'quiff', 'long', 'buzz', 'bald']),
@@ -165,8 +165,18 @@ export const castMemberSchema = z.object({
   glowUp: z.object({ name: name(24), bio: text(10, 200) }),
   /** Short facts the generator used, kept so the organiser can see and edit them. */
   traits: z.array(text(2, 80)).max(8),
-  /** Paths inside the game's sprite folder. Without one, the player draws a placeholder. */
-  sprite: z.object({ photo: z.string().optional(), drawn: z.string().optional() }).optional(),
+  /**
+   * The friend's cut-out photo: a file name in the game's own sprite folder, so a pack can't point
+   * the player anywhere else. Without one, the player draws them from their look.
+   */
+  sprite: z
+    .object({
+      photo: z
+        .string()
+        .max(60)
+        .regex(/^[a-z0-9-]+\.webp$/, 'a file name like friend-1.webp'),
+    })
+    .optional(),
 });
 export type CastMember = z.infer<typeof castMemberSchema>;
 

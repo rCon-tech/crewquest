@@ -1,10 +1,11 @@
 'use client';
 
 import { TEAM_SIZE, type Difficulty } from '@crewquest/engine';
-import { BASE_MAX, STATS, type Pack } from '@crewquest/pack-schema';
+import { BASE_MAX, STATS, type CastMember, type Pack } from '@crewquest/pack-schema';
+import Link from 'next/link';
 import { useState } from 'react';
-import { Avatar } from './Avatar';
-import { HomeLink } from './Handheld';
+import { Avatar, Figure } from './Avatar';
+import { Backdrop } from './Backdrop';
 import { TypeBadge } from './TypeBadge';
 
 const STAT_LABEL = {
@@ -28,79 +29,86 @@ export function TeamSelect({
 }) {
   const size = Math.min(TEAM_SIZE, Math.floor(pack.cast.length / 2));
   const [picked, setPicked] = useState<string[]>([]);
+  const [looking, setLooking] = useState<CastMember | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
-  const toggle = (id: string) =>
-    setPicked((p) =>
-      p.includes(id) ? p.filter((x) => x !== id) : p.length < size ? [...p, id] : p,
-    );
+  const drop = (id: string) => setPicked((p) => p.filter((x) => x !== id));
+  const tap = (member: CastMember) => {
+    setLooking(member);
+    if (picked.includes(member.id)) drop(member.id);
+    else if (picked.length < size) setPicked([...picked, member.id]);
+  };
 
   return (
-    <main className="p-4 pb-44">
-      <header className="mb-4">
-        <HomeLink />
-        <p className="mt-3 text-lilac">{pack.meta.group}</p>
-        <h1 className="text-3xl">{pack.meta.title}</h1>
-        <p className="mt-1">Pick {size} for your crew. The first one you pick leads.</p>
+    <main className="flex flex-col gap-3 px-2 pt-[max(0.375rem,env(safe-area-inset-top))] pb-48">
+      <header className="flex items-center gap-3">
+        <Link href="/" className="gb-chip">
+          ← Home
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate text-right text-xl">{pack.meta.title}</h1>
       </header>
 
-      <ul className="flex flex-col gap-3">
+      <Preview member={looking ?? pack.cast[0]} />
+
+      <p className="flex min-h-11 items-center justify-center text-center text-sm text-lilac">
+        {looking?.bio ?? `Tap ${size} friends for your crew. The first one you pick leads.`}
+      </p>
+
+      <ul className="grid grid-cols-4 gap-2">
         {pack.cast.map((c) => {
           const order = picked.indexOf(c.id);
-          const on = order >= 0;
           return (
             <li key={c.id}>
               <button
                 type="button"
-                onClick={() => toggle(c.id)}
-                aria-pressed={on}
-                className={`flex w-full flex-col gap-2 gb-frame h-full p-3 text-left ${on ? 'bg-gold shadow-[inset_0_0_0_2px_#fff,0_3px_0_rgb(40_40_72/0.35)]' : 'hover:bg-[#fff4c0]'}`}
+                onClick={() => tap(c)}
+                aria-pressed={order >= 0}
+                aria-label={c.name}
+                className={`gb-pick relative block w-full ${order >= 0 ? 'gb-picked' : ''} ${looking?.id === c.id ? 'gb-looking' : ''}`}
               >
-                <div className="flex items-center gap-3">
-                  <Avatar member={c} size={56} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-lg leading-tight font-bold">{c.name}</p>
-                    <p>{c.friend}</p>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {c.types.map((t) => (
-                        <TypeBadge key={t} type={t} />
-                      ))}
-                    </div>
-                  </div>
-                  {on && (
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-ink bg-ember font-bold text-paper">
-                      {order + 1}
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm">{c.bio}</p>
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                  {STATS.map((s) => (
-                    <div key={s}>
-                      <dt className="flex justify-between">
-                        <span>{STAT_LABEL[s]}</span>
-                        <span>{c.base[s]}</span>
-                      </dt>
-                      <dd className="h-2.5 overflow-hidden rounded-full border-2 border-ink bg-paper">
-                        <div
-                          className="h-full bg-leaf"
-                          style={{ width: `${(100 * c.base[s]) / BASE_MAX}%` }}
-                        />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="mt-auto text-xs">
-                  Signature: <span className="font-bold">{c.signature.name}</span>
-                </p>
+                <Avatar member={c} size="fill" />
+                <span className="gb-outlined absolute inset-x-1 bottom-0.5 truncate text-center text-base leading-tight">
+                  {c.friend}
+                </span>
+                {order >= 0 && (
+                  <span className="gb-outlined absolute -top-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full border-2 border-ink bg-ember">
+                    {order + 1}
+                  </span>
+                )}
               </button>
             </li>
           );
         })}
       </ul>
 
-      <footer className="fixed inset-x-0 bottom-0 mx-auto max-w-phone border-t-4 border-[#241c5c] bg-[#362a80] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="flex flex-col gap-2">
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="CPU difficulty">
+      <footer className="fixed inset-x-0 bottom-0 mx-auto flex max-w-phone flex-col gap-2 border-t-4 border-[#241c5c] bg-[#362a80] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-stretch gap-2">
+          <div className="flex gap-1.5" role="group" aria-label="Your crew">
+            {Array.from({ length: size }, (_, i) => {
+              const member = pack.cast.find((c) => c.id === picked[i]);
+              return member ? (
+                <button
+                  key={member.id}
+                  type="button"
+                  aria-label={`Drop ${member.friend}`}
+                  onClick={() => drop(member.id)}
+                >
+                  <Avatar member={member} size={52} />
+                </button>
+              ) : (
+                <span
+                  key={i}
+                  className="flex size-[52px] items-center justify-center rounded-xl border-3 border-dashed border-[#6a5cc0] text-xl text-[#8a7cd8]"
+                >
+                  {i + 1}
+                </span>
+              );
+            })}
+          </div>
+          <div
+            className="grid flex-1 grid-cols-3 overflow-hidden rounded-xl border-3 border-[#16142c] bg-[#16142c]"
+            role="radiogroup"
+            aria-label="CPU difficulty"
+          >
             {DIFFICULTIES.map((d) => (
               <button
                 key={d.id}
@@ -108,22 +116,74 @@ export function TeamSelect({
                 role="radio"
                 aria-checked={difficulty === d.id}
                 onClick={() => setDifficulty(d.id)}
-                className={`gb-button ${difficulty === d.id ? 'gb-amber' : 'gb-violet'}`}
+                className={`text-sm ${difficulty === d.id ? 'gb-outlined bg-[#e4a440]' : 'text-lilac'}`}
               >
                 {d.label}
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            disabled={picked.length !== size}
-            onClick={() => onStart(picked, difficulty)}
-            className="gb-button gb-red text-2xl uppercase"
-          >
-            {picked.length === size ? 'Battle!' : `Pick ${size - picked.length} more`}
-          </button>
         </div>
+        <button
+          type="button"
+          disabled={picked.length !== size}
+          onClick={() => onStart(picked, difficulty)}
+          className="gb-button gb-red py-1.5 text-2xl uppercase"
+        >
+          {picked.length === size ? 'Battle!' : `Pick ${size - picked.length} more`}
+        </button>
       </footer>
     </main>
+  );
+}
+
+/** Whoever you tapped last, full size, with what they're good at. */
+function Preview({ member }: { member: CastMember }) {
+  return (
+    <section
+      aria-label={member.name}
+      className="gb-screen relative h-[15.75rem] overflow-hidden text-paper"
+    >
+      <Backdrop scene="club" className="absolute inset-0 h-full w-full" />
+      <div
+        className="absolute inset-0 opacity-55 mix-blend-hard-light"
+        style={{ background: `linear-gradient(100deg, transparent 20%, ${member.colour} 75%)` }}
+      />
+      <div key={member.id} className="gb-arrive absolute bottom-3 -left-5 w-60">
+        <span
+          className="absolute inset-x-7 -bottom-2 h-8 rounded-[50%] border-3 border-ink shadow-[0_5px_0_#16142c]"
+          style={{ background: member.colour }}
+        />
+        <Figure member={member} className="relative block w-full" />
+      </div>
+      <div className="absolute inset-y-1.5 right-1.5 flex w-[10.75rem] flex-col gap-1.5">
+        <div className="gb-hud flex-1 px-2 py-1.5">
+          <p className="text-xl leading-none text-gold">{member.name}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {member.types.map((t) => (
+              <TypeBadge key={t} type={t} />
+            ))}
+          </div>
+          <dl className="mt-1.5 flex flex-col gap-0.5">
+            {STATS.map((s) => (
+              <div key={s}>
+                <dt className="flex justify-between text-[1.05rem] leading-tight">
+                  <span className="text-lilac">{STAT_LABEL[s]}</span>
+                  <span>{member.base[s]}</span>
+                </dt>
+                <dd className="h-2 border border-[#0c0a1c] bg-[#3a2440]">
+                  <div
+                    className="gb-bar h-full bg-[#5ce0ff] transition-[width] duration-300"
+                    style={{ width: `${(100 * member.base[s]) / BASE_MAX}%` }}
+                  />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-1.5 text-[1.05rem] leading-none">
+            <span className="text-gold">★</span> {member.signature.name}
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }

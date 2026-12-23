@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Friend } from './Friend';
+import { Backdrop } from './Backdrop';
 
 /** The console's dark, glossy screen surround with its power light. Whatever's inside is on screen. */
 export function Screen({
@@ -15,7 +15,7 @@ export function Screen({
         aria-hidden
         className="absolute top-1/2 left-3 size-2.5 rounded-full bg-[#78f878] shadow-[0_0_8px_#78f878]"
       />
-      <div className={`gb-scene overflow-hidden rounded-lg ${className}`}>{children}</div>
+      <div className={`overflow-hidden rounded-lg ${className}`}>{children}</div>
     </div>
   );
 }
@@ -50,6 +50,15 @@ export function HomeLink() {
   );
 }
 
+/** Some of the demo crew, back row first. Their faces are computer-generated. */
+const LINE_UP = [
+  { id: 'dev', left: '10%', width: '38%' },
+  { id: 'tom', left: '54%', width: '38%' },
+  { id: 'niamh', left: '-10%', width: '44%' },
+  { id: 'marcus', left: '66%', width: '44%' },
+  { id: 'priya', left: '27%', width: '46%' },
+];
+
 /** The title screen on a handheld console, with the page's own content below it. */
 export function Handheld({
   children,
@@ -63,15 +72,23 @@ export function Handheld({
     <main className="flex flex-col gap-6 px-5 pt-8 pb-10">
       {!home && <HomeLink />}
       <Screen>
-        <div className="flex flex-col items-center gap-4 pt-7 text-center">
-          <h1 className="gb-logo text-[clamp(2.75rem,16.5vw,5rem)]">CrewQuest</h1>
-          <p className="rounded-full bg-ink px-4 py-1 text-sm text-paper">
+        <div className="relative isolate flex aspect-[6/5] flex-col items-center text-center">
+          <Backdrop scene="rooftop" className="absolute inset-0 -z-10 h-full w-full" />
+          <h1 className="gb-logo mt-5 text-[clamp(2.75rem,16vw,4.9rem)]">CrewQuest</h1>
+          <p className="mt-4 rounded-full bg-ink px-4 text-sm text-paper">
             A game starring your friends
           </p>
-          <div aria-hidden className="flex w-full justify-between px-5 pt-3 pb-3">
-            <Friend hair="#5a3420" skin="#f0b890" top="#d85040" />
-            <Friend hair="#282030" skin="#9c6440" top="#f0c040" />
-            <Friend hair="#e07830" skin="#f8d0b0" top="#4880d8" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[56%]">
+            {LINE_UP.map(({ id, left, width }) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={id}
+                src={`/crew/${id}.webp`}
+                alt=""
+                className="absolute bottom-0 max-w-none"
+                style={{ left, width }}
+              />
+            ))}
           </div>
         </div>
       </Screen>

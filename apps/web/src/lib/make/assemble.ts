@@ -23,7 +23,7 @@ import { z } from 'zod';
  * someone is, and this code owns every number and id, so a pack can't come out malformed.
  */
 
-export const GENERATOR_VERSION = 'claude-1';
+export const GENERATOR_VERSION = 'claude-2';
 
 type Shape = Pick<Move, 'power' | 'cost' | 'priority' | 'effects'>;
 
@@ -197,6 +197,8 @@ export function assemble(
   game: Pick<Game, 'title' | 'groupName' | 'tone'>,
   friends: Pick<Friend, 'displayName'>[],
   looks: Look[],
+  /** Each friend's cut-out photo, or null to draw them from their look. */
+  sprites: (string | null)[],
   written: Written,
   lines: Lines,
 ): Pack {
@@ -231,6 +233,7 @@ export function assemble(
         bio: line(`${c.friend}.bio`),
         colour: TYPE_COLOUR[types[0]],
         look: looks[i],
+        ...(sprites[i] && { sprite: { photo: sprites[i] } }),
         glowUp: { name: line(`${c.friend}.glow_up.name`), bio: line(`${c.friend}.glow_up.bio`) },
         traits: [],
       };

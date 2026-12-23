@@ -8,14 +8,13 @@ writes is ever run as code, and one shared runtime plays every pack.
 
 ## Layout
 
-| Path                         | What it is                                                                                                                                                                                                                                                |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/pack-schema`       | The content pack: zod schema, name rules, the shared move library, type chart, and a fixture pack of 8 invented friends.                                                                                                                                  |
-| `packages/engine`            | The battle engine (pure and seeded), the CPU, the simulator and the balance gate. Takes a `Ruleset` built from a pack; imports no content.                                                                                                                |
-| `packages/db`                | Postgres schema and migrations (Drizzle, Neon). Migrations run before every Vercel build using the `DATABASE_URL` Vercel's Neon integration sets; without it they're skipped. After changing `src/schema.ts`, run `pnpm --filter @crewquest/db generate`. |
-| `apps/web`                   | The player (Next.js): `/play/<gameId>` loads a pack, then team select and battle mode against the CPU. `/play/demo` is the invented demo crew. The studio (`/studio`) is where an invited organiser signs in and sets up a game and its friends.          |
-| `services/sprites` (phase 1) | Sprite service, Python on Cloud Run.                                                                                                                                                                                                                      |
-| `docs/`                      | Battle rules and the content policy.                                                                                                                                                                                                                      |
+| Path                   | What it is                                                                                                                                                                                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/pack-schema` | The content pack: zod schema, name rules, the shared move library, type chart, and a fixture pack of 8 invented friends.                                                                                                                                  |
+| `packages/engine`      | The battle engine (pure and seeded), the CPU, the simulator and the balance gate. Takes a `Ruleset` built from a pack; imports no content.                                                                                                                |
+| `packages/db`          | Postgres schema and migrations (Drizzle, Neon). Migrations run before every Vercel build using the `DATABASE_URL` Vercel's Neon integration sets; without it they're skipped. After changing `src/schema.ts`, run `pnpm --filter @crewquest/db generate`. |
+| `apps/web`             | The player (Next.js): `/play/<gameId>` loads a pack, then team select and battle mode against the CPU. `/play/demo` is the invented demo crew. The studio (`/studio`) is where an invited organiser signs in and sets up a game and its friends.          |
+| `docs/`                | Battle rules and the content policy.                                                                                                                                                                                                                      |
 
 ## Commands
 
@@ -34,6 +33,23 @@ looks like a 16-bit handheld game: a purple console, cream dialogue boxes, gloss
 font. The colours and the `gb-` classes are in `apps/web/src/app/globals.css`, and
 `apps/web/src/lib/clerk-appearance.ts` gives Clerk's own forms the same look. The console is our own
 drawing; keep real console names and logos off it.
+
+People are always their own photos, cut out like stand-up cards, in front of pixel-art scenes. A friend
+with no photo is drawn as pixels instead (`apps/web/src/lib/portrait.ts`). The demo crew's faces are
+computer-generated and belong to nobody (`apps/web/public/crew/README.md`).
+
+## How a battle plays
+
+The engine works out a whole turn at once. `apps/web/src/lib/playback.ts` turns its events into steps,
+each with a line of text, something for the stage to play, what the bars show by then and how long it
+lasts. `Battle.tsx` shows them one at a time; a tap skips ahead. `apps/web/src/lib/stage` draws them:
+
+- `scenes.ts`: the places battles happen.
+- `effects.ts`: what each type of move, status and stat change looks like.
+- `stage.ts`: how people move, the camera, and the close-ups for signature moves and team-ups. Each frame
+  depends only on the step and how far through it is, so skipping can't leave the picture out of step.
+
+With reduced motion switched on, nothing shakes, flashes or spins.
 
 ## On a phone
 
@@ -78,17 +94,20 @@ anyone outside the invite list can upload.
 `makeGameAction` locks the game and answers at once, and `makeGame` (`apps/web/src/lib/make/run.ts`)
 carries on in the background. Claude never writes a pack directly:
 
-1. **Looks** (`looks.ts`): one call a friend turns their photos into a `look` for the drawn character
-   and a few notes on clothes and setting. Names aren't sent with photos.
-2. **Writing** (`write.ts`): one call writes names, bios, moves and combos, and picks from fixed
+1. **Looks** (`looks.ts`): one call a friend picks their best photo, says where the head is, and gives a
+   `look` for the drawn character and a few notes on clothes and setting. Names aren't sent with photos.
+2. **Cutting out** (`sprites.ts`, `cutout.ts`): a small open model on our own server
+   (`apps/web/models`) takes the background off that photo. The person isn't redrawn.
+3. **Writing** (`write.ts`): one call writes names, bios, moves and combos, and picks from fixed
    lists. `assemble.ts` turns those picks into ids and numbers.
-3. **Checking** (`check-lines.ts`): every line is checked against the content policy and the off-limits
+4. **Checking** (`check-lines.ts`): every line is checked against the content policy and the off-limits
    lists. A failing line is rewritten up to 3 times, then swapped for a plain one.
-4. **Balance** (`tunePack` in the engine): stats, signature power and, if needed, library moves are
+5. **Balance** (`tunePack` in the engine): stats, signature power and, if needed, library moves are
    adjusted until the balance gate passes.
 
 If any step fails nothing is published, and trying again reuses the looks and writing already paid for.
-Taking a finished game offline (`reopenGame`) is the way to change it or remove someone from it.
+Taking a finished game offline (`reopenGame`) is the way to change it or remove someone from it, and
+deletes its cut-out photos. While a game is live, anyone with its link can see them.
 
 **The cost guard** (`cost.ts`, `packages/db/src/generation.ts`):
 
