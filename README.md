@@ -71,6 +71,10 @@ character, run `node scripts/icons.ts` in `apps/web`.
   `packages/pack-schema/src/story.ts` has the shape and its checks.
 - **The friends are the characters.** Everybody else is made up for the story and drawn in pixels from
   a `look`.
+- **Drawing people** happens in `apps/web/src/lib/world`: `ink.ts` lights the shapes, `hair.ts` builds hair
+  lock by lock, `busts.ts` draws the big portraits and `people.ts` the figures on the map. A look's `build`
+  sets the face and shoulders. Choosing she, he or they sets the player's starting look
+  (`apps/web/src/lib/story/you.ts`), and anything they then pick for themselves stays.
 - **The world** is in `apps/web/src/lib/world`: the layouts as text, how they join up, and the painting.
   It's all drawn in code for this game. Claude never makes a map, and `apps/web/test/world.test.ts`
   checks that everywhere can be reached.

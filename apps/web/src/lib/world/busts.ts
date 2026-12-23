@@ -1,365 +1,300 @@
 import type { Look } from '@crewquest/pack-schema';
 import { mix } from '../stage/pixels';
-import { box, INK, oval, poly, Sheet, svg, type Mask } from './ink';
-import { coloursOf, type Colours } from './people';
+import { Hair } from './hair';
+import { box, INK, oval, placed, Sheet, shades, type Mask } from './ink';
+import { buildOf, coloursOf, eyesOf, type Build, type Colours } from './people';
 
 /** Somebody from the chest up, for when they talk and just before a battle. */
 
-export const BUST = 128;
-const M = BUST / 2;
-const EYES = ['#6c4428', '#4c3420', '#3c6c9c', '#4c7c58', '#6c4428', '#5c5470'];
+/** The picture is drawn in units of a 128 square, with this many pixels to each. */
+const FINE = 1.75;
+const UNITS = 128;
+export const BUST = UNITS * FINE;
+const M = UNITS / 2;
 /** How they hold their face: friendly, sure of themselves, or not having it. */
-type Mood = 'warm' | 'smug' | 'stern';
+export type Mood = 'warm' | 'smug' | 'stern';
 
 const hash = (text: string) => [...text].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 const both = (draw: (side: -1 | 1) => void) => ([-1, 1] as const).forEach(draw);
+/** A shape drawn round the middle of the picture. */
+const at = (d: string, side: -1 | 1 = 1) => placed(d, M, side);
 
-function clothes(s: Sheet, look: Look, k: Colours): void {
+/** Half-widths, and how the features sit. */
+type Shape = {
+  neck: number;
+  shoulder: number;
+  /** How high the shoulders are where they meet the arms. */
+  slope: number;
+  jaw: number;
+  chin: number;
+  eye: { wide: number; tall: number };
+  brow: number;
+};
+const SHAPES: Record<Build, Shape> = {
+  soft: { neck: 7.8, shoulder: 39, slope: 109, jaw: 14.4, chin: 3.6, eye: { wide: 7.6, tall: 7.8 }, brow: 1.5 }, // prettier-ignore
+  even: { neck: 9.4, shoulder: 44, slope: 107, jaw: 16.4, chin: 5.4, eye: { wide: 7.3, tall: 7 }, brow: 2.1 }, // prettier-ignore
+  broad: { neck: 12.4, shoulder: 52, slope: 104, jaw: 19, chin: 8.4, eye: { wide: 6.9, tall: 6 }, brow: 3 }, // prettier-ignore
+};
+
+function clothes(s: Sheet, look: Look, k: Colours, b: Shape): void {
   const { outer, top, skin } = k;
-  const torso = s.part(svg(`M${M - 13} 91 Q${M - 40} 95 ${M - 47} 108 Q${M - 51} 118 ${M - 52} 130 H${M + 52} Q${M + 51} 118 ${M + 47} 108 Q${M + 40} 95 ${M + 13} 91Z`), outer.base); // prettier-ignore
-  s.fill(svg(`M${M + 20} 90 Q${M + 32} 108 ${M + 26} 130 H${M + 56} V90Z`), outer.dark, torso);
-  s.fill(
-    svg(`M${M - 43} 106 Q${M - 34} 98 ${M - 20} 96 Q${M - 34} 102 ${M - 41} 112Z`),
-    outer.light,
-    torso,
-  );
-  // Where the sleeves start.
-  s.fill(svg(`M${M - 34} 112 Q${M - 31} 120 ${M - 33} 130 H${M - 35} Q${M - 33.4} 120 ${M - 36} 112Z`), outer.deep, torso); // prettier-ignore
-  s.fill(svg(`M${M + 34} 112 Q${M + 31} 120 ${M + 33} 130 H${M + 35} Q${M + 33.4} 120 ${M + 36} 112Z`), outer.deep, torso); // prettier-ignore
+  const { neck: n, shoulder: w, slope } = b;
+  const torso = s.form(at(`M${-n - 3} 89 C${-n - 8} 95 ${-w + 12} 95 ${-w + 2} ${slope - 1} C${-w - 3} ${slope + 6} ${-w - 4} 121 ${-w - 5} 134 H${w + 5} C${w + 4} 121 ${w + 3} ${slope + 6} ${w - 2} ${slope - 1} C${w - 12} 95 ${n + 8} 95 ${n + 3} 89Z`), outer.ramp, 11); // prettier-ignore
+  // Sleeve seams, and the creases where the arms hang.
+  both((side) => {
+    s.tint(at(`M${w - 13} 107 Q${w - 9} 118 ${w - 11} 134 H${w - 13} Q${w - 11} 118 ${w - 14.4} 108Z`, side), outer.deep, 0.75, torso); // prettier-ignore
+    s.tint(at(`M${w - 14} 111 Q${w - 20} 115 ${w - 25} 114 Q${w - 20} 118 ${w - 13} 115Z`, side), outer.deep, 0.5, torso); // prettier-ignore
+    s.tint(at(`M${w - 8} 113 Q${w - 4} 118 ${w} 118 Q${w - 5} 121 ${w - 9} 118Z`, side), outer.deep, 0.45, torso); // prettier-ignore
+  });
 
-  const neck = s.part(svg(`M${M - 10} 72 H${M + 10} V93 Q${M} 101 ${M - 10} 93Z`), skin.base);
-  s.fill(svg(`M${M - 12} 76 Q${M} 96 ${M + 12} 82 V104 H${M + 3} Q${M - 4} 92 ${M - 12} 86Z`), skin.dark, neck); // prettier-ignore
+  const deep = look.neck === 'v' ? 'L0 117 L' : look.neck === 'collar' || look.neck === 'hood' ? 'Q0 112' : 'Q0 101'; // prettier-ignore
+  const neck = s.form(at(`M${-n} 70 V88 Q${-n - 1} 92 ${-n - 2.4} 93 ${deep} ${n + 2.4} 93 Q${n + 1} 92 ${n} 88 V70Z`), skin.ramp, 5); // prettier-ignore
+  // The head's shadow, then the collarbones.
+  s.tint(at(`M${-n - 1} 70 V84 Q0 97 ${n + 5} 90 V70Z`), skin.deep, 0.5, neck);
+  s.tint(at('M-9 98.6 Q-4 99 -1.4 101.6 Q-5 100.6 -9 100Z'), skin.dark, 0.6, neck);
+  s.tint(at('M9 98.6 Q4 99 1.4 101.6 Q5 100.6 9 100Z'), skin.dark, 0.6, neck);
 
   if (look.outer !== 'none') {
     const wide = look.outer === 'open' ? 21 : 13;
-    const shirt = s.part(
-      svg(`M${M - 12} 92 Q${M} 104 ${M + 12} 92 L${M + wide} 130 H${M - wide}Z`),
-      top.base,
-    );
-    s.fill(svg(`M${M + 5} 94 L${M + 9} 130 H${M + 26} V92Z`), top.dark, shirt);
+    const shirt = s.form(at(`M${-n - 3} 91 Q0 ${look.neck === 'v' ? 122 : 108} ${n + 3} 91 L${wide} 134 H${-wide}Z`), top.ramp, 7); // prettier-ignore
+    s.tint(at(`M${n - 2} 92 L${wide - 5} 134 H${wide + 4} L${n + 6} 90Z`), top.deep, 0.42, shirt);
+    s.tint(at('M-4 116 Q-2 124 -5 134 H-7 Q-4 124 -5.4 116Z'), top.deep, 0.4, shirt);
   }
-  if (look.neck === 'v') {
-    const skinV = s.part(poly([M - 11, 91], [M + 11, 91], [M, 114]), skin.base);
-    s.fill(poly([M + 1, 88], [M + 14, 88], [M, 116]), skin.dark, skinV);
-  }
-  if (look.neck === 'crew') {
-    s.part(
-      svg(`M${M - 13} 89 Q${M} 103 ${M + 13} 89 L${M + 15} 93 Q${M} 109 ${M - 15} 93Z`),
-      top.dark,
-    );
+  if (look.neck === 'crew' || look.neck === 'v') {
+    const low = look.neck === 'v' ? 118 : 102;
+    const curve = (d: number) => (look.neck === 'v' ? `L0 ${low + d}` : `Q0 ${low + d + 4}`);
+    s.form(at(`M${-n - 1.4} 89 ${curve(-2)} ${look.neck === 'v' ? 'L' : ''}${n + 1.4} 89 L${n + 5} 91.6 ${curve(3)} ${look.neck === 'v' ? 'L' : ''}${-n - 5} 91.6Z`), top.ramp, 2); // prettier-ignore
   }
   if (look.neck === 'turtle') {
-    const roll = s.part(svg(`M${M - 13} 84 Q${M} 91 ${M + 13} 84 L${M + 15} 97 Q${M} 105 ${M - 15} 97Z`), top.base); // prettier-ignore
-    s.fill(box(M + 4, 82, 14, 24), top.dark, roll);
-    s.fill(
-      svg(`M${M - 12} 88 Q${M} 95 ${M + 13} 88 V89.4 Q${M} 96.4 ${M - 12} 89.4Z`),
-      top.deep,
-      roll,
-    );
+    const roll = s.form(at(`M${-n - 1.6} 82 Q0 90 ${n + 1.6} 82 L${n + 4} 97 Q0 107 ${-n - 4} 97Z`), top.ramp, 5); // prettier-ignore
+    for (let x = -n; x <= n; x += 3) s.tint(box(M + x - 0.4, 84, 0.9, 22), top.deep, 0.35, roll);
+    s.tint(at(`M${-n - 3} 87.6 Q0 95.6 ${n + 3} 87.6 V89.2 Q0 97.2 ${-n - 3} 89.2Z`), top.deep, 0.6, roll); // prettier-ignore
   }
   if (look.outer !== 'none') {
     if (look.outer === 'jacket' && look.neck === 'collar') {
-      const tie = s.part(poly([M - 4, 100], [M + 4, 100], [M + 3, 106], [M + 7, 130], [M - 7, 130], [M - 3, 106]), '#b83048'); // prettier-ignore
-      s.fill(poly([M + 1, 98], [M + 8, 98], [M + 9, 130], [M + 2, 130]), '#84203c', tie);
-      s.fill(box(M - 5, 105.4, 10, 1.2), '#641830', tie);
+      const tie = shades('#c03850');
+      s.form(at('M-3 105 H3 L6.4 134 H-6.4Z'), tie.ramp, 3);
+      s.form(at('M-4.4 99.6 H4.4 L3 106.6 H-3Z'), tie.ramp, 2.4);
     }
     both((side) => {
-      const at = look.outer === 'open' ? 19 : 9;
-      const lapel = s.part(svg(`M${M + side * 12} 90 L${M + side * 27} 97 L${M + side * 23} 107 L${M + side * 27} 109 L${M + side * at} 130 H${M + side * (at - 4)} Z`), side < 0 ? outer.light : outer.base); // prettier-ignore
-      if (side > 0) s.fill(svg(`M${M + 20} 88 H${M + 40} V130 H${M + 14}Z`), outer.dark, lapel);
+      const edge = look.outer === 'open' ? 19 : 9;
+      if (look.outer === 'open') {
+        // A shirt collar and a row of poppers.
+        s.form(at(`M${n + 2} 87 Q${n + 9} 89 ${n + 14} 95 L${n + 12} 107 L${n + 1.4} 97Z`, side), outer.ramp, 3); // prettier-ignore
+        s.tint(at(`M${edge + 2.4} 108 L${edge + 3.4} 134 H${edge + 2.4} L${edge + 1.2} 108Z`, side), outer.deep, 0.7, torso); // prettier-ignore
+        for (const y of [111, 122]) s.fill(oval(M + side * (edge - 0.6), y, 1.3, 1.3), '#f0d890', torso); // prettier-ignore
+      } else {
+        const lapel = s.form(at(`M${n} 88 L${n + 13} 95 L${n + 11} 105 L${n + 15} 107.4 L${edge + 0.6} 134 H${edge - 4}Z`, side), outer.ramp, 3); // prettier-ignore
+        if (side > 0) s.tint(at('M0 84 H60 V134 H0Z'), outer.deep, 0.22, lapel);
+      }
     });
   }
   if (look.neck === 'collar') {
-    const cloth = look.outer === 'none' ? top.light : mix(look.top, '#ffffff', 0.6);
-    both((side) => s.part(poly([M, 100], [M + side * 11, 87], [M + side * 19, 95], [M + side * 11, 107]), side < 0 ? cloth : mix(cloth, '#2c2058', 0.16))); // prettier-ignore
+    const cloth = shades(look.outer === 'none' ? mix(look.top, '#ffffff', 0.16) : mix(look.top, '#ffffff', 0.72)); // prettier-ignore
+    both((side) => s.form(at(`M0 101 L${n + 0.6} 85.6 Q${n + 7} 88 ${n + 9.4} 94 L${n + 1} 109Z`, side), cloth.ramp, 3)); // prettier-ignore
     if (look.outer === 'none') {
-      s.fill(box(M - 0.5, 104, 1, 26), top.deep);
-      for (const y of [109, 120]) s.fill(oval(M + 3, y, 1.4, 1.4), top.light);
+      s.tint(at('M-3.6 108 V134 H-4.4 V108Z M3.6 108 V134 H4.4 V108Z'), top.deep, 0.6, torso);
+      for (const y of [111, 121]) s.form(oval(M, y, 1.6, 1.6), cloth.ramp, 1.4);
     }
   }
   if (look.neck === 'hood') {
-    const hood = s.part(svg(`M${M - 13} 86 Q${M - 27} 88 ${M - 25} 97 Q${M - 14} 109 ${M} 110 Q${M + 14} 109 ${M + 25} 97 Q${M + 27} 88 ${M + 13} 86 Q${M + 10} 101 ${M} 101 Q${M - 10} 101 ${M - 13} 86Z`), top.base); // prettier-ignore
-    s.fill(svg(`M${M + 4} 86 H${M + 30} V112 H${M + 4}Z`), top.dark, hood);
-    s.fill(
-      svg(`M${M - 24} 94 Q${M - 22} 89 ${M - 15} 89 Q${M - 20} 92 ${M - 21} 97Z`),
-      top.light,
-      hood,
-    );
+    const hood = s.form(at(`M${-n - 1} 84 C${-n - 15} 85 ${-n - 19} 94 ${-n - 13} 101 C${-n - 6} 109 -5 113 0 113.6 C5 113 ${n + 6} 109 ${n + 13} 101 C${n + 19} 94 ${n + 15} 85 ${n + 1} 84 C${n + 3} 94 6 102.6 0 103 C-6 102.6 ${-n - 3} 94 ${-n - 1} 84Z`), top.ramp, 7); // prettier-ignore
+    // The lining, then folds in the cloth.
+    s.tint(at(`M${-n - 1} 84 C${-n - 3} 94 -6 102.6 0 103 C6 102.6 ${n + 3} 94 ${n + 1} 84 L${n + 4} 84.4 C${n + 6} 95 7 105 0 105.6 C-7 105 ${-n - 6} 95 ${-n - 4} 84.4Z`), top.deep, 0.62, hood); // prettier-ignore
     both((side) => {
-      s.fill(box(M + side * 8 - 1, 107, 2, 14, 1), '#f4f0e8');
-      s.fill(box(M + side * 8 - 1.4, 119, 2.8, 4, 1), '#c8c0d0');
+      s.tint(at(`M${n + 11} 89 Q${n + 9} 99 ${n - 1} 105.6 Q${n + 7} 98 ${n + 8.6} 89Z`, side), top.deep, 0.4, hood); // prettier-ignore
+      const cord = shades('#f0ece8');
+      s.fill(oval(M + side * 7.4, 107.4, 1.6, 1.6), '#c8b070');
+      s.form(box(M + side * 7.6 - 1.1, 108, 2.2, side < 0 ? 15 : 12, 1), cord.ramp, 1);
+      s.form(box(M + side * 7.6 - 1.5, side < 0 ? 121 : 118, 3, 4.4, 1), shades('#a8a0b8').ramp, 1);
     });
   }
 }
 
-function face(s: Sheet, look: Look, k: Colours, mood: Mood, eye: string): Mask {
+function eyes(s: Sheet, look: Look, k: Colours, b: Shape, mood: Mood, face: Mask): void {
+  const { skin } = k;
+  const { wide: w } = b.eye;
+  const t = b.eye.tall + (look.eyes === 'round' ? 0.9 : 0);
+  const soft = b === SHAPES.soft;
+  const eye = eyesOf(look);
+  const lid = mood === 'warm' ? 0 : t * 0.36;
+  both((side) => {
+    const x = M + side * 10.9;
+    const y = 57.6;
+    const put = (d: string) => (p: Path2D) => p.addPath(new Path2D(d), new DOMMatrix([side, 0, 0, 1, x, y])); // prettier-ignore
+    // The socket's shade, so the eye sits in the face.
+    s.tint(oval(x, y - 1, w + 1.6, t + 1.6), skin.dark, 0.11, face);
+    const white = s.fill(put(`M${-w} 1.8 C${-w + 1.4} ${-t} ${w - 3} ${-t - 0.8} ${w} -0.4 C${w - 1.6} ${t * 0.86} ${-w + 3} ${t * 0.9} ${-w} 1.8Z`), '#fffaf6', face); // prettier-ignore
+    const iris = s.fill(oval(x - side * 0.3, y - 0.3, 4.5, t * 0.86), eye.base, white);
+    s.fill(oval(x - side * 0.3, y + t * 0.42, 3.4, t * 0.36), eye.light, iris);
+    s.fill(oval(x - side * 0.3, y + t * 0.56, 2, t * 0.18), eye.bright, iris);
+    s.fill(box(x - 6, y - t - 1, 12, t * 0.72), eye.deep, iris);
+    s.fill(oval(x - side * 0.3, y - 0.2, 2, 2.7), '#140c20', iris);
+    s.tint(box(x - 9, y - t - 2, 18, lid + 3.4), '#40306c', 0.3, white);
+    if (lid) s.fill(box(x - 9, y - t - 2, 18, lid + 2), skin.mid, white);
+    s.fill(oval(x - 1.7, y - t * 0.36 + lid * 0.7, 1.5, 1.7), '#ffffff', white);
+    s.fill(oval(x + 1.9, y + t * 0.38, 0.8, 0.8), '#ffffff', white);
+    // The top lid and lashes, and a light line below.
+    const thick = soft ? 2.6 : 1.9;
+    const flick = soft ? 2.6 : 0.8;
+    s.fill(put(`M${-w - 0.7} 2.4 C${-w + 1} ${-t - 0.6 + lid} ${w - 3.4} ${-t - thick + 0.2 + lid} ${w + flick} ${-2.6 + lid * 0.5 - flick * 0.5} Q${w + 0.6} -1 ${w + 0.6} 1.4 C${w - 2.4} ${-t + 1.5 + lid} ${-w + 2.4} ${-t + 1.3 + lid} ${-w - 0.7} 2.4Z`), '#1c1428'); // prettier-ignore
+    s.tint(put(`M${-w + 3} ${t * 0.72} Q1 ${t * 1.02} ${w - 0.4} ${t * 0.3} Q1 ${t * 0.84} ${-w + 3} ${t * 0.72}Z`), skin.deep, 0.8); // prettier-ignore
+  });
+}
+
+function shades3(s: Sheet): void {
+  both((side) => {
+    const lens = s.form(at('M2.6 50 H20.4 Q22 63.4 12.4 64 Q4 63.6 2.6 50Z', side), shades('#28203c').ramp, 4); // prettier-ignore
+    const x = M + side * 11.4;
+    s.tint(placed('M-3 48 H2.4 L-3.6 66 H-9Z M4.6 48 H6.4 L0.4 66 H-1.4Z', x), '#90a8f0', 0.55, lens); // prettier-ignore
+  });
+  s.fill(at('M-24 49 H24 V52.4 H2.8 Q0 51 -2.8 52.4 H-24Z'), INK);
+}
+
+function face(s: Sheet, look: Look, k: Colours, b: Shape, mood: Mood): Mask {
   const { skin } = k;
   both((side) => {
-    const ear = s.part(
-      oval(M + side * 23, 57, 4.6, 7.4, side * -0.15),
-      side < 0 ? skin.base : skin.dark,
-    );
-    s.fill(oval(M + side * 23, 57.6, 2.2, 4.4), side < 0 ? skin.dark : skin.deep, ear);
+    const ear = s.form(oval(M + side * 23.4, 58.6, 4.4, 7, side * -0.16), skin.ramp, 3);
+    s.tint(oval(M + side * 23.8, 58.4, 2.2, 4.4, side * -0.16), skin.deep, 0.5, ear);
+    s.fill(oval(M + side * 23, 60, 1.2, 1.8), side < 0 ? skin.base : skin.mid, ear);
   });
-  const head = s.part(svg(`M${M - 23} 44 C${M - 24} 12 ${M + 24} 12 ${M + 23} 44 L${M + 22} 60 Q${M + 20} 73 ${M + 9} 81.6 Q${M} 87 ${M - 9} 81.6 Q${M - 20} 73 ${M - 22} 60Z`), skin.base); // prettier-ignore
-  s.fill(svg(`M${M + 15} 24 Q${M + 21} 52 ${M + 13} 68 Q${M + 7} 79 ${M - 4} 84 V92 H${M + 30} V24Z`), skin.dark, head); // prettier-ignore
-  s.fill(oval(M - 13, 65, 5, 2.6), mix(look.skin, '#f05848', 0.26), head);
-  s.fill(oval(M + 13, 65, 4.4, 2.4), mix(look.skin, '#d84050', 0.34), head);
-
+  const { jaw: j, chin: c } = b;
+  const head = s.form(at(`M-22.4 46 C-24 12 24 12 22.4 46 L21.6 58 C21 66 ${j + 1.4} 71 ${j} 74.4 C${j - 2.6} 79.4 ${c + 5} 84.6 ${c} 85.6 Q0 86.8 ${-c} 85.6 C${-c - 5} 84.6 ${-j + 2.6} 79.4 ${-j} 74.4 C${-j - 1.4} 71 -21 66 -21.6 58Z`), skin.ramp, 9); // prettier-ignore
+  // Cheeks.
+  const blush = mix(look.skin, '#f04c50', 0.6);
+  both((side) => {
+    s.tint(oval(M + side * 14, 67.4, 5.4, 3), blush, b === SHAPES.broad ? 0.12 : 0.26, head);
+    s.tint(oval(M + side * 14, 67.4, 3.6, 1.8), blush, 0.12, head);
+  });
   if (look.faceHair !== 'none') beard(s, look, k, head);
 
-  // Nose and mouth.
-  s.fill(
-    svg(`M${M + 1} 57 L${M + 4} 65.6 Q${M + 1} 67.6 ${M - 2} 66 Q${M + 1.4} 65 ${M + 1} 57Z`),
-    skin.dark,
-    head,
-  );
-  s.fill(
-    svg(`M${M - 2} 65.6 Q${M + 1} 68 ${M + 4} 65.6 V66.8 Q${M + 1} 69 ${M - 2} 66.8Z`),
-    skin.deep,
-    head,
-  );
-  const lip = mix(look.skin, '#641430', 0.72);
-  if (mood === 'warm') {
-    const smile = s.part(svg(`M${M - 8} 72 Q${M} 74 ${M + 8} 72 Q${M + 6} 79.4 ${M} 79.6 Q${M - 6} 79.4 ${M - 8} 72Z`), '#842840', lip); // prettier-ignore
-    s.fill(box(M - 9, 71, 18, 3.8), '#ffffff', smile);
-  } else if (mood === 'smug') {
-    s.fill(
-      svg(`M${M - 6} 75 Q${M + 2} 77 ${M + 8} 71.6 L${M + 9.6} 72.4 Q${M + 3} 79.4 ${M - 6} 76.8Z`),
-      lip,
-    );
-  } else
-    s.fill(
-      svg(`M${M - 6} 75.6 Q${M} 73.6 ${M + 6} 75.6 L${M + 6} 77.2 Q${M} 75.4 ${M - 6} 77.2Z`),
-      lip,
-    );
+  // Nose.
+  const wide = b === SHAPES.broad ? 1.25 : 1;
+  s.tint(at(`M${1.6 * wide} 58 Q${2 * wide} 64 ${3.8 * wide} 67 Q${2 * wide} 69.4 -1 68.8 Q${2 * wide} 66 ${1.6 * wide} 58Z`), skin.dark, 0.55, head); // prettier-ignore
+  s.tint(at(`M${-2.8 * wide} 67.6 Q0 70.4 ${3.2 * wide} 67.6 Q0 69 ${-2.8 * wide} 67.6Z`), skin.deep, 0.95, head); // prettier-ignore
+  s.fill(oval(M - 0.8, 65, 1.1, 1.3), mix(look.skin, '#fff4e4', 0.36), head);
 
-  if (look.eyes === 'shades') {
-    both((side) => {
-      const lens = s.part(svg(`M${M + side * 2.6} 50 H${M + side * 20} Q${M + side * 21} 62 ${M + side * 12} 62.4 Q${M + side * 4} 62 ${M + side * 2.6} 50Z`), '#1a1428', INK); // prettier-ignore
-      s.fill(poly([M + side * 11 - 6, 50], [M + side * 11 - 1, 50], [M + side * 11 - 6, 62], [M + side * 11 - 11, 62]), '#4c5890', lens); // prettier-ignore
-      s.fill(poly([M + side * 11 + 2, 50], [M + side * 11 + 4, 50], [M + side * 11 - 1, 62], [M + side * 11 - 3, 62]), '#4c5890', lens); // prettier-ignore
-    });
-    s.fill(box(M - 24, 49, 48, 2.6), INK);
-  } else {
-    const lid = mood === 'smug' ? 2.4 : 0;
-    const tall = look.eyes === 'round' ? 7 : 5.8;
-    both((side) => {
-      const x = M + side * 10.6;
-      const white = s.fill(svg(`M${x - 6.4} 57 Q${x - 4} ${56 - tall} ${x} ${56 - tall} Q${x + 4} ${56 - tall} ${x + 6.4} 57 Q${x + 3} ${57 + tall * 0.72} ${x} ${57 + tall * 0.72} Q${x - 3} ${57 + tall * 0.72} ${x - 6.4} 57Z`), '#ffffff', head); // prettier-ignore
-      s.fill(box(x - 8, 48, 16, 5), '#c4c4e0', white);
-      s.fill(oval(x + 0.4, 56.6, 3.8, 4.8), mix(eye, INK, 0.35), white);
-      s.fill(oval(x + 0.4, 58.4, 3, 2.6), mix(eye, '#ffffff', 0.18), white);
-      s.fill(oval(x + 0.4, 56.4, 1.8, 2.4), '#120c1c', white);
-      s.fill(box(x - 2.6, 53, 2.6, 2.6), '#ffffff', white);
-      if (lid) s.fill(box(x - 8, 46, 16, 8), skin.dark, white);
-      // The top lid, thicker at the outside.
-      const y = 56 - tall + lid;
-      s.fill(svg(`M${x - 7} 57.4 Q${x - 5} ${y - 0.6} ${x} ${y - 1} Q${x + 5} ${y - 0.6} ${x + 7} 57.4 Q${x + 4} ${y + 1.6} ${x} ${y + 1.2} Q${x - 4} ${y + 1.6} ${x - 7} 57.4Z`), INK); // prettier-ignore
-      s.fill(poly([x + side * 5, 53.6], [x + side * 8.4, 53], [x + side * 6.6, 57.4]), INK);
-    });
-  }
-  // Eyebrows do most of the acting.
-  const brow =
-    look.hair === 'bald' && look.faceHair === 'none' ? skin.deep : mix(k.hair.deep, INK, 0.25);
-  both((side) => {
-    const x = M + side * 10.6;
-    const [inner, outer] = mood === 'stern' ? [47, 43.6] : mood === 'smug' && side > 0 ? [43.4, 40.6] : [44.6, 44.4]; // prettier-ignore
-    s.fill(svg(`M${x - side * 7} ${inner - 1.6} Q${x} ${Math.min(inner, outer) - 3.4} ${x + side * 8} ${outer + 1} Q${x} ${Math.min(inner, outer) - 0.4} ${x - side * 7} ${inner + 1.6}Z`), brow); // prettier-ignore
-  });
+  // Mouth.
+  const lip = mix(look.skin, '#7c1838', 0.7);
+  if (mood === 'warm') {
+    const open = s.fill(at('M-7.4 73.6 Q0 75.8 7.4 73.6 Q5.4 80.6 0 80.8 Q-5.4 80.6 -7.4 73.6Z'), '#782038'); // prettier-ignore
+    s.fill(at('M-8 73 H8 L6 76 Q0 77.8 -6 76Z'), '#fffaf4', open);
+    s.fill(oval(M, 81, 3.6, 2), '#e0687c', open);
+    s.fill(at('M-8.4 72.2 Q0 75 8.4 72.2 L8 73.6 Q0 76 -8 73.6Z'), lip); // prettier-ignore
+  } else if (mood === 'smug') {
+    s.fill(at('M-6 76.4 Q2 78.4 8 72.6 L9.2 72 Q8.4 76 3 78.2 Q-2 79.2 -6 76.4Z'), lip);
+    s.tint(at('M9.4 70 Q11.4 72 10.4 74.6 Q10.6 72 9.4 70Z'), skin.deep, 0.8, head);
+  } else s.fill(at('M-6.6 77.4 Q-3 75 0 75.8 Q3 75 6.6 77.4 Q3 76.8 0 77.2 Q-3 76.8 -6.6 77.4Z'), lip); // prettier-ignore
+  if (b === SHAPES.soft && look.faceHair === 'none' && mood !== 'warm') s.tint(at('M-4 78 Q0 77.4 4 78 Q0 81 -4 78Z'), '#d84860', 0.4, head); // prettier-ignore
+  s.tint(at('M-3 82.4 Q0 81.6 3 82.4 Q0 83.4 -3 82.4Z'), skin.dark, 0.45, head);
+
+  if (look.eyes === 'shades') shades3(s);
+  else eyes(s, look, k, b, mood, head);
   return head;
 }
 
-function beard(s: Sheet, look: Look, k: Colours, head: Mask): void {
-  const stubble = look.faceHair === 'stubble';
-  const base = stubble ? mix(look.skin, look.hairColour, 0.26) : k.hair.base;
-  const dark = stubble ? mix(base, '#5c2040', 0.22) : k.hair.dark;
-  if (look.faceHair === 'bigbeard') {
-    const big = s.part(svg(`M${M - 22} 60 Q${M - 26} 86 ${M - 14} 98 Q${M - 6} 107 ${M} 104 Q${M + 6} 107 ${M + 14} 98 Q${M + 26} 86 ${M + 22} 60Z`), base); // prettier-ignore
-    s.fill(svg(`M${M + 12} 60 Q${M + 14} 90 ${M + 2} 108 H${M + 30} V60Z`), dark, big);
-    for (const x of [-12, -5, 3]) s.fill(svg(`M${M + x} 86 Q${M + x - 1} 94 ${M + x + 2} 100 Q${M + x + 1} 93 ${M + x + 1.6} 86Z`), dark, big); // prettier-ignore
-  }
-  const mask = s.fill(svg(`M${M - 26} 48 L${M - 20.6} 50 Q${M - 19} 64 ${M - 10} 69 Q${M} 65.6 ${M + 10} 69 Q${M + 19} 64 ${M + 20.6} 50 L${M + 26} 48 V90 H${M - 26}Z`), base, head); // prettier-ignore
-  s.fill(svg(`M${M + 17} 48 Q${M + 17} 72 ${M} 86 V94 H${M + 28} V48Z`), dark, mask);
-  if (!stubble)
-    s.fill(
-      svg(`M${M - 17} 66 Q${M - 13} 75 ${M - 8} 79 Q${M - 14} 77 ${M - 18} 69Z`),
-      k.hair.light,
-      mask,
-    );
+/** Eyebrows do most of the acting. They go over the fringe, as in a comic. */
+function brows(s: Sheet, look: Look, k: Colours, b: Shape, mood: Mood): void {
+  if (look.eyes === 'shades') return;
+  const bare = look.hair === 'bald' && look.faceHair === 'none';
+  const colour = bare ? k.skin.deep : mix(k.hair.deep, INK, 0.2);
+  const h = b.brow;
+  both((side) => {
+    const [inner, peak, outer] = mood === 'stern' ? [47.6, 42.6, 44] : mood === 'smug' && side > 0 ? [43, 38.6, 42] : [45.8, 42, 45.4]; // prettier-ignore
+    s.fill(at(`M4.6 ${inner - h / 2} Q12 ${peak - h * 0.7} 19.4 ${outer} Q12 ${peak + h * 0.75} 4.8 ${inner + h / 2}Z`, side), colour); // prettier-ignore
+  });
 }
 
-type Style = { fringe: string; lines?: string[] };
-const FRINGE: Partial<Record<Look['hair'], Style>> = {
-  short: {
-    fringe: `L${M + 21} 48 L${M + 19} 36 L${M + 13} 42 L${M + 11} 33 L${M + 3} 42 L${M - 1} 32 L${M - 8} 42 L${M - 12} 34 L${M - 19} 42 L${M - 21} 48`,
-    lines: [`M${M + 3} 24 Q${M + 8} 28 ${M + 10} 34`, `M${M - 6} 22 Q${M - 4} 28 ${M - 1} 32`, `M${M - 16} 26 Q${M - 14} 30 ${M - 12} 34`], // prettier-ignore
-  },
-  swept: {
-    fringe: `L${M + 21} 50 L${M + 20} 36 Q${M + 8} 36 ${M - 2} 25 Q${M - 6} 38 ${M - 19} 41 L${M - 21} 52`,
-    lines: [`M${M - 2} 25 Q${M + 8} 24 ${M + 18} 32`, `M${M - 3} 21 Q${M + 8} 17 ${M + 19} 27`, `M${M - 5} 22 Q${M - 12} 28 ${M - 19} 32`], // prettier-ignore
-  },
-  long: {
-    fringe: `L${M + 21} 50 Q${M + 20} 34 ${M + 3} 24 Q${M - 5} 38 ${M - 19} 41 L${M - 21} 51`,
-    lines: [`M${M + 3} 24 Q${M + 16} 26 ${M + 22} 40`, `M${M + 1} 20 Q${M - 10} 24 ${M - 20} 34`, `M${M + 2} 24 Q${M - 6} 30 ${M - 16} 36`], // prettier-ignore
-  },
-  quiff: { fringe: `L${M + 21.6} 46 L${M + 20} 32 Q${M} 25 ${M - 20} 32 L${M - 21.6} 46` },
-  slick: {
-    fringe: `L${M + 21.6} 46 L${M + 20} 31 Q${M} 18 ${M - 20} 31 L${M - 21.6} 46`,
-    lines: [`M${M - 12} 25 Q${M - 10} 17 ${M - 6} 13`, `M${M - 3} 22 Q${M - 2} 16 ${M} 11`, `M${M + 6} 22 Q${M + 6} 16 ${M + 6} 12`, `M${M + 14} 26 Q${M + 14} 20 ${M + 12} 15`], // prettier-ignore
-  },
-  buzz: { fringe: `L${M + 22.4} 42 L${M + 20.6} 31 Q${M} 23 ${M - 20.6} 31 L${M - 22.4} 42` },
-};
-
-/** A thin tapering strand along a curve. */
-const strand = (d: string) => {
-  const [, x0, y0, cx, cy, x1, y1] = d.match(/M(\S+) (\S+) Q(\S+) (\S+) (\S+) (\S+)/)!.map(Number);
-  return svg(`M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1} Q${cx + 0.4} ${cy + 1.6} ${x0} ${y0 + 1.4}Z`);
-};
-
-function hair(s: Sheet, look: Look, k: Colours, head: Mask): void {
-  const h = k.hair;
-  if (look.hair === 'bald') {
-    s.fill(
-      svg(`M${M - 16} 32 Q${M - 13} 22 ${M - 3} 20 Q${M - 10} 25 ${M - 12} 34Z`),
-      k.skin.light,
-      head,
-    );
+function beard(s: Sheet, look: Look, k: Colours, head: Mask): void {
+  const edge = 'M-27 50 L-20.8 53 Q-19.6 66 -11.4 70.4 Q-5 68.6 0 70.2 Q5 68.6 11.4 70.4 Q19.6 66 20.8 53 L27 50 V92 H-27Z'; // prettier-ignore
+  if (look.faceHair === 'stubble') {
+    s.tint(at(edge), look.hairColour, 0.2, head);
     return;
   }
-  if (look.hair === 'curly') {
-    const curls: [x: number, y: number, r: number][] = [
-      [-25, 56, 7],
-      [25, 56, 7],
-      [-28, 44, 8.6],
-      [28, 44, 8.6],
-      [-26, 31, 9.4],
-      [26, 31, 9.4],
-      [-18, 20, 9.8],
-      [18, 20, 9.8],
-      [-7, 13.6, 10],
-      [7, 13.6, 10],
-      [-15, 32, 7.4],
-      [-5, 29, 8],
-      [6, 29, 8],
-      [16, 32, 7.4],
-      [0, 20, 9], // prettier-ignore
-    ];
-    const all = s.part((p) => {
-      for (const [x, y, r] of curls) {
-        p.moveTo(M + x + r, y);
-        p.arc(M + x, y, r, 0, Math.PI * 2);
-      }
-    }, h.base);
-    s.fill(svg(`M${M + 16} 0 Q${M + 24} 30 ${M + 16} 64 H${M + 44} V0Z`), h.dark, all);
-    for (const [x, y, r] of curls) {
-      s.fill(svg(`M${M + x - r} ${y + 1} Q${M + x} ${y + r + 4} ${M + x + r} ${y} Q${M + x} ${y + r + 0.6} ${M + x - r} ${y + 1}Z`), h.deep, all); // prettier-ignore
-      if (x < 16) s.fill(svg(`M${M + x - r * 0.65} ${y - r * 0.1} Q${M + x - r * 0.4} ${y - r * 0.8} ${M + x + r * 0.3} ${y - r * 0.7} Q${M + x - r * 0.2} ${y - r * 0.5} ${M + x - r * 0.65} ${y - r * 0.1}Z`), h.light, all); // prettier-ignore
-    }
-    return;
-  }
-  const { fringe, lines = [] } = FRINGE[look.hair]!;
-  const [wide, top] = look.hair === 'buzz' ? [24, 9] : look.hair === 'slick' ? [25, 5] : [26, 4];
-  // The fringe throws a shadow on the face.
-  if (['short', 'swept', 'long'].includes(look.hair)) {
-    s.fill(svg(`M${M - 25} 47 V30 H${M + 25} V47 ${fringe.replace(/(\d+(?:\.\d+)?)(?= [LQ]|$)/g, (y) => String(+y + 4))}Z`), k.skin.dark, head); // prettier-ignore
-  }
-  const cap = s.part(svg(`M${M - wide} 50 C${M - wide - 5} ${top} ${M + wide + 5} ${top} ${M + wide} 50 ${fringe}Z`), h.base); // prettier-ignore
-  s.fill(svg(`M${M + 11} 8 Q${M + 23} 24 ${M + 18} 52 H${M + 34} V8Z`), h.dark, cap);
-  if (look.hair !== 'buzz') {
-    s.fill(svg(`M${M - 21} 30 Q${M - 12} 17 ${M + 6} 18 L${M + 4} 20 L${M + 7} 22 Q${M - 4} 21 ${M - 10} 26 L${M - 13} 25 L${M - 19} 33Z`), h.light, cap); // prettier-ignore
-  } else
-    s.fill(svg(`M${M - 18} 26 Q${M - 11} 17 ${M} 17 Q${M - 10} 21 ${M - 15} 29Z`), h.light, cap);
-  for (const line of lines) s.fill(strand(line), h.deep, cap);
-  if (look.hair === 'quiff') {
-    const wave = s.part(svg(`M${M - 21} 32 Q${M - 28} 9 ${M - 6} 6 Q${M + 26} 0 ${M + 24} 28 Q${M + 14} 19 ${M + 1} 27 Q${M - 10} 34 ${M - 21} 32Z`), h.base); // prettier-ignore
-    s.fill(
-      svg(`M${M - 22} 33 Q${M - 6} 30 ${M + 4} 21 Q${M + 14} 14 ${M + 25} 28 V36 H${M - 22}Z`),
-      h.dark,
-      wave,
+  const { hair } = k;
+  if (look.faceHair === 'bigbeard') {
+    s.form(
+      at(
+        'M-21.8 55 Q-19.6 66 -11.4 70.4 Q0 67.6 11.4 70.4 Q19.6 66 21.8 55 C27 82 20 100 7 107 Q0 111 -7 107 C-20 100 -27 82 -21.8 55Z',
+      ),
+      hair.ramp,
+      9,
     );
-    s.fill(svg(`M${M - 18} 20 Q${M - 12} 10 ${M + 7} 9 L${M + 5} 11 L${M + 9} 13 Q${M - 6} 13 ${M - 15} 25Z`), h.light, wave); // prettier-ignore
-    for (const l of [`M${M - 16} 28 Q${M - 4} 24 ${M + 6} 16`, `M${M - 2} 24 Q${M + 8} 16 ${M + 18} 17`]) s.fill(strand(l), h.deep, wave); // prettier-ignore
+    for (const [x, tip] of [[-15, -12], [15, 12], [-8, -5], [8, 6], [0, 1]]) s.lock({ curve: [M + x, 80, M + x * 1.1, 90, M + x, 100, M + tip, 112 - Math.abs(tip) * 0.9], root: 7, wide: 9, shine: x < 0 ? 0.35 : undefined }, hair.ramp); // prettier-ignore
   }
-  if (look.hair === 'long') {
-    both((side) => {
-      const lock = s.part(svg(`M${M + side * 25.6} 40 Q${M + side * 31} 70 ${M + side * 29} 92 Q${M + side * 28} 104 ${M + side * 21} 109 Q${M + side * 23} 100 ${M + side * 20} 96 Q${M + side * 24} 72 ${M + side * 21} 44Z`), side < 0 ? h.base : h.dark); // prettier-ignore
-      s.fill(
-        strand(`M${M + side * 24} 52 Q${M + side * 27.4} 78 ${M + side * 24.4} 100`),
-        h.deep,
-        lock,
-      );
-      if (side < 0) s.fill(svg(`M${M - 27} 56 Q${M - 29.4} 70 ${M - 28} 82 L${M - 26.6} 74 L${M - 25.6} 80 Q${M - 26.6} 66 ${M - 25.4} 56Z`), h.light, lock); // prettier-ignore
-    });
-  }
+  const mask = s.fill(at(edge), hair.base, head);
+  s.tint(at('M16 48 Q18 74 -2 83 L-6 92 H28 V48Z'), hair.deep, 0.42, mask);
+  s.tint(at('M-19.6 58 Q-18 72 -9 80 L-11 83 Q-20 76 -23 62Z'), hair.bright, 0.4, mask);
+  // Strands.
+  for (let i = -4; i <= 4; i++) s.tint(at(`M${i * 4.2} ${77 - Math.abs(i) * 1.6} Q${i * 4} 82 ${i * 3.4} 87 Q${i * 3.5} 82 ${i * 4.2 - 1} ${77 - Math.abs(i) * 1.6}Z`), hair.deep, 0.5, mask); // prettier-ignore
 }
 
 function hat(s: Sheet, look: Look, k: Colours): void {
   const h = k.hat;
   if (look.hat === 'none') return;
-  const low = look.hat === 'trilby' ? 32 : 37;
-  const crown = s.part(svg(`M${M - 26.6} ${low} C${M - 31} ${look.hat === 'trilby' ? -6 : 2} ${M + 31} ${look.hat === 'trilby' ? -6 : 2} ${M + 26.6} ${low}Z`), h.base); // prettier-ignore
-  s.fill(svg(`M${M + 11} 0 Q${M + 21} 20 ${M + 15} 44 H${M + 34} V0Z`), h.dark, crown);
-  s.fill(svg(`M${M - 20} 24 Q${M - 11} 12 ${M + 3} 13 Q${M - 9} 17 ${M - 16} 28Z`), h.light, crown);
   if (look.hat === 'beanie') {
-    const band = s.part(box(M - 28, 28, 56, 12, 4), h.dark);
-    for (let x = -24; x < 28; x += 6) s.fill(box(M + x, 28, 1.4, 12), h.deep, band);
-    s.fill(box(M - 25, 29.6, 20, 1.6, 1), h.base, band);
-    const bobble = s.part(oval(M, 9, 7.6, 7), h.light);
-    s.fill(svg(`M${M + 2} 2 Q${M + 5} 11 ${M - 5} 15 H${M + 12} V2Z`), h.base, bobble);
+    s.form(oval(M, 6.4, 7.4, 6.8), shades(mix(look.hatColour ?? look.top, '#ffffff', 0.5)).ramp, 6);
+    const crown = s.form(at('M-26 34 C-31 2 31 2 26 34Z'), h.ramp, 13);
+    for (let i = -4; i <= 4; i++) s.tint(at(`M${i * 6} 34 Q${i * 6.6} 20 ${i * 3} 9 Q${i * 5.8} 20 ${i * 6 - 1.2} 34Z`), h.deep, 0.4, crown); // prettier-ignore
+    const band = s.form(at('M-27.4 29 Q0 24 27.4 29 Q29.4 34 27.6 41 Q0 35.4 -27.6 41 Q-29.4 34 -27.4 29Z'), h.ramp, 4); // prettier-ignore
+    for (let x = -26; x < 28; x += 4.4) s.tint(box(M + x, 22, 1.1, 22), h.deep, 0.5, band);
   }
   if (look.hat === 'cap') {
-    s.fill(strand(`M${M - 1} 10 Q${M - 3} 22 ${M - 2} 32`), h.deep, crown);
-    const peak = s.part(svg(`M${M - 26} 35 Q${M} 24 ${M + 26} 35 Q${M + 28} 43 ${M + 20} 43 Q${M} 36 ${M - 20} 43 Q${M - 28} 43 ${M - 26} 35Z`), h.dark); // prettier-ignore
-    s.fill(
-      svg(`M${M - 22} 35 Q${M - 6} 29 ${M + 8} 30 Q${M - 8} 32 ${M - 21} 37.4Z`),
-      h.base,
-      peak,
-    );
-    s.fill(oval(M, 9.6, 2.6, 1.6), h.light);
+    const crown = s.form(at('M-26.4 38 C-31 0 31 0 26.4 38Z'), h.ramp, 13);
+    both((side) => s.tint(at('M1 7 Q14 14 16 36 H14.8 Q12.6 16 0 8Z', side), h.deep, 0.5, crown));
+    s.form(at('M-9 19 Q0 15 9 19 L8 29 Q0 26.4 -8 29Z'), shades('#f4f0e8').ramp, 3);
+    s.form(oval(M, 8, 3, 1.8), h.ramp, 1.6);
+    const peak = s.form(at('M-26 36 Q0 25 26 36 Q31 44 24.6 45.6 Q0 36.4 -24.6 45.6 Q-31 44 -26 36Z'), h.ramp, 5); // prettier-ignore
+    s.tint(at('M-24 43 Q0 34 24 43 L24 46 Q0 37 -24 46Z'), h.deep, 0.6, peak);
   }
   if (look.hat === 'trilby') {
-    s.fill(svg(`M${M - 8} 5 Q${M} 14 ${M + 10} 5 Q${M + 2} 18 ${M - 8} 5Z`), h.deep, crown);
-    s.part(
-      svg(`M${M - 27.4} 24 Q${M} 30 ${M + 27.4} 24 L${M + 27.4} 33 Q${M} 38 ${M - 27.4} 33Z`),
-      h.deep,
-    );
-    const brim = s.part(svg(`M${M - 42} 34 Q${M - 20} 31 ${M} 33 Q${M + 20} 31 ${M + 42} 34 Q${M + 28} 43 ${M} 42 Q${M - 28} 43 ${M - 42} 34Z`), h.base); // prettier-ignore
-    s.fill(svg(`M${M - 42} 36 Q${M} 42 ${M + 42} 35 V46 H${M - 42}Z`), h.dark, brim);
+    const crown = s.form(at('M-24 32 C-26 6 -16 3 -8 6 Q0 10 8 6 C16 3 26 6 24 32Z'), h.ramp, 10);
+    s.tint(at('M-7 6 Q0 16 7 6 Q3 22 0 24 Q-3 22 -7 6Z'), h.deep, 0.42, crown);
+    s.form(at('M-25 24 Q0 30 25 24 L25.6 33 Q0 39 -25.6 33Z'), shades(mix(h.deep, INK, 0.3)).ramp, 3); // prettier-ignore
+    s.form(at('M-42 33 Q-22 32 0 35 Q22 32 42 33 Q34 43 0 43 Q-34 43 -42 33Z'), h.ramp, 4);
   }
 }
 
 function glasses(s: Sheet): void {
   both((side) => {
-    const x = M + side * 11;
-    const rim = s.mask(box(x - 9.4, 48, 18.8, 16, 5));
-    const hole = s.mask(box(x - 7.4, 50, 14.8, 12, 3.6));
+    const x = M + side * 11.2;
+    const rim = s.mask(box(x - 10, 48.4, 20, 18, 6.4));
+    const hole = s.mask(box(x - 8.4, 50, 16.8, 14.8, 5));
+    s.tint(placed('M-1 48 H3 L-4 68 H-8Z M5 48 H6.4 L-0.6 68 H-2Z', x), '#ffffff', 0.4, hole);
     s.paint(
       rim.map((v, i) => (v && !hole[i] ? 1 : 0)),
-      INK,
+      '#2c2440',
     );
-    s.fill(poly([x - 6, 50], [x - 4, 50], [x - 7.4, 55], [x - 7.4, 52]), '#ffffff', hole);
+    s.tint(box(x - 8, 48, 9, 1.4), '#a8a0d8', 0.6, rim);
+    s.fill(at('M20.6 54.6 L24.6 53.6 V55.6 L20.6 57Z', side), '#2c2440');
   });
-  s.fill(svg(`M${M - 2} 54 Q${M} 51 ${M + 2} 54 V56 Q${M} 53 ${M - 2} 56Z`), INK);
+  s.fill(at('M-1.8 56 Q0 53.4 1.8 56 V58 Q0 55.4 -1.8 58Z'), '#2c2440');
 }
 
 const busts = new Map<string, HTMLCanvasElement>();
 
-export function bustOf(look: Look): HTMLCanvasElement {
-  const key = JSON.stringify(look);
+/** `mood` is how they hold their face. Everyone met in a story has their own. */
+export function bustOf(look: Look, mood?: Mood): HTMLCanvasElement {
+  const id = JSON.stringify(look);
+  const key = `${mood}${id}`;
   const made = busts.get(key);
   if (made) return made;
-  const n = hash(key);
-  const mood: Mood = (['warm', 'smug', 'warm', 'stern'] as const)[n % 4];
+  const feeling = mood ?? (['warm', 'smug', 'warm', 'stern'] as const)[hash(id) % 4];
   const k = coloursOf(look);
-  const s = new Sheet(BUST, BUST);
-  if (look.hair === 'long') {
-    const back = s.part(svg(`M${M - 25} 36 Q${M - 33} 80 ${M - 27} 112 H${M + 27} Q${M + 33} 80 ${M + 25} 36Z`), k.hair.deep); // prettier-ignore
-    s.fill(box(M - 28, 60, 12, 50), k.hair.dark, back);
-  }
-  clothes(s, look, k);
-  const head = face(s, look, k, mood, EYES[(n >>> 3) % EYES.length]);
-  hair(s, look, k, head);
+  const b = SHAPES[buildOf(look)];
+  const s = new Sheet(UNITS, UNITS, FINE);
+  const hair = new Hair(
+    s,
+    { x: M, y: 0, across: 1, down: 1, behind: 1 },
+    look,
+    k.hair.ramp,
+    look.hat !== 'none',
+  );
+  hair.back();
+  clothes(s, look, k, b);
+  const head = face(s, look, k, b, feeling);
+  hair.front(head, k.skin.deep);
+  brows(s, look, k, b, feeling);
   if (look.eyes === 'glasses') glasses(s);
   hat(s, look, k);
   const el = s.done();

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { canvas, STAGE_H, STAGE_W, type Ctx } from '@/lib/stage/pixels';
+import { FIGURE_FINE } from '@/lib/world/people';
 import { paintScene, type SceneId } from '@/lib/stage/scenes';
 
 /** One of the battle scenes, moving, behind whatever is laid over it. */
@@ -18,12 +19,18 @@ export function Backdrop({
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const out = ref.current!.getContext('2d')!;
+    // People are drawn finer than the scene, so the picture has room for them.
+    out.setTransform(FIGURE_FINE, 0, 0, FIGURE_FINE, 0, 0);
+    out.imageSmoothingEnabled = false;
     const { el, ctx } = canvas(STAGE_W, STAGE_H);
     const painted = paintScene(scene);
     const draw = (ms: number) => {
       painted.draw(ctx, ms);
-      people?.(ctx, ms);
-      painted.front?.(ctx, ms);
+      out.drawImage(el, 0, 0);
+      people?.(out, ms);
+      if (!painted.front) return;
+      ctx.clearRect(0, 0, STAGE_W, STAGE_H);
+      painted.front(ctx, ms);
       out.drawImage(el, 0, 0);
     };
     draw(2000);
@@ -44,8 +51,8 @@ export function Backdrop({
   return (
     <canvas
       ref={ref}
-      width={STAGE_W}
-      height={STAGE_H}
+      width={STAGE_W * FIGURE_FINE}
+      height={STAGE_H * FIGURE_FINE}
       aria-hidden
       className={`block object-cover [image-rendering:pixelated] ${className}`}
     />

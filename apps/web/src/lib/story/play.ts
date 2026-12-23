@@ -9,6 +9,7 @@ import {
 } from '@crewquest/engine';
 import { lookSchema, STORY_TEXT, type Line, type Look, type Pack, type Person, type SceneId, type Story, type TownLook } from '@crewquest/pack-schema'; // prettier-ignore
 import { z } from 'zod';
+import { withBuild } from './you';
 import { mapIds, mapOf, solid, type Dir, type Exit, type MapId, type Placed, type Role, type Spot } from '../world/maps'; // prettier-ignore
 
 /**
@@ -391,7 +392,7 @@ export function readSave(text: string | null, pack: Pack): Save | null {
   }
   const parsed = saveSchema.safeParse(raw);
   if (!parsed.success) return null;
-  const save = parsed.data as Save;
+  const save = { ...parsed.data, you: withBuild(parsed.data.you) } as Save;
   const { story } = pack;
   if (save.story !== story.id || !mapIds(story).includes(save.map)) return null;
   const ids = save.crew.map((c) => c.id);

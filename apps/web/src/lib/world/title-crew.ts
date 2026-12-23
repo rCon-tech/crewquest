@@ -1,7 +1,7 @@
 import type { Look } from '@crewquest/pack-schema';
 import { disc, type Ctx } from '../stage/pixels';
 import type { Dir } from './maps';
-import { figureOf, PERSON_FOOT, PERSON_W } from './people';
+import { figureOf, PERSON_FOOT, PERSON_H, PERSON_W } from './people';
 
 /** The little crew on the title screen. They're invented, and drawn like the people in story mode. */
 
@@ -88,6 +88,6 @@ export function drawTitleCrew(c: Ctx, ms: number): void {
     c.globalAlpha = 0.35;
     disc(c, '#181030', x, y - 1, 15 - up / 2, 0.22);
     c.restore();
-    c.drawImage(figureOf(look, dir, 0), x - PERSON_W / 2, y - PERSON_FOOT - up);
+    c.drawImage(figureOf(look, dir, 0), x - PERSON_W / 2, y - PERSON_FOOT - up, PERSON_W, PERSON_H); // prettier-ignore
   });
 }
