@@ -5,6 +5,7 @@ import {
   isQuarantined,
   photoFileDeleted,
   savePhotoVerdict,
+  usePhotoCheck,
   type AddPhotoResult,
   type Photo,
 } from '@crewquest/db';
@@ -32,6 +33,8 @@ const REFUSED: Record<Exclude<AddPhotoResult, { ok: true }>['why'], string> = {
   not_found: 'This friend can’t be changed right now. Refresh the page to see where things are.',
 };
 
+const NO_CHECKS = 'You’ve added as many photos as we can check. Use the ones you have.';
+
 /** Stores and checks one upload. Returns what to tell the organiser if it wasn't taken. */
 export async function takePhoto(
   organiserId: string,
@@ -41,6 +44,7 @@ export async function takePhoto(
 ): Promise<string | undefined> {
   const clean = await cleanPhoto(upload);
   if (!clean.ok) return clean.error;
+  if (!(await usePhotoCheck(db(), organiserId))) return NO_CHECKS;
   const key = `photos/${randomUUID()}.jpg`;
   await storePhoto(key, clean.bytes);
   let added: AddPhotoResult;

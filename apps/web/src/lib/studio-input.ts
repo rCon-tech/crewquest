@@ -11,6 +11,8 @@ export const FRIEND_NAME_MAX = 30;
 export const ANSWER_MAX = 300;
 export const OFF_LIMITS_MAX = 10;
 export const OFF_LIMIT_LENGTH = 80;
+export const INVITE_LABEL_MAX = 40;
+export const INVITE_PEOPLE_MAX = 50;
 
 export const TONES: { id: GameInput['tone']; label: string; hint: string }[] = [
   { id: 'gentle', label: 'Gentle', hint: 'Warm and kind. Safe for the in-laws.' },
@@ -74,6 +76,24 @@ export function readGame(form: FormData): Checked<GameInput> {
   const tone = metaSchema.shape.tone.safeParse(form.get('tone'));
   if (!tone.success) return fail('Pick a tone.');
   return { ok: true, value: { title, groupName, tone: tone.data } };
+}
+
+/** Who an invite link is for, and how many of them can use it. */
+export function readInvite(form: FormData): Checked<{ label: string; maxPeople: number }> {
+  const label = field(form, 'label');
+  if (!label || label.length > INVITE_LABEL_MAX) {
+    return fail(`Say who it’s for, in up to ${INVITE_LABEL_MAX} characters.`);
+  }
+  const maxPeople = Number(field(form, 'maxPeople'));
+  if (!Number.isInteger(maxPeople) || maxPeople < 1 || maxPeople > INVITE_PEOPLE_MAX) {
+    return fail(`A link can be for 1 to ${INVITE_PEOPLE_MAX} people.`);
+  }
+  return { ok: true, value: { label, maxPeople } };
+}
+
+export function readEmail(form: FormData): Checked<string> {
+  const email = z.email().max(254).safeParse(field(form, 'email'));
+  return email.success ? { ok: true, value: email.data } : fail('Type your email address.');
 }
 
 export function readFriend(form: FormData): Checked<FriendInput> {

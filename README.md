@@ -101,6 +101,22 @@ access mode. Every studio page and server action starts with `requireOrganiser()
 (`apps/web/src/lib/organiser.ts`), and the queries in `packages/db/src/studio.ts` only match the
 signed-in organiser's own rows. Clerk never loads on `/play`.
 
+### Invite links
+
+Whoever reviews photos can make links at `/studio/invites` for people to join through, instead of adding
+each email in Clerk. `packages/db/src/invites.ts` has the rules.
+
+- **Clerk still keeps the door.** `/join/<link>` takes an email address and has Clerk email it an
+  invitation. Asking takes one of the link's places. The invitation is only ever emailed: showing it on
+  the page would let anyone sign up as any address, the reviewer's included.
+- **People who join this way are guests.** Each gets one game, one story and one file read. A go that
+  fails can be tried again, up to 3 goes in all, and photo checks are capped. The database functions that
+  start a run enforce this, and deleting a game doesn't earn another.
+- **How we know who's a guest.** The invitation puts their place's id in the account's public metadata,
+  which only our server can set. `signedInOrganiser()` reads it on their first visit.
+- **Switching a link off** keeps out everyone who hasn't joined yet, even with an invitation. People
+  who have joined stay.
+
 ## Photos
 
 - **The organiser speaks for their friends.** Friends don't approve anything in the app. The organiser
@@ -117,7 +133,8 @@ signed-in organiser's own rows. Clerk never loads on `/play`.
   email is `REVIEWER_EMAIL`, or anyone with `is_reviewer` set in the database.
 
 Matching against known child abuse imagery (Thorn Safer or PhotoDNA) isn't built. Add it before
-anyone outside the invite list can upload.
+anyone outside the invite list can upload. An invite link can be passed on, so until then only send
+them to people you know, with few places.
 
 ## Reading a Word file or a WhatsApp chat
 

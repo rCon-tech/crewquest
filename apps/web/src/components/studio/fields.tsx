@@ -10,7 +10,7 @@ import {
 } from '@/lib/studio-input';
 import type { FriendInput, GameInput } from '@crewquest/db';
 
-function Field({
+export function Field({
   label,
   help,
   children,

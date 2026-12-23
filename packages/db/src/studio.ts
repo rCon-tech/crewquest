@@ -47,10 +47,11 @@ export async function ensureOrganiser(
   db: AnyDb,
   clerkUserId: string,
   email: string,
+  guestId: string | null = null,
 ): Promise<Organiser> {
   const [row] = await db
     .insert(schema.organisers)
-    .values({ clerkUserId, email })
+    .values({ clerkUserId, email, guestId })
     .onConflictDoUpdate({ target: schema.organisers.clerkUserId, set: { email } })
     .returning();
   return row;

@@ -7,6 +7,7 @@ import {
   isDeletable,
   isEditable,
   latestRun,
+  mayStart,
   monthSpend,
   storyNotes,
   waitingDraft,
@@ -58,6 +59,8 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   if (!found) notFound();
   const { game, friends } = found;
   const canEdit = isEditable(game);
+  const guest = organiser.guestId !== null;
+  const mayTry = (kind: 'game' | 'story' | 'read') => mayStart(db(), organiser.id, kind);
   const photos = await gamePhotos(db(), organiser.id, gameId);
   const missing = missingPhotoSettings();
   const blockers = canEdit ? await generationBlockers(db(), game.id) : [];
@@ -92,11 +95,13 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           spentUsd={await monthSpend(db())}
           limitUsd={monthLimitUsd()}
           hasKey={hasPhotoChecks()}
+          guest={guest}
+          mayTry={await mayTry('game')}
         />
       )}
       {game.status === 'generating' && <BeingMade step={latest?.step ?? null} />}
       {game.status === 'ready' && (
-        <MadeGame gameId={game.id} costUsd={Number(latest?.run.costUsd ?? 0)} />
+        <MadeGame gameId={game.id} costUsd={Number(latest?.run.costUsd ?? 0)} guest={guest} />
       )}
       {live?.ok && (
         <MakeStory
@@ -114,6 +119,8 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           spentUsd={await monthSpend(db())}
           limitUsd={monthLimitUsd()}
           hasKey={hasPhotoChecks()}
+          guest={guest}
+          mayTry={await mayTry('story')}
         />
       )}
 
@@ -134,11 +141,17 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           closed={
             !hasPhotoChecks()
               ? 'This version of the site is missing ANTHROPIC_API_KEY, so files can’t be read yet.'
-              : !readRoom
-                ? 'There isn’t room to read a file this month. The limit starts again on the 1st.'
-                : null
+              : !(await mayTry('read'))
+                ? 'You can add one file, and yours has been read. Fill in the rest below.'
+                : !readRoom
+                  ? 'There isn’t room to read a file this month. The limit starts again on the 1st.'
+                  : null
           }
-          cost={`Reading it can’t cost more than ${dollars(READ_LIMIT_USD)}.`}
+          cost={
+            guest
+              ? 'You can only do this once.'
+              : `Reading it can’t cost more than ${dollars(READ_LIMIT_USD)}.`
+          }
         />
       )}
 
@@ -231,7 +244,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           <Opener>Delete this game</Opener>
           <p className="my-4">
             This removes the game and everything about your friends, photos included. It can’t be
-            undone.
+            undone.{guest && !canEdit && ' You won’t be able to make another.'}
           </p>
           <form action={deleteGameAction.bind(null, game.id)}>
             <button type="submit" className="gb-button gb-red">

@@ -1,4 +1,4 @@
-import { db, listGames, photosToReview } from '@crewquest/db';
+import { db, listGames, mayCreateGame, photosToReview } from '@crewquest/db';
 import Link from 'next/link';
 import { GameStatus } from '@/components/studio/Status';
 import { isReviewer, requireOrganiser } from '@/lib/organiser';
@@ -6,14 +6,18 @@ import { isReviewer, requireOrganiser } from '@/lib/organiser';
 export default async function StudioPage() {
   const organiser = await requireOrganiser();
   const games = await listGames(db(), organiser.id);
-  const toReview = isReviewer(organiser) ? (await photosToReview(db())).length : 0;
+  const mayCreate = await mayCreateGame(db(), organiser.id);
+  const reviewer = isReviewer(organiser);
+  const toReview = reviewer ? (await photosToReview(db())).length : 0;
   return (
     <>
       <div className="my-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">Your games</h1>
-        <Link href="/studio/new" className="gb-button gb-green">
-          New game
-        </Link>
+        {mayCreate && (
+          <Link href="/studio/new" className="gb-button gb-green">
+            New game
+          </Link>
+        )}
       </div>
       {toReview > 0 && (
         <Link href="/studio/review" className="gb-button gb-amber mb-6 block">
@@ -21,7 +25,11 @@ export default async function StudioPage() {
         </Link>
       )}
       {games.length === 0 ? (
-        <p className="gb-panel">Nothing here yet. Start a game, then add 4 to 12 friends to it.</p>
+        <p className="gb-panel">
+          {mayCreate
+            ? 'Nothing here yet. Start a game, then add 4 to 12 friends to it.'
+            : 'Your invite was for one game, and you’ve made and deleted it.'}
+        </p>
       ) : (
         <ul className="flex flex-col gap-3">
           {games.map((g) => (
@@ -42,6 +50,11 @@ export default async function StudioPage() {
             </li>
           ))}
         </ul>
+      )}
+      {reviewer && (
+        <Link href="/studio/invites" className="gb-button gb-blue mt-6 block text-center">
+          Invite people
+        </Link>
       )}
     </>
   );
