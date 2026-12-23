@@ -17,13 +17,6 @@ function describe(b: Blocker): string {
 
 /** What's left to do before a game can be made. */
 export function Checklist({ blockers }: { blockers: Blocker[] }) {
-  if (blockers.length === 0) {
-    return (
-      <p className="gb-panel">
-        Your friends and their photos are ready. Making the game is the next part we’re building.
-      </p>
-    );
-  }
   return (
     <div className="gb-panel">
       <h2 className="mb-2 text-xl">Before we can make it</h2>

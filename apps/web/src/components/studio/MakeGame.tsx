@@ -1,0 +1,90 @@
+import Link from 'next/link';
+import { RUN_LIMIT_USD } from '@/lib/make/cost';
+import { dollars, progressText } from '@/lib/make/progress';
+import { makeGameAction, reopenGameAction } from '@/lib/studio-actions';
+import { Form } from './Form';
+import { KeepFresh } from './KeepFresh';
+import { Opener } from './Opener';
+
+/** Everything is ready: the button that spends money, and what it can cost. */
+export function MakeGame({
+  gameId,
+  problem,
+  spentUsd,
+  limitUsd,
+  hasKey,
+}: {
+  gameId: string;
+  /** Why the last go didn't work. */
+  problem: string | null;
+  spentUsd: number;
+  limitUsd: number;
+  hasKey: boolean;
+}) {
+  const room = spentUsd + RUN_LIMIT_USD <= limitUsd;
+  return (
+    <section className="gb-panel flex flex-col gap-3">
+      <h2 className="text-xl">{problem ? 'That didn’t work' : 'Ready to make'}</h2>
+      {problem && <p>{problem}</p>}
+      <p>
+        Claude looks at your friends’ photos and what you’ve said about them, then writes everyone a
+        character. It takes a few minutes.
+      </p>
+      <p className="text-slate">
+        This can’t cost more than {dollars(RUN_LIMIT_USD)}. Games have cost {dollars(spentUsd)} of
+        this month’s {dollars(limitUsd)} limit.
+      </p>
+      {!hasKey ? (
+        <p>This version of the site is missing ANTHROPIC_API_KEY, so games can’t be made yet.</p>
+      ) : !room ? (
+        <p>There isn’t room for another game this month. The limit starts again on the 1st.</p>
+      ) : (
+        <Form
+          action={makeGameAction.bind(null, gameId)}
+          submit={problem ? 'Try again' : 'Make the game'}
+          pendingText="Starting…"
+        >
+          {null}
+        </Form>
+      )}
+    </section>
+  );
+}
+
+export function BeingMade({ step }: { step: string | null }) {
+  return (
+    <section className="gb-panel flex flex-col gap-2">
+      <h2 className="text-xl">Making your game</h2>
+      <p role="status">{progressText(step)}</p>
+      <p className="text-slate">
+        This takes a few minutes. You can close this page and come back to it.
+      </p>
+      <KeepFresh />
+    </section>
+  );
+}
+
+export function MadeGame({ gameId, costUsd }: { gameId: string; costUsd: number }) {
+  return (
+    <section className="gb-panel flex flex-col gap-3">
+      <h2 className="text-xl">Your game is ready</h2>
+      <p>Anyone with its link can play it, so only share it with your group.</p>
+      <Link href={`/play/${gameId}`} className="gb-button gb-red self-start text-xl">
+        Play it
+      </Link>
+      <p className="text-slate">It cost {dollars(costUsd)} to make.</p>
+      <details>
+        <Opener>Change it or make it again</Opener>
+        <p className="my-3">
+          This takes the game offline until you make it again, and everyone gets a new character.
+          Making it again costs about the same.
+        </p>
+        <form action={reopenGameAction.bind(null, gameId)}>
+          <button type="submit" className="gb-button gb-amber">
+            Take it offline and change it
+          </button>
+        </form>
+      </details>
+    </section>
+  );
+}

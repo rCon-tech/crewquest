@@ -71,3 +71,5 @@ is strong against 3, resisted by 3, weak to 3 and resists 3 (`packages/pack-sche
 `balanceReport` plays thousands of random 3v3 CPU battles from a cast. A cast passes when no type
 wins more than 60% of the battles it appears in on one side only, and every friend wins 35% to 65%.
 The generator must pass this before publishing a game; `pnpm simulate` runs it on the fixture.
+`tunePack` gets a newly written cast there by moving points between Initiative and the other stats,
+changing signature power, and swapping a library move when that isn't enough.

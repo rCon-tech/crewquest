@@ -10,17 +10,25 @@ import {
   flaggedPhoto,
   gamePhotos,
   gameWithFriends,
+  generationBlockers,
+  isDeletable,
   isEditable,
   isQuarantined,
   ownPhoto,
   removeFriend,
+  reopenGame,
+  startRun,
   updateFriend,
   updateGame,
 } from '@crewquest/db';
 import { CAST_MAX } from '@crewquest/pack-schema';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { monthLimitUsd, RUN_LIMIT_USD } from './make/cost';
+import { makeGame } from './make/run';
 import { requireOrganiser, requireReviewer, signedInOrganiser } from './organiser';
+import { hasPhotoChecks } from './photo-check';
 import { deletePhotos, deleteRejectedFile, photosReady, recheckPhoto, takePhoto } from './photos';
 import { readFriend, readGame } from './studio-input';
 
@@ -68,12 +76,44 @@ export async function updateGameAction(
 
 export async function deleteGameAction(gameId: string): Promise<void> {
   const organiser = await requireOrganiser();
+  const found = await gameWithFriends(db(), organiser.id, gameId);
+  if (!found || !isDeletable(found.game)) redirect(`/studio/games/${gameId}`);
   const photos = await gamePhotos(db(), organiser.id, gameId);
   // A quarantined photo has frozen the game, so there's nothing here to delete.
   if (photos.some(isQuarantined)) redirect(`/studio/games/${gameId}`);
   await deletePhotos(photos);
   await deleteGame(db(), organiser.id, gameId);
   redirect('/studio');
+}
+
+/** Starts making the game and answers at once. The page shows how it's getting on. */
+export async function makeGameAction(gameId: string): Promise<FormState> {
+  const startedAt = Date.now();
+  const organiser = await requireOrganiser();
+  if (!hasPhotoChecks()) return { error: 'The site is missing ANTHROPIC_API_KEY.' };
+  if (!(await gameWithFriends(db(), organiser.id, gameId))) return { error: LOCKED };
+  if ((await generationBlockers(db(), gameId)).length > 0) return { error: LOCKED };
+  const run = await startRun(db(), organiser.id, gameId, {
+    runUsd: RUN_LIMIT_USD,
+    monthUsd: monthLimitUsd(),
+  });
+  if (!run.ok) {
+    return {
+      error:
+        run.why === 'monthly_limit'
+          ? 'This month’s spending limit doesn’t leave room for another game.'
+          : LOCKED,
+    };
+  }
+  after(() => makeGame(db(), organiser.id, gameId, run.runId, startedAt));
+  return saved(gameId);
+}
+
+/** Takes a finished game offline so it can be changed and made again. */
+export async function reopenGameAction(gameId: string): Promise<void> {
+  const organiser = await requireOrganiser();
+  await reopenGame(db(), organiser.id, gameId);
+  revalidatePath(`/studio/games/${gameId}`);
 }
 
 export async function addFriendAction(

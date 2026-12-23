@@ -8,12 +8,14 @@ export function Form({
   action,
   submit,
   savedText,
+  pendingText = 'Saving…',
   resetOnSave = false,
   children,
 }: {
   action: (prev: FormState, form: FormData) => Promise<FormState>;
   submit: string;
   savedText?: string;
+  pendingText?: string;
   resetOnSave?: boolean;
   children: React.ReactNode;
 }) {
@@ -38,7 +40,7 @@ export function Form({
       {children}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className="gb-button gb-green">
-          {pending ? 'Saving…' : submit}
+          {pending ? pendingText : submit}
         </button>
         <p
           role="status"
