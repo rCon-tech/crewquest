@@ -1,9 +1,13 @@
 import {
   db,
+  endDeadRuns,
   gamePhotos,
   gameWithFriends,
   generationBlockers,
+  isDeletable,
   isEditable,
+  latestRun,
+  monthSpend,
   type Friend,
   type Photo,
 } from '@crewquest/db';
@@ -12,11 +16,14 @@ import { notFound } from 'next/navigation';
 import { Checklist } from '@/components/studio/Checklist';
 import { Form } from '@/components/studio/Form';
 import { FriendPhotos } from '@/components/studio/FriendPhotos';
+import { BeingMade, MadeGame, MakeGame } from '@/components/studio/MakeGame';
 import { Opener } from '@/components/studio/Opener';
 import { FriendFields, GameFields } from '@/components/studio/fields';
 import { nextStep } from '@/lib/next-step';
 import { FriendReady, GameStatus } from '@/components/studio/Status';
+import { monthLimitUsd } from '@/lib/make/cost';
 import { isReviewer, requireOrganiser } from '@/lib/organiser';
+import { hasPhotoChecks } from '@/lib/photo-check';
 import { missingPhotoSettings } from '@/lib/photos';
 import {
   addFriendAction,
@@ -26,8 +33,8 @@ import {
   updateGameAction,
 } from '@/lib/studio-actions';
 
-// Uploading a photo waits for its check. Two tries fit (src/lib/photo-check.ts).
-export const maxDuration = 60;
+// Making a game carries on after the page has answered, for up to this long (src/lib/make/run.ts).
+export const maxDuration = 300;
 
 /** Drawn, or has photos that have all passed: the same rule as generationBlockers. */
 function isReady(friend: Friend, photos: Photo[]) {
@@ -38,6 +45,7 @@ function isReady(friend: Friend, photos: Photo[]) {
 export default async function GamePage({ params }: { params: Promise<{ gameId: string }> }) {
   const organiser = await requireOrganiser();
   const { gameId } = await params;
+  await endDeadRuns(db());
   const found = await gameWithFriends(db(), organiser.id, gameId);
   if (!found) notFound();
   const { game, friends } = found;
@@ -45,6 +53,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const photos = await gamePhotos(db(), organiser.id, gameId);
   const missing = missingPhotoSettings();
   const blockers = canEdit ? await generationBlockers(db(), game.id) : [];
+  const latest = await latestRun(db(), game.id);
 
   return (
     <div className="flex flex-col gap-6 py-6">
@@ -61,7 +70,20 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           This game is on hold while we look into something in it. Nothing in it can be changed.
         </p>
       )}
-      {canEdit && <Checklist blockers={blockers} />}
+      {canEdit && blockers.length > 0 && <Checklist blockers={blockers} />}
+      {canEdit && blockers.length === 0 && (
+        <MakeGame
+          gameId={game.id}
+          problem={latest?.run.status === 'failed' ? latest.run.error : null}
+          spentUsd={await monthSpend(db())}
+          limitUsd={monthLimitUsd()}
+          hasKey={hasPhotoChecks()}
+        />
+      )}
+      {game.status === 'generating' && <BeingMade step={latest?.step ?? null} />}
+      {game.status === 'ready' && (
+        <MadeGame gameId={game.id} costUsd={Number(latest?.run.costUsd ?? 0)} />
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-2xl">
@@ -71,7 +93,8 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           </span>
         </h2>
         <p>
-          A game needs {CAST_MIN} to {CAST_MAX} friends. Tap a friend to add their photos.
+          A game needs {CAST_MIN} to {CAST_MAX} friends.
+          {canEdit && ' Tap a friend to add their photos.'}
         </p>
         <ul className="flex flex-col gap-3">
           {friends.map((f) => (
@@ -146,7 +169,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
         </details>
       )}
 
-      {game.status !== 'hidden' && (
+      {isDeletable(game) && (
         <details className="gb-panel">
           <Opener>Delete this game</Opener>
           <p className="my-4">

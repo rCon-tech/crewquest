@@ -73,6 +73,32 @@ signed-in organiser's own rows. Clerk never loads on `/play`.
 Matching against known child abuse imagery (Thorn Safer or PhotoDNA) isn't built. Add it before
 anyone outside the invite list can upload.
 
+## Making a game
+
+`makeGameAction` locks the game and answers at once, and `makeGame` (`apps/web/src/lib/make/run.ts`)
+carries on in the background. Claude never writes a pack directly:
+
+1. **Looks** (`looks.ts`): one call a friend turns their photos into a `look` for the drawn character
+   and a few notes on clothes and setting. Names aren't sent with photos.
+2. **Writing** (`write.ts`): one call writes names, bios, moves and combos, and picks from fixed
+   lists. `assemble.ts` turns those picks into ids and numbers.
+3. **Checking** (`check-lines.ts`): every line is checked against the content policy and the off-limits
+   lists. A failing line is rewritten up to 3 times, then swapped for a plain one.
+4. **Balance** (`tunePack` in the engine): stats, signature power and, if needed, library moves are
+   adjusted until the balance gate passes.
+
+If any step fails nothing is published, and trying again reuses the looks and writing already paid for.
+Taking a finished game offline (`reopenGame`) is the way to change it or remove someone from it.
+
+**The cost guard** (`cost.ts`, `packages/db/src/generation.ts`):
+
+- One go can spend at most $3 (`RUN_LIMIT_USD`). Each call first holds the most it could cost, and
+  isn't made if that could pass the limit.
+- All games together can spend $20 a calendar month. Set `GENERATION_MONTHLY_LIMIT_USD` to change it.
+  A go only starts if the month has room for its full $3.
+- `generation_runs` keeps each go's cost, even after its game is deleted. Photo checks aren't counted.
+- Prices are written in `cost.ts`. Update them if the model changes.
+
 ## Ground rules
 
 - **No real people's data in this repo.** Fixtures are invented. Never commit photos, chat exports

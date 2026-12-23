@@ -185,6 +185,31 @@ export const reviewFlags = pgTable(
   (t) => [index('review_flags_open_idx').on(t.status, t.createdAt)],
 );
 
+/**
+ * One go at making a game. Kept when the game is deleted, so what Claude has cost this month stays
+ * right, which is why the ids here aren't foreign keys. Holds nothing about anyone in the game.
+ */
+export const generationRuns = pgTable(
+  'generation_runs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    gameId: text('game_id').notNull(),
+    organiserId: uuid('organiser_id').notNull(),
+    status: runStatusEnum('status').notNull().default('running'),
+    /** The most this run may spend. Counted in full until the run ends. */
+    limitUsd: numeric('limit_usd', { precision: 10, scale: 4 }).notNull(),
+    costUsd: numeric('cost_usd', { precision: 10, scale: 4 }).notNull().default('0'),
+    /** Why it stopped, in words for the organiser. */
+    error: text('error'),
+    createdAt: created(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('generation_runs_game_idx').on(t.gameId, t.createdAt),
+    index('generation_runs_created_idx').on(t.createdAt),
+  ],
+);
+
 /** One step of a generation run, with its token use and cost, so cost per game is measured. */
 export const generationSteps = pgTable(
   'generation_steps',
@@ -200,6 +225,7 @@ export const generationSteps = pgTable(
     inputTokens: integer('input_tokens').notNull().default(0),
     outputTokens: integer('output_tokens').notNull().default(0),
     cacheReadTokens: integer('cache_read_tokens').notNull().default(0),
+    /** The most the step could cost until it finishes, then what it did cost. */
     costUsd: numeric('cost_usd', { precision: 10, scale: 4 }).notNull().default('0'),
     output: jsonb('output'),
     error: text('error'),

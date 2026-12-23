@@ -54,7 +54,9 @@ doc.
 
 Every generated line and every organiser edit is checked against this policy and the friend's
 off-limits list. A failing line is regenerated, and dropped after 3 tries. A failing edit is
-rejected with a reason.
+rejected with a reason. Lines Claude is unsure about count as failing, so generated text never waits
+for a person. The title, group name and friends' names are checked at the same time, and the
+organiser is asked to change one that can't be used.
 
 ## Review
 

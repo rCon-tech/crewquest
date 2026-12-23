@@ -61,7 +61,10 @@ export function Battle({
   });
 
   // Team select is a long page on a phone. Without this the battle would open part-way down.
-  useEffect(() => window.scrollTo(0, 0), []);
+  // In braces because newer browsers return a promise here, which React would take for a clean-up.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   /** Applies the player's step, then whatever the CPU must do before the player's next choice. */
   const advance = (step: (s: BattleState) => { state: BattleState; events: BattleEvent[] }) => {

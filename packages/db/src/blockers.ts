@@ -23,6 +23,14 @@ export async function generationBlockers(db: AnyDb, gameId: string): Promise<Blo
     .where(eq(games.id, gameId))
     .limit(1);
   if (!game || !EDITABLE_STATUSES.includes(game.status)) return [{ kind: 'game_status' }];
+  return inputBlockers(db, gameId);
+}
+
+/**
+ * The same, whatever the game's status. The run looks again once it has locked the game, in case a
+ * photo was added at the last moment.
+ */
+export async function inputBlockers(db: AnyDb, gameId: string): Promise<Blocker[]> {
   const rows = await db
     .select({
       name: friends.displayName,

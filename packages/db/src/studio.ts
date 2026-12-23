@@ -1,5 +1,5 @@
 import { CAST_MAX } from '@crewquest/pack-schema';
-import { and, asc, count, desc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import type { AnyDb } from './games';
 import { newConsentToken, newGameId } from './ids';
 import * as schema from './schema';
@@ -27,6 +27,11 @@ export const EDITABLE_STATUSES: Game['status'][] = [
 ];
 
 export const isEditable = (game: Pick<Game, 'status'>) => EDITABLE_STATUSES.includes(game.status);
+
+const UNDELETABLE_STATUSES: Game['status'][] = ['hidden', 'generating'];
+
+export const isDeletable = (game: Pick<Game, 'status'>) =>
+  !UNDELETABLE_STATUSES.includes(game.status);
 
 export async function findOrganiser(db: AnyDb, clerkUserId: string): Promise<Organiser | null> {
   const [row] = await db
@@ -122,12 +127,13 @@ export async function updateGame(
 
 /**
  * Deletes a game and, by cascade, everything recorded about its friends. The caller deletes the
- * photo files first. A frozen game (status hidden) holds something under investigation and stays.
+ * photo files first. A frozen game (status hidden) holds something under investigation and stays, and
+ * a game being made can't go until that finishes.
  */
 export async function deleteGame(db: AnyDb, organiserId: string, gameId: string): Promise<boolean> {
   const rows = await db
     .delete(schema.games)
-    .where(and(owned(organiserId, gameId), ne(schema.games.status, 'hidden')))
+    .where(and(owned(organiserId, gameId), notInArray(schema.games.status, UNDELETABLE_STATUSES)))
     .returning({ id: schema.games.id });
   return rows.length > 0;
 }
@@ -189,5 +195,11 @@ export async function removeFriend(
     .delete(schema.friends)
     .where(editableFriend(db, organiserId, gameId, friendId))
     .returning({ id: schema.friends.id });
-  return rows.length > 0;
+  if (rows.length === 0) return false;
+  // What Claude wrote in earlier goes can mention them. The rows stay, as a record of the cost.
+  await db
+    .update(schema.generationSteps)
+    .set({ output: null })
+    .where(eq(schema.generationSteps.gameId, gameId));
+  return true;
 }
