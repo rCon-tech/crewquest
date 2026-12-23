@@ -1,47 +1,63 @@
 import type { CastMember } from '@crewquest/pack-schema';
 import { portrait, PORTRAIT_SIZE } from '@/lib/portrait';
 
-/**
- * A creature's picture: the friend drawn from the look in their pack, on their colour. Packs with
- * sprites, once the sprite service exists, will show those instead.
- */
+/** A friend's picture: their own photo, cut out. If the pack has none, they're drawn instead. */
+export function Figure({ member, className = '' }: { member: CastMember; className?: string }) {
+  if (member.sprite) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={member.sprite.photo} alt="" draggable={false} className={className} />
+    );
+  }
+  return (
+    <svg
+      viewBox={`-1.5 -3 ${PORTRAIT_SIZE + 3} ${PORTRAIT_SIZE + 3}`}
+      shapeRendering="crispEdges"
+      className={className}
+      aria-hidden
+    >
+      {portrait(member.look).flatMap((row, y) =>
+        row.map(
+          (colour, x) =>
+            colour && <rect key={`${x},${y}`} x={x} y={y} width={1} height={1} fill={colour} />,
+        ),
+      )}
+    </svg>
+  );
+}
+
+/** Someone's face in a tile of their own colour. */
 export function Avatar({
   member,
   size = 64,
   dim = false,
 }: {
   member: CastMember;
-  size?: number;
+  /** Pixels, or leave it out to fill the width it's given. */
+  size?: number | 'fill';
   dim?: boolean;
 }) {
-  const src = member.sprite?.drawn ?? member.sprite?.photo;
+  const small = typeof size === 'number' && size < 48;
   return (
     <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg border-ink shadow-[inset_0_-6px_0_rgb(40_40_72/0.2)] ${size < 48 ? 'border-2' : 'border-4'} ${dim ? 'opacity-40' : ''}`}
-      style={{ width: size, height: size, background: member.colour }}
+      className={`gb-face relative shrink-0 overflow-hidden ${small ? 'rounded-md border-2' : 'rounded-xl border-3'} ${size === 'fill' ? 'aspect-square w-full' : ''} ${dim ? 'opacity-50 grayscale' : ''}`}
+      style={
+        {
+          '--tile': member.colour,
+          ...(size === 'fill' ? {} : { width: size, height: size }),
+        } as React.CSSProperties
+      }
       aria-hidden
     >
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src}
-          alt=""
-          className="h-full w-full object-contain [image-rendering:pixelated]"
-        />
-      ) : (
-        <svg
-          viewBox={`0 0 ${PORTRAIT_SIZE} ${PORTRAIT_SIZE}`}
-          shapeRendering="crispEdges"
-          className="h-full w-full"
-        >
-          {portrait(member.look).flatMap((row, y) =>
-            row.map(
-              (colour, x) =>
-                colour && <rect key={`${x},${y}`} x={x} y={y} width={1} height={1} fill={colour} />,
-            ),
-          )}
-        </svg>
-      )}
+      {/* Everyone's picture stands on its bottom edge, so that's the edge to line up. */}
+      <Figure
+        member={member}
+        className={
+          member.sprite
+            ? 'absolute bottom-0 left-[-12%] w-[124%] max-w-none'
+            : 'absolute inset-0 h-full w-full'
+        }
+      />
     </div>
   );
 }

@@ -9,11 +9,13 @@ import {
   type AnyDb,
 } from '@crewquest/db';
 import { tunePack } from '@crewquest/engine';
+import { deleteSprites } from '../photo-store';
 import { assemble, linesOf } from './assemble';
 import { checkLines } from './check-lines';
 import { MakeError, type Run } from './claude';
 import { Budget, RUN_LIMIT_USD } from './cost';
 import { lookAt, type Seen } from './looks';
+import { cutSprites } from './sprites';
 import { writeCast } from './write';
 
 /** Vercel stops the run at 300 seconds (maxDuration on the game page), so finish before that. */
@@ -37,6 +39,7 @@ export async function makeGame(
     );
   } catch (error) {
     const known = error instanceof MakeError;
+    await deleteSprites(gameId).catch(console.error);
     if (!known) console.error('Making a game failed', gameId, error);
     await failRun(
       db,
@@ -77,7 +80,16 @@ async function make(run: Run, organiserId: string): Promise<void> {
     }
   }
 
-  const written = await writeCast(run, game, friends, seen);
+  // Cutting out and writing don't need each other. Both finish before anything can fail the run, so
+  // a sprite is never stored after the clean-up.
+  const [cut, wrote] = await Promise.allSettled([
+    cutSprites(gameId, seen),
+    writeCast(run, game, friends, seen),
+  ]);
+  if (wrote.status === 'rejected') throw wrote.reason;
+  if (cut.status === 'rejected') throw cut.reason;
+  const sprites = cut.value;
+  const written = wrote.value;
   const lines = await checkLines(run, {
     tone: game.tone,
     friends,
@@ -91,7 +103,7 @@ async function make(run: Run, organiserId: string): Promise<void> {
   });
 
   const looks = seen.map((s) => s.look);
-  const draft = assemble(game, friends, looks, written, lines);
+  const draft = assemble(game, friends, looks, sprites, written, lines);
   const stepId = await startStep(db, { gameId, runId, step: 'balance', mostUsd: 0 });
   const tuned = await tunePack(draft, {
     timeMs: Math.min(TUNE_MS, run.deadline - Date.now()),
@@ -101,4 +113,9 @@ async function make(run: Run, organiserId: string): Promise<void> {
     throw new MakeError('We couldn’t make the battles fair this time. Please try again.');
   }
   await publishRun(db, runId, gameId, tuned.pack);
+  // Left over from an earlier go.
+  await deleteSprites(
+    gameId,
+    sprites.filter((s) => s !== null),
+  ).catch(console.error);
 }

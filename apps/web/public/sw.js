@@ -5,7 +5,10 @@
  */
 const CACHE = 'crewquest-offline';
 const PAGES = ['/', '/play/demo', '/offline'];
-const DATA = ['/api/games/demo/pack'];
+const PACK = '/api/games/demo/pack';
+const DATA = [PACK];
+/** Where the demo crew's pictures are. Real friends' pictures are served from somewhere else. */
+const PICTURES = '/crew/';
 /** The saved list of every file the demo needs. Written after the files themselves. */
 const LIST = '/saved-files.json';
 /** How long to wait on a weak signal before using the saved copy. */
@@ -36,6 +39,9 @@ async function save() {
   const cache = await caches.open(CACHE);
   const fresh = new Map();
   await Promise.all([...PAGES, ...DATA].map(async (url) => fresh.set(url, await download(url))));
+  const { cast = [] } = await fresh.get(PACK).clone().json();
+  const pictures = cast.flatMap((c) => (c.sprite ? [PICTURES + c.sprite.photo] : []));
+  await Promise.all(pictures.map(async (url) => fresh.set(url, await download(url))));
 
   const assets = new Set();
   const addAsset = async (url) => {
@@ -99,7 +105,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     const page = PAGES.includes(url.pathname);
     event.respondWith(page ? liveOrSaved(request, url.pathname) : liveOrOfflinePage(request));
-  } else if (DATA.includes(url.pathname)) {
+  } else if (DATA.includes(url.pathname) || url.pathname.startsWith(PICTURES)) {
     event.respondWith(liveOrSaved(request, url.pathname));
   } else if (url.pathname.startsWith('/_next/static/')) {
     // A built file never changes under the same name, so the saved copy is always right.

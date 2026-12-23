@@ -16,10 +16,17 @@ export async function findPack(gameId: string): Promise<unknown | null> {
   return publishedPack(db(), gameId);
 }
 
+/** Where the player gets a friend's cut-out photo. The demo crew's are part of the site. */
+export const spriteUrl = (gameId: string, file: string) =>
+  gameId === 'demo' ? `/crew/${file}` : `/api/games/${gameId}/sprites/${file}`;
+
 export type LoadResult =
   { kind: 'ok'; pack: Pack } | { kind: 'missing' } | { kind: 'invalid'; errors: string[] };
 
-/** Loads and validates a pack in the browser. Nothing in a pack is ever executed. */
+/**
+ * Loads and validates a pack in the browser. Nothing in a pack is ever executed. Sprite file names
+ * come back as addresses.
+ */
 export async function loadPack(gameId: string, fetcher: typeof fetch = fetch): Promise<LoadResult> {
   const res = await fetcher(`/api/games/${encodeURIComponent(gameId)}/pack`);
   if (res.status === 404) return { kind: 'missing' };
@@ -28,5 +35,8 @@ export async function loadPack(gameId: string, fetcher: typeof fetch = fetch): P
   if (!parsed.ok) {
     return { kind: 'invalid', errors: parsed.errors.map((e) => `${e.path}: ${e.message}`) };
   }
-  return { kind: 'ok', pack: parsed.pack };
+  const cast = parsed.pack.cast.map((c) =>
+    c.sprite ? { ...c, sprite: { photo: spriteUrl(gameId, c.sprite.photo) } } : c,
+  );
+  return { kind: 'ok', pack: { ...parsed.pack, cast } };
 }

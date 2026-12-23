@@ -29,6 +29,7 @@ import { monthLimitUsd, RUN_LIMIT_USD } from './make/cost';
 import { makeGame } from './make/run';
 import { requireOrganiser, requireReviewer, signedInOrganiser } from './organiser';
 import { hasPhotoChecks } from './photo-check';
+import { deleteSprites } from './photo-store';
 import { deletePhotos, deleteRejectedFile, photosReady, recheckPhoto, takePhoto } from './photos';
 import { readFriend, readGame } from './studio-input';
 
@@ -82,6 +83,7 @@ export async function deleteGameAction(gameId: string): Promise<void> {
   // A quarantined photo has frozen the game, so there's nothing here to delete.
   if (photos.some(isQuarantined)) redirect(`/studio/games/${gameId}`);
   await deletePhotos(photos);
+  await deleteSprites(gameId);
   await deleteGame(db(), organiser.id, gameId);
   redirect('/studio');
 }
@@ -112,7 +114,7 @@ export async function makeGameAction(gameId: string): Promise<FormState> {
 /** Takes a finished game offline so it can be changed and made again. */
 export async function reopenGameAction(gameId: string): Promise<void> {
   const organiser = await requireOrganiser();
-  await reopenGame(db(), organiser.id, gameId);
+  if (await reopenGame(db(), organiser.id, gameId)) await deleteSprites(gameId);
   revalidatePath(`/studio/games/${gameId}`);
 }
 

@@ -149,7 +149,11 @@ describe('making a game', () => {
 
   const { props: _, ...look } = demo.cast[0].look;
   const good = {
-    look: () => ({ look: { ...look, hatColour: '#112233' }, details: ['a very loud shirt'] }),
+    look: () => ({
+      look: { ...look, hatColour: '#112233' },
+      details: ['a very loud shirt'],
+      pictures: [],
+    }),
     write: () => written(),
     check: () => ({ problems: [] }),
     rewrite: () => ({ lines: [] }),
@@ -163,7 +167,7 @@ describe('making a game', () => {
           ? 'check'
           : 'rewrite';
 
-  beforeAll(async () => void (db = await memoryDb()));
+  beforeAll(async () => void (db = await memoryDb()), 60_000);
 
   /** Stands in for the Claude API, streaming included, so the real SDK is what's tested. */
   beforeEach(async () => {

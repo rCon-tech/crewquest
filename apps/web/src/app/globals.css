@@ -277,19 +277,136 @@
     display: none;
   }
 
-  /* The backdrop on the console's screen: sky above, two bands of grass below. */
-  .gb-scene {
+  /* The battle's screen: the console's dark glass, with a lit edge. */
+  .gb-screen {
+    flex-shrink: 0;
+    border: 5px solid #16142c;
+    border-radius: 14px;
+    background: #16142c;
+    box-shadow:
+      0 0 0 2px #6a5cc0,
+      0 6px 0 1px #241c5c,
+      0 12px 26px rgb(12 6 44 / 0.55);
+  }
+
+  .gb-hud {
+    border: 2px solid #0c0a1c;
+    background: linear-gradient(rgb(56 48 112 / 0.9), rgb(28 22 64 / 0.92));
+    box-shadow:
+      inset 0 0 0 1px rgb(200 190 255 / 0.35),
+      0 2px 0 rgb(12 10 28 / 0.5);
+    color: #fff;
+    text-shadow: 0 1px #0c0a1c;
+  }
+
+  .gb-bar {
+    background-image: linear-gradient(
+      rgb(255 255 255 / 0.5) 35%,
+      transparent 35% 72%,
+      rgb(0 0 0 / 0.22) 72%
+    );
+  }
+
+  .gb-pip {
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid #0c0a1c;
+    border-radius: 3px;
+    background: #453a78;
+    transform: rotate(45deg) scale(0.85);
+  }
+
+  .gb-pip-on {
+    background: linear-gradient(135deg, #fffbd0 30%, #ffd23e 30% 70%, #f09a20 70%);
+  }
+
+  .gb-chip {
+    border: 2px solid #16142c;
+    border-radius: 999px;
+    padding: 0 0.75rem;
+    background: rgb(22 20 44 / 0.55);
+    color: var(--color-paper);
+    font-size: var(--text-sm);
+    line-height: 1.75rem;
+  }
+
+  .gb-face {
+    border-color: #16142c;
     background:
-      linear-gradient(transparent calc(100% - 5rem), #58a048 0) no-repeat,
-      linear-gradient(transparent calc(100% - 5.75rem), #78c060 0) no-repeat,
-      linear-gradient(#90c8f8, #e0f0ff);
-    box-shadow: inset 0 0 12px rgb(20 20 60 / 0.35);
-    color: var(--color-ink);
+      radial-gradient(circle at 50% 38%, rgb(255 255 255 / 0.5), transparent 62%),
+      linear-gradient(transparent 55%, rgb(0 0 0 / 0.35)) var(--tile);
+  }
+
+  .gb-pick {
+    border-radius: 14px;
+    transition: transform 0.12s;
+  }
+
+  .gb-pick:active {
+    transform: scale(0.94);
+  }
+
+  .gb-looking {
+    box-shadow: 0 0 0 3px #fff;
+  }
+
+  .gb-picked {
+    box-shadow: 0 0 0 4px var(--color-gold);
+  }
+
+  .gb-signature {
+    box-shadow:
+      0 6px 0 var(--edge),
+      inset 0 0 0 2px var(--color-gold);
+  }
+
+  .gb-combo {
+    --gloss: #f09020;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.32) 50%, transparent 50%),
+      linear-gradient(90deg, #e8408c, #f09020, #e8408c) 0 / 200%;
+  }
+
+  .gb-result {
+    color: var(--color-gold);
+    font-size: 5rem;
+    line-height: 1;
+    text-shadow:
+      4px 0 #181430,
+      -4px 0 #181430,
+      0 4px #181430,
+      0 -4px #181430,
+      3px 3px #181430,
+      -3px 3px #181430,
+      3px -3px #181430,
+      -3px -3px #181430,
+      0 9px #181430;
+  }
+
+  .gb-cursor.gb-more {
+    transform: rotate(90deg);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .gb-menu-item:is(:hover, :focus-visible) .gb-cursor {
       animation: gb-nudge 0.8s steps(2) infinite;
+    }
+
+    .gb-more {
+      animation: gb-bob 0.8s steps(2) infinite;
+    }
+
+    .gb-arrive {
+      transform-origin: 50% 100%;
+      animation: gb-arrive 0.4s;
+    }
+
+    .gb-combo {
+      animation: gb-slide 2.4s linear infinite;
+    }
+
+    .gb-result {
+      animation: gb-pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1);
     }
   }
 }
@@ -297,5 +414,34 @@
 @keyframes gb-nudge {
   50% {
     transform: translateX(4px);
+  }
+}
+
+@keyframes gb-bob {
+  50% {
+    transform: translateY(3px) rotate(90deg);
+  }
+}
+
+@keyframes gb-slide {
+  to {
+    background-position:
+      0 0,
+      -200% 0;
+  }
+}
+
+@keyframes gb-pop {
+  from {
+    transform: scale(0.2);
+  }
+}
+
+@keyframes gb-arrive {
+  from {
+    transform: translateX(-60%) rotate(-12deg);
+  }
+  60% {
+    transform: translateX(3%) rotate(4deg);
   }
 }

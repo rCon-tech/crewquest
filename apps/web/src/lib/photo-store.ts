@@ -1,5 +1,5 @@
-import { del, get, put } from '@vercel/blob';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { del, get, list, put } from '@vercel/blob';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /**
@@ -21,12 +21,16 @@ function localPath(key: string): string {
   return file;
 }
 
-export async function storePhoto(key: string, bytes: Buffer): Promise<void> {
+export async function storePhoto(
+  key: string,
+  bytes: Buffer,
+  contentType: 'image/jpeg' | 'image/webp' = 'image/jpeg',
+): Promise<void> {
   if (hasBlob()) {
     // A short cache time, so a deleted photo doesn't linger on Vercel's network.
     await put(key, bytes, {
       access: 'private',
-      contentType: 'image/jpeg',
+      contentType,
       cacheControlMaxAge: 60,
     });
     return;
@@ -52,4 +56,30 @@ export async function deletePhotoFiles(keys: string[]): Promise<void> {
   if (hasBlob()) return del(keys);
   if (!hasLocal()) throw new Error('No photo store is connected');
   await Promise.all(keys.map((key) => rm(localPath(key), { force: true })));
+}
+
+/** Where a game keeps its cut-out photos. The names come from its pack. */
+const spriteFolder = (gameId: string) => `sprites/${gameId}/`;
+
+export const storeSprite = (gameId: string, file: string, bytes: Buffer) =>
+  storePhoto(spriteFolder(gameId) + file, bytes, 'image/webp');
+
+export const readSprite = (gameId: string, file: string) => readPhoto(spriteFolder(gameId) + file);
+
+/** Deletes every cut-out a game has, except any in `keep`. */
+export async function deleteSprites(gameId: string, keep: string[] = []): Promise<void> {
+  const folder = spriteFolder(gameId);
+  const kept = new Set(keep.map((file) => folder + file));
+  let keys: string[] = [];
+  if (hasBlob()) {
+    let cursor: string | undefined;
+    do {
+      const page = await list({ prefix: folder, cursor });
+      keys.push(...page.blobs.map((b) => b.pathname));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
+  } else if (hasLocal()) {
+    keys = (await readdir(localPath(folder)).catch(() => [])).map((file) => folder + file);
+  }
+  await deletePhotoFiles(keys.filter((key) => !kept.has(key)));
 }

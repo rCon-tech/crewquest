@@ -45,6 +45,11 @@ doc.
 - Claude checks each photo. It counts faces and judges whether anyone could be under 18, and we never
   use face recognition: we never identify anyone, or compare faces with each other or with any
   database.
+- Everyone's character is one of their own photos with the background removed. Claude says which photo is
+  clearest and where the head is, and the cutting out happens on our own server. Nobody is redrawn or
+  altered beyond evening out the light.
+- Anyone with a live game's link can see those cut-outs. They're deleted when the game is taken offline or
+  deleted.
 - "Brands" means adverts, publicity shots and screen images. A logo on someone's clothes is fine.
 - A photo that is refused is deleted at once, and only the reason is kept.
 - A sexual photo that might show someone under 18 is locked, not deleted: nobody can open it, its game

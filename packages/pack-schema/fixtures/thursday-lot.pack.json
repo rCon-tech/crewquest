@@ -59,7 +59,10 @@
         "name": "Priya Masterplan",
         "bio": "Has a plan for the plan going wrong."
       },
-      "traits": ["always books the restaurant", "owns a label maker"]
+      "traits": ["always books the restaurant", "owns a label maker"],
+      "sprite": {
+        "photo": "priya.webp"
+      }
     },
     {
       "id": "dev",
@@ -108,7 +111,10 @@
         "name": "Dev Hibernator",
         "bio": "Achieves a calm that bends time around him."
       },
-      "traits": ["late to everything", "never stressed"]
+      "traits": ["late to everything", "never stressed"],
+      "sprite": {
+        "photo": "dev.webp"
+      }
     },
     {
       "id": "marcus",
@@ -158,7 +164,10 @@
         "name": "Marcus Maximus",
         "bio": "The arms have their own postcode now."
       },
-      "traits": ["helps everyone move house", "loud gym playlists"]
+      "traits": ["helps everyone move house", "loud gym playlists"],
+      "sprite": {
+        "photo": "marcus.webp"
+      }
     },
     {
       "id": "jo",
@@ -209,7 +218,10 @@
         "name": "Jo Wreckingball",
         "bio": "Plans? Jo has never heard of them."
       },
-      "traits": ["suggests the next venue", "loses a shoe most nights"]
+      "traits": ["suggests the next venue", "loses a shoe most nights"],
+      "sprite": {
+        "photo": "jo.webp"
+      }
     },
     {
       "id": "sam",
@@ -254,7 +266,10 @@
         "name": "Sam Silvertongue",
         "bio": "Could talk their way into a closed restaurant."
       },
-      "traits": ["knows every bouncer", "compliments strangers"]
+      "traits": ["knows every bouncer", "compliments strangers"],
+      "sprite": {
+        "photo": "sam.webp"
+      }
     },
     {
       "id": "niamh",
@@ -307,7 +322,10 @@
         "name": "Niamh Supernova",
         "bio": "Visible from space on a Saturday."
       },
-      "traits": ["owns too much glitter", "first on the dance floor"]
+      "traits": ["owns too much glitter", "first on the dance floor"],
+      "sprite": {
+        "photo": "niamh.webp"
+      }
     },
     {
       "id": "tom",
@@ -358,7 +376,10 @@
         "name": "Tom Vintage",
         "bio": "Improves with age, or so he says."
       },
-      "traits": ["picks the wine", "very good coat"]
+      "traits": ["picks the wine", "very good coat"],
+      "sprite": {
+        "photo": "tom.webp"
+      }
     },
     {
       "id": "ade",
@@ -408,7 +429,10 @@
         "name": "Ade Unstoppable",
         "bio": "Has not slept since 2019 and feels great."
       },
-      "traits": ["works nights", "always has coffee"]
+      "traits": ["works nights", "always has coffee"],
+      "sprite": {
+        "photo": "ade.webp"
+      }
     }
   ],
   "combos": [

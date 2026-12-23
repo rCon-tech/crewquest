@@ -55,11 +55,14 @@ function worker(site: Record<string, string>) {
   };
 }
 
+const PACK = '{"cast":[{"sprite":{"photo":"priya.webp"}},{}]}';
+
 const site = (v: string) => ({
   '/': `home ${v} <script src="/_next/static/${v}.js"></script>`,
   '/play/demo': `demo ${v} <link href="/_next/static/css/${v}.css">`,
   '/offline': 'you are offline',
-  '/api/games/demo/pack': '{}',
+  '/api/games/demo/pack': PACK,
+  '/crew/priya.webp': 'a picture',
   '/studio': 'private studio',
   [`/_next/static/${v}.js`]: `js ${v}`,
   [`/_next/static/css/${v}.css`]: '@font-face{src:url(../media/f.woff2)}',
@@ -76,7 +79,8 @@ describe('the offline worker', () => {
     expect(await w.get('/')).toContain('home v1');
     expect(await w.get('/play/demo?from=home')).toContain('demo v1');
     expect(await w.get('/_next/static/v1.js', 'no-cors')).toBe('js v1');
-    expect(await w.get('/api/games/demo/pack', 'cors')).toBe('{}');
+    expect(await w.get('/api/games/demo/pack', 'cors')).toBe(PACK);
+    expect(await w.get('/crew/priya.webp', 'no-cors')).toBe('a picture');
   });
 
   it('is not ready while any file is missing', async () => {
@@ -117,6 +121,7 @@ describe('the offline worker', () => {
     await w.save();
     expect(await w.get('/studio')).toBe('private studio');
     expect(await w.get('/api/games/a-real-game/pack', 'cors')).toBeNull();
+    expect(await w.get('/api/games/a-real-game/sprites/a.webp', 'no-cors')).toBeNull();
     expect(w.paths().filter((p) => /studio|real/.test(p))).toEqual([]);
     w.net.down = true;
     expect(await w.get('/studio')).toBe('you are offline');
