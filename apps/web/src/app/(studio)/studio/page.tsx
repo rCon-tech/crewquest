@@ -1,7 +1,7 @@
 import { db, listGames, mayCreateGame, photosToReview } from '@crewquest/db';
 import Link from 'next/link';
 import { GameStatus } from '@/components/studio/Status';
-import { isReviewer, requireOrganiser } from '@/lib/organiser';
+import { isOwner, isReviewer, requireOrganiser } from '@/lib/organiser';
 
 export default async function StudioPage() {
   const organiser = await requireOrganiser();
@@ -54,6 +54,11 @@ export default async function StudioPage() {
       {reviewer && (
         <Link href="/studio/invites" className="gb-button gb-blue mt-6 block text-center">
           Invite people
+        </Link>
+      )}
+      {isOwner(organiser) && (
+        <Link href="/studio/god" className="gb-button gb-violet mt-4 block text-center">
+          God Mode
         </Link>
       )}
     </>

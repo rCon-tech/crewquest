@@ -177,7 +177,16 @@ deletes its cut-out photos. While a game is live, anyone with its link can see t
 - All games together can spend $20 a calendar month. Set `GENERATION_MONTHLY_LIMIT_USD` to change it.
   A go only starts if the month has room for its full $3.
 - `generation_runs` keeps each go's cost, even after its game is deleted. Photo checks aren't counted.
+- Organisers never see what Claude costs. The owner sees it in God Mode.
 - Prices are written in `cost.ts`. Update them if the model changes.
+
+## God Mode
+
+`/studio/god` lists everyone's games, who made each one and what it cost, counting every go, failed ones
+included. Deleted games stay on it by cost alone, because their names are gone. Only the person whose
+sign-in email is `REVIEWER_EMAIL` can open it (`requireOwner()`); for anyone else, other reviewers
+included, the page doesn't exist. Its queries are in `packages/db/src/owner.ts` and leave out the
+friends' names, photos and answers.
 
 ## Ground rules
 

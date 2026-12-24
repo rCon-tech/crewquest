@@ -27,8 +27,7 @@ import { ReviewDraft } from '@/components/studio/ReviewDraft';
 import { FriendFields, GameFields } from '@/components/studio/fields';
 import { nextStep } from '@/lib/next-step';
 import { FriendReady, GameStatus } from '@/components/studio/Status';
-import { monthLimitUsd, READ_LIMIT_USD } from '@/lib/make/cost';
-import { dollars } from '@/lib/make/progress';
+import { monthLimitUsd, READ_LIMIT_USD, RUN_LIMIT_USD, STORY_LIMIT_USD } from '@/lib/make/cost';
 import type { Draft } from '@/lib/make/read';
 import { isReviewer, requireOrganiser } from '@/lib/organiser';
 import { hasPhotoChecks } from '@/lib/photo-check';
@@ -75,7 +74,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const draft = canEdit ? await waitingDraft(db(), game.id) : null;
   const read = canEdit ? await latestRun(db(), game.id, 'read') : null;
   const canRead = canEdit && !draft && read?.run.status !== 'running';
-  const readRoom = canRead && (await monthSpend(db())) + READ_LIMIT_USD <= monthLimitUsd();
+  const left = monthLimitUsd() - (await monthSpend(db()));
 
   return (
     <div className="flex flex-col gap-6 py-6">
@@ -97,8 +96,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
         <MakeGame
           gameId={game.id}
           problem={latest?.run.status === 'failed' ? latest.run.error : null}
-          spentUsd={await monthSpend(db())}
-          limitUsd={monthLimitUsd()}
+          room={left >= RUN_LIMIT_USD}
           hasKey={hasPhotoChecks()}
           guest={guest}
           mayTry={await mayTry('game')}
@@ -106,23 +104,14 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
       )}
       {game.status === 'generating' && <BeingMade step={latest?.step ?? null} />}
       {game.status === 'ready' && (
-        <MadeGame
-          gameId={game.id}
-          storyTitle={storyTitle}
-          costUsd={Number(latest?.run.costUsd ?? 0)}
-          storyCostUsd={
-            storyTitle && story?.run.status === 'succeeded' ? Number(story.run.costUsd) : null
-          }
-          guest={guest}
-        >
+        <MadeGame gameId={game.id} storyTitle={storyTitle} guest={guest}>
           {live?.ok && (
             <MakeStory
               gameId={game.id}
               title={storyTitle}
               notes={await storyNotes(db(), game.id)}
               run={story && { status: story.run.status, step: story.step, error: story.run.error }}
-              spentUsd={await monthSpend(db())}
-              limitUsd={monthLimitUsd()}
+              room={left >= STORY_LIMIT_USD}
               hasKey={hasPhotoChecks()}
               guest={guest}
               mayTry={await mayTry('story')}
@@ -150,15 +139,11 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
               ? 'This version of the site is missing ANTHROPIC_API_KEY, so files can’t be read yet.'
               : !(await mayTry('read'))
                 ? 'You can add one file, and yours has been read. Fill in the rest below.'
-                : !readRoom
+                : left < READ_LIMIT_USD
                   ? 'There isn’t room to read a file this month. The limit starts again on the 1st.'
                   : null
           }
-          cost={
-            guest
-              ? 'You can only do this once.'
-              : `Reading it can’t cost more than ${dollars(READ_LIMIT_USD)}.`
-          }
+          once={guest}
         />
       )}
 

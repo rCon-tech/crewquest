@@ -91,7 +91,10 @@ async function page(stage: {
       .insert(schema.generationRuns)
       .values({ gameId: id, organiserId: organiser.id, limitUsd: '1', ...run });
   }
-  return renderToStaticMarkup(await GamePage({ params: Promise.resolve({ gameId: id }) }));
+  const html = renderToStaticMarkup(await GamePage({ params: Promise.resolve({ gameId: id }) }));
+  // What Claude costs is for the owner's God Mode page, never for the person making a game.
+  expect(html).not.toMatch(/\$\d|\bcosts?\b/i);
+  return html;
 }
 
 /** The words on each big button that shows before anything is opened. */
@@ -125,7 +128,6 @@ it('only offers playing once a game is made, whatever its story is up to', async
   const none = await page({ ...ready, runs: [made] });
   expect(buttons(none)).toEqual(['Play']);
   expect(none).toContain('Give it a story');
-  expect(none).toContain('It cost $0.13 to make.');
 
   const writing = await page({ ...ready, runs: [made, { kind: 'story' }] });
   expect(buttons(writing)).toEqual(['Play']);
@@ -140,6 +142,5 @@ it('only offers playing once a game is made, whatever its story is up to', async
 
   const both = await page({ ...ready, story: true, runs: [made, written] });
   expect(buttons(both)).toEqual(['Play']);
-  expect(both).toContain('It cost $0.13 to make, and $0.98 for the story.');
   expect(both).toContain('Write a different story');
 });

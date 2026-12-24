@@ -1,5 +1,4 @@
-import { STORY_LIMIT_USD } from '@/lib/make/cost';
-import { dollars, progressText } from '@/lib/make/progress';
+import { progressText } from '@/lib/make/progress';
 import { makeStoryAction } from '@/lib/studio-actions';
 import { readNotes } from '@/lib/studio-input';
 import { Form } from './Form';
@@ -13,8 +12,7 @@ export function MakeStory({
   title,
   notes,
   run,
-  spentUsd,
-  limitUsd,
+  room,
   hasKey,
   guest,
   mayTry,
@@ -25,8 +23,8 @@ export function MakeStory({
   notes: string;
   /** The latest go at writing one. */
   run: { status: string; step: string | null; error: string | null } | null;
-  spentUsd: number;
-  limitUsd: number;
+  /** This month's limit has space for one. */
+  room: boolean;
   hasKey: boolean;
   /** They joined through an invite link: one story, on somebody else's money. */
   guest: boolean;
@@ -49,7 +47,7 @@ export function MakeStory({
     <p>This version of the site is missing ANTHROPIC_API_KEY, so stories can’t be written yet.</p>
   ) : !mayTry ? (
     <p>You’ve used up your goes. Ask whoever invited you if you need another.</p>
-  ) : spentUsd + STORY_LIMIT_USD > limitUsd ? (
+  ) : !room ? (
     <p>There isn’t room for a story this month. The limit starts again on the 1st.</p>
   ) : (
     <Form
@@ -61,13 +59,8 @@ export function MakeStory({
       <p className="text-slate">
         Leave out surnames and what company it is. Anything you skip, Claude makes up.
       </p>
-      {guest ? (
+      {guest && (
         <p className="font-bold">You can have one story, so say everything you want in it.</p>
-      ) : (
-        <p className="text-slate">
-          This can’t cost more than {dollars(STORY_LIMIT_USD)}. Games and stories have cost{' '}
-          {dollars(spentUsd)} of this month’s {dollars(limitUsd)} limit.
-        </p>
       )}
     </Form>
   );

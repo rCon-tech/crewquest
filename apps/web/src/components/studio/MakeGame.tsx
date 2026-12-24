@@ -1,17 +1,15 @@
 import Link from 'next/link';
-import { RUN_LIMIT_USD } from '@/lib/make/cost';
-import { dollars, progressText } from '@/lib/make/progress';
+import { progressText } from '@/lib/make/progress';
 import { makeGameAction, reopenGameAction } from '@/lib/studio-actions';
 import { Form } from './Form';
 import { KeepFresh } from './KeepFresh';
 import { Opener } from './Opener';
 
-/** Everything is ready: the button that spends money, and what it can cost. */
+/** Everything is ready: the button that spends money. What it costs is only for the owner, in God Mode. */
 export function MakeGame({
   gameId,
   problem,
-  spentUsd,
-  limitUsd,
+  room,
   hasKey,
   guest,
   mayTry,
@@ -19,14 +17,13 @@ export function MakeGame({
   gameId: string;
   /** Why the last go didn't work. */
   problem: string | null;
-  spentUsd: number;
-  limitUsd: number;
+  /** This month's limit has space for another. */
+  room: boolean;
   hasKey: boolean;
   /** They joined through an invite link: one game, on somebody else's money. */
   guest: boolean;
   mayTry: boolean;
 }) {
-  const room = spentUsd + RUN_LIMIT_USD <= limitUsd;
   return (
     <section className="gb-panel flex flex-col gap-3">
       <h2 className="text-xl">{problem ? 'That didn’t work' : 'Ready to make'}</h2>
@@ -35,14 +32,9 @@ export function MakeGame({
         Claude looks at your friends’ photos and what you’ve said about them, then writes everyone a
         character. It takes a few minutes.
       </p>
-      {guest ? (
+      {guest && (
         <p className="font-bold">
           You can make one game and can’t change it afterwards, so check everyone first.
-        </p>
-      ) : (
-        <p className="text-slate">
-          This can’t cost more than {dollars(RUN_LIMIT_USD)}. Games have cost {dollars(spentUsd)} of
-          this month’s {dollars(limitUsd)} limit.
         </p>
       )}
       {!hasKey ? (
@@ -87,16 +79,12 @@ export function BeingMade({
 export function MadeGame({
   gameId,
   storyTitle,
-  costUsd,
-  storyCostUsd,
   guest,
   children,
 }: {
   gameId: string;
   /** The story it has now, if any. */
   storyTitle: string | null;
-  costUsd: number;
-  storyCostUsd: number | null;
   guest: boolean;
   /** Asking for a story, or how it's going. */
   children?: React.ReactNode;
@@ -111,19 +99,13 @@ export function MadeGame({
       <Link href={`/play/${gameId}`} className="gb-button gb-red self-start text-xl">
         Play
       </Link>
-      {!guest && (
-        <p className="text-slate">
-          It cost {dollars(costUsd)} to make
-          {storyCostUsd !== null && `, and ${dollars(storyCostUsd)} for the story`}.
-        </p>
-      )}
       {children}
       {!guest && (
         <details>
           <Opener>Change it or make it again</Opener>
           <p className="my-3">
             This takes the game offline until you make it again, everyone gets a new character, and
-            it’ll need a new story. Making it again costs about the same.
+            it’ll need a new story.
           </p>
           <form action={reopenGameAction.bind(null, gameId)}>
             <button type="submit" className="gb-button gb-amber">

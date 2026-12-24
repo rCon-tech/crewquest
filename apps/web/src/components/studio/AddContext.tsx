@@ -44,7 +44,7 @@ export function AddContext({
   friends,
   problem,
   closed,
-  cost,
+  once,
 }: {
   action: (source: Source & { agreed?: true }) => Promise<FormState>;
   friends: Known[];
@@ -52,8 +52,8 @@ export function AddContext({
   problem: string | null;
   /** Why files can't be read at the moment. */
   closed: string | null;
-  /** What it can cost, in words. */
-  cost: string;
+  /** They only get to do this once. */
+  once: boolean;
 }) {
   const [chosen, setChosen] = useState<Chosen>();
   const [picks, setPicks] = useState<Record<string, Pick>>({});
@@ -215,7 +215,8 @@ export function AddContext({
             <>
               <p className="text-slate">
                 We don’t keep {chosen.kind === 'chat' ? 'the chat' : 'the file'}, only what you
-                approve. Anthropic, who make Claude, can hold what it read for up to 30 days. {cost}
+                approve. Anthropic, who make Claude, can hold what it read for up to 30 days.
+                {once && ' You can only do this once.'}
               </p>
               <button
                 type="button"
