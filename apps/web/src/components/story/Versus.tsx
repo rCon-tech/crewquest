@@ -1,6 +1,7 @@
 'use client';
 
-import type { Look, Person } from '@crewquest/pack-schema';
+import type { Person } from '@crewquest/pack-schema';
+import type { Design } from '@/lib/art/design';
 import { useEffect, useRef } from 'react';
 import { Drawn } from './Drawn';
 
@@ -13,7 +14,7 @@ export function Versus({
   them,
   onDone,
 }: {
-  you: Look;
+  you: Design;
   name: string;
   them: Person;
   onDone: () => void;
@@ -37,7 +38,7 @@ export function Versus({
         <Drawn look={them.look} className="h-[118%] w-auto" />
       </span>
       <span className="gb-from-left absolute inset-x-0 bottom-[6%] flex h-[42%] items-end bg-linear-to-l from-[#1c2c74] to-[#4c94f0]">
-        <Drawn look={you} mood="smug" className="h-[118%] w-auto -scale-x-100" />
+        <Drawn look={you} className="h-[118%] w-auto -scale-x-100" />
         <span className="gb-outlined absolute right-3 bottom-2 text-3xl leading-none">{name}</span>
       </span>
       <span className="gb-result absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">VS</span>

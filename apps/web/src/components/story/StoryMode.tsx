@@ -29,6 +29,7 @@ import {
 } from '@/lib/story/play';
 import { at, mapOf, type Exit, type Spot } from '@/lib/world/maps';
 import { Battle } from '../Battle';
+import { Designer } from './Designer';
 import { Ending } from './Ending';
 import { CrewMenu, MapMenu } from './Menus';
 import { Joined, Levels, Prize } from './Moments';
@@ -70,7 +71,7 @@ export function StoryMode({
     const save = readSave(savedGame(gameId), pack);
     return save && settle({ save, queue: onEntering(story, save) });
   });
-  const [menu, setMenu] = useState<'crew' | 'map' | null>(null);
+  const [menu, setMenu] = useState<'crew' | 'map' | 'you' | null>(null);
   /** The battle whose introduction has been seen. */
   const [met, setMet] = useState<Happening | null>(null);
   const controls = useRef<Controls>(null);
@@ -205,7 +206,13 @@ export function StoryMode({
   if (menu) {
     return (
       <Page onExit={() => setMenu(null)} label="← Back">
-        {menu === 'crew' ? (
+        {menu === 'you' ? (
+          <Designer
+            look={save.you.look}
+            name={save.you.name}
+            onChange={(look) => go({ ...save, you: { ...save.you, look } })}
+          />
+        ) : menu === 'crew' ? (
           <CrewMenu crew={save.crew} cast={cast} onChange={(crew) => go({ ...save, crew })} />
         ) : (
           <MapMenu
@@ -305,6 +312,7 @@ export function StoryMode({
               : narrate('You haven’t got a crew yet. Someone’s about to help with that.')
           }
           onMap={() => setMenu('map')}
+          onYou={() => setMenu('you')}
         />
       </div>
     </Page>

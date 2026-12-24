@@ -1,7 +1,8 @@
 'use client';
 
-import type { CastMember, Look, Story } from '@crewquest/pack-schema';
+import type { CastMember, Story } from '@crewquest/pack-schema';
 import { useEffect, useImperativeHandle, useRef } from 'react';
+import type { Design } from '@/lib/art/design';
 import { mix, rect, type Ctx } from '@/lib/stage/pixels';
 import { at, mapOf, route, solid, STEP, type Dir, type MapId, type Placed, type Role, type Spot } from '@/lib/world/maps'; // prettier-ignore
 import { paintMap, TILE } from '@/lib/world/paint';
@@ -29,7 +30,7 @@ type Props = {
   /** Where you are when the map opens. After that the map keeps track and says so with `onStep`. */
   start: Spot;
   facing: Dir;
-  you: Look;
+  you: Design;
   /** Who's first in your crew. They walk behind you. */
   follower: CastMember | null;
   people: Placed[];
@@ -324,7 +325,7 @@ class Walk {
     const things: Thing[] = art.standing
       .filter((s) => s.x < this.view.x + VIEW_W && s.x + s.image.width > this.view.x)
       .map((s) => ({ base: s.base, draw: () => c.drawImage(s.image, s.x, s.y) }));
-    const figure = (look: Look, dir: Dir, step: Step, x: number, y: number): Thing => ({
+    const figure = (look: Design, dir: Dir, step: Step, x: number, y: number): Thing => ({
       base: y + 13,
       draw: () => {
         this.shadow(x, y);
