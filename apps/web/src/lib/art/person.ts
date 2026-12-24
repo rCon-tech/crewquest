@@ -24,6 +24,9 @@ export const CROPS = {
 };
 export type Crop = keyof typeof CROPS;
 
+/** For something small and stiff, like a shirt collar. */
+const CRISP = { bend: 7, tip: 6, in: 3 };
+
 const M = 240;
 /** Where the point between the eyes goes. */
 const HEAD = { x: 243, y: 164 };
@@ -162,7 +165,7 @@ class Person {
         shade: [
           leg.band(0, 1, 0.5, 1),
           // Under the top, and where the legs meet.
-          `M${M - 110} ${top} H${M + 110} V${top + 26} L${M + 20} ${top + 40} L${M + 4} ${top + 112} L${M - 14} ${top + 56} L${M - 110} ${top + 22}Z`, // prettier-ignore
+          `M${M - 110} ${top} H${M + 110} V${top + 26} Q${M + 30} ${top + 34} ${M + 14} ${top + 72} Q${M + 4} ${top + 116} ${M - 6} ${top + 72} Q${M - 20} ${top + 34} ${M - 110} ${top + 22}Z`, // prettier-ignore
           // Folds behind the knee and over the shoe.
           bent([
             [...leg.spot(0.47, near)],
@@ -626,7 +629,7 @@ class Person {
       }
       for (const k of sides) {
         const at = (v: number) => x + 1 + k * v;
-        p.cel(bent([[at(n - 1), 236], [at(n + 17), 254, k * 0.1], [at(n + 22), 284], [at(n - 2), 312], [at(0), 298, k * -0.06], [at(n - 3), 262, k * 0.08]]), colour, { shade: k > 0 ? [`M${at(n + 4)} 230 L${at(n + 4)} 320 H480 V230Z`] : [] }); // prettier-ignore
+        p.cel(bent([[at(n - 1), 236], [at(n + 17), 254, k * 0.1], [at(n + 22), 284], [at(n - 2), 312], [at(0), 298, k * -0.06], [at(n - 3), 262, k * 0.08]], CRISP), colour, { shade: k > 0 ? [`M${at(n + 4)} 230 L${at(n + 4)} 320 H480 V230Z`] : [] }); // prettier-ignore
       }
     }
   }
@@ -866,9 +869,9 @@ class Person {
         if (shaved) p.fill(shaved, shaven);
         if (d.streaks) this.streaks(d.streaks);
         if (matt) return;
-        // One jagged band of light round the crown.
+        // One soft band of light round the crown.
         p.c.globalAlpha = 0.3;
-        p.fill('M-66 -64 Q-52 -96 -14 -104 L-20 -95 L-10 -97 L-22 -87 L-28 -91 L-36 -78 L-41 -83 L-50 -66 L-54 -72 L-62 -54Z', '#ffffff'); // prettier-ignore
+        p.fill('M-62 -62 C-54 -86 -38 -98 -18 -101 C-10 -101 -10 -94 -17 -91 C-34 -86 -45 -75 -52 -59 C-56 -52 -64 -54 -62 -62Z', '#ffffff'); // prettier-ignore
         p.c.globalAlpha = 1;
       },
     });

@@ -1,12 +1,12 @@
 import type { Ctx } from '../stage/pixels';
 
-/** Draws the way a TV cartoon is painted: a thin line, flat colour, and one hard-edged shadow. */
+/** Draws the way a TV cartoon is painted: a thin line, flat colour, one shadow, and soft corners. */
 
 export const INK = '#1c1822';
 /** How thick an outline is. */
 export const LINE = 2.5;
 export type Point = readonly [x: number, y: number];
-/** A corner, and how far the line to it bows outwards, going clockwise. */
+/** A soft corner, and how far the line to it bows outwards, going clockwise. */
 export type Bent = readonly [x: number, y: number, bow?: number];
 type Shape = Path2D | string;
 
@@ -126,16 +126,42 @@ export function poly(points: readonly Point[]): Path2D {
   return p;
 }
 
-/** A closed shape with a corner at each point, for hair, collars and torn edges. */
-export function bent(points: readonly Bent[]): string {
+/** How much is rounded off a gentle bend, the tip of a point, and a corner that cuts in. */
+const ROUND = { bend: 26, tip: 12, in: 5 };
+
+/** A closed shape with a soft corner at each point, for hair, collars and folds. Goes clockwise. */
+export function bent(points: readonly Bent[], round = ROUND): string {
   // Written out rather than made into a Path2D, because servers load this too and have no canvas.
-  const to = points.map((_, i) => {
-    const [x0, y0] = points[i];
-    const [x1, y1, bow = 0] = points[(i + 1) % points.length];
+  const count = points.length;
+  const sides = points.map(([x0, y0], i) => {
+    const [x1, y1, bow = 0] = points[(i + 1) % count];
     const [dx, dy] = [x1 - x0, y1 - y0];
-    return `Q${(x0 + x1) / 2 + dy * bow} ${(y0 + y1) / 2 - dx * bow} ${x1} ${y1}`;
+    const via: Point = [(x0 + x1) / 2 + dy * bow, (y0 + y1) / 2 - dx * bow];
+    return { from: [x0, y0] as Point, via, to: [x1, y1] as Point, long: Math.hypot(dx, dy) || 1 };
   });
-  return `M${points[0][0]} ${points[0][1]} ${to.join(' ')}Z`;
+  // A shape drawn the other way round, or turned over, has its corners the other way out.
+  const area = points.reduce((sum, [x, y], i) => sum + x * points[(i + 1) % count][1] - y * points[(i + 1) % count][0], 0); // prettier-ignore
+  const corner = sides.map((side, i) => {
+    const last = sides[(i + count - 1) % count];
+    const [ax, ay] = [side.from[0] - last.via[0], side.from[1] - last.via[1]];
+    const [bx, by] = [side.via[0] - side.from[0], side.via[1] - side.from[1]];
+    const out = (ax * by - ay * bx) * area >= 0;
+    // From 0 for no corner at all to 2 for one that doubles back.
+    const turn = 1 - (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1);
+    if (!out) return round.in;
+    return round.bend + (round.tip - round.bend) * Math.min(1, Math.max(0, turn - 0.4));
+  });
+  const along = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; // prettier-ignore
+  const say = ([x, y]: Point) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+  const parts = sides.map(({ from, via, to, long }, i) => {
+    const t0 = Math.min(0.4, corner[i] / long);
+    const t1 = 1 - Math.min(0.4, corner[(i + 1) % count] / long);
+    const spot = (t: number) => along(along(from, via, t), along(via, to, t), t);
+    const middle = along(along(from, via, t0), along(via, to, t0), t1);
+    return { start: spot(t0), middle, end: spot(t1), corner: to };
+  });
+  const to = parts.map((q, i) => `Q${say(q.middle)} ${say(q.end)} Q${say(q.corner)} ${say(parts[(i + 1) % count].start)}`); // prettier-ignore
+  return `M${say(parts[0].start)} ${to.join(' ')}Z`;
 }
 
 /** A point down the middle of a limb, and how far it reaches to each side of it. */

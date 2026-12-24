@@ -9,10 +9,10 @@ import { bent, INK, LINE, Pen, shadowOf, skinShadow, type Bent } from './pen';
 
 type FaceShape = { jaw: number; low: number; chin: number; cheek: number; drop: number };
 const FACES: Record<Wearing['face'], FaceShape> = {
-  oval: { jaw: 47, low: 44, chin: 11, cheek: 65, drop: 76 },
-  round: { jaw: 54, low: 45, chin: 18, cheek: 67, drop: 71 },
-  sharp: { jaw: 43, low: 43, chin: 6, cheek: 64, drop: 81 },
-  square: { jaw: 55, low: 49, chin: 21, cheek: 66, drop: 77 },
+  oval: { jaw: 53, low: 43, chin: 15, cheek: 66, drop: 73 },
+  round: { jaw: 58, low: 45, chin: 25, cheek: 69, drop: 69 },
+  sharp: { jaw: 49, low: 42, chin: 14, cheek: 65, drop: 76 },
+  square: { jaw: 58, low: 49, chin: 27, cheek: 67, drop: 74 },
 };
 
 /** The outline of the face. Its middle is a little left of the head's, because it's turned. */
@@ -22,10 +22,10 @@ export function faceOf(d: Wearing): string {
   return (
     `M-64 -44 C-66 -24 -61 -10 -62 0 C-${cheek + 1} 8 -${cheek + 1} 18 -${cheek - 3} 26 ` +
     `C-${cheek - 6} 34 ${m - jaw + 2} ${low - 4} ${m - jaw + 6} ${low + 4} ` +
-    `C${m - jaw + 14} ${low + 14} ${m - chin - 12} ${drop - 5} ${m - chin} ${drop - 1} ` +
+    `C${m - jaw + 14} ${low + 14} ${m - chin - 16} ${drop - 3} ${m - chin} ${drop - 1} ` +
     `Q${m} ${drop + 2.5} ${m + chin} ${drop - 1.5} ` +
-    `C${m + chin + 14} ${drop - 7} ${jaw - 8} ${low + 12} ${jaw + 2} ${low + 1} ` +
-    `C${cheek - 6} ${low - 14} 63 8 65 -12 C70 -60 46 -95 2 -95 C-40 -95 -62 -76 -64 -44Z`
+    `C${m + chin + 22} ${drop - 6} ${jaw - 7} ${low + 16} ${jaw + 2} ${low} ` +
+    `C${jaw + 8} ${low - 15} 64 8 65 -12 C70 -60 46 -95 2 -95 C-40 -95 -62 -76 -64 -44Z`
   );
 }
 
@@ -39,12 +39,12 @@ type EyeShape = {
   iris: number;
 };
 const EYES: Record<Wearing['eyeShape'], EyeShape> = {
-  keen: { wide: 27, tall: 40, tilt: 3, lid: 0.12, iris: 0.5 },
-  wide: { wide: 30, tall: 45, tilt: 0, lid: 0, iris: 0.52 },
-  almond: { wide: 31, tall: 31, tilt: 5, lid: 0.1, iris: 0.52 },
-  sharp: { wide: 31, tall: 31, tilt: 8, lid: 0.34, iris: 0.44 },
-  sleepy: { wide: 30, tall: 32, tilt: -2, lid: 0.42, iris: 0.52 },
-  gentle: { wide: 30, tall: 42, tilt: 2, lid: 0.04, iris: 0.6 },
+  keen: { wide: 28, tall: 33, tilt: 1.5, lid: 0.1, iris: 0.62 },
+  wide: { wide: 31, tall: 37, tilt: 0, lid: 0, iris: 0.62 },
+  almond: { wide: 31, tall: 28, tilt: 3.5, lid: 0.1, iris: 0.55 },
+  sharp: { wide: 31, tall: 29, tilt: 5.5, lid: 0.3, iris: 0.5 },
+  sleepy: { wide: 30, tall: 30, tilt: -2, lid: 0.4, iris: 0.56 },
+  gentle: { wide: 30, tall: 34, tilt: 1, lid: 0.04, iris: 0.66 },
 };
 /** Where the eyes go: the far one's a little narrower. */
 export const EYE_AT = [
@@ -58,7 +58,7 @@ function eye(p: Pen, d: Wearing): void {
   const top = -h / 2 + h * lid * 0.55;
   const inner = [-w * 0.48, top + h * 0.2 + tilt * 0.5] as const;
   const outer = [w * 0.5, top + h * 0.17 - tilt * 0.6] as const;
-  const arch = `C${-w * 0.3} ${top - h * 0.04} ${w * 0.2} ${top - h * 0.07} ${outer[0]} ${outer[1]}`;
+  const arch = `C${-w * 0.34} ${top - h * 0.1} ${w * 0.3} ${top - h * 0.13} ${outer[0]} ${outer[1]}`;
   const white = `M${inner[0]} ${inner[1]} ${arch} C${w * 0.52} ${h * 0.12} ${w * 0.42} ${h * 0.36} ${w * 0.3} ${h * 0.47} Q0 ${h * 0.54} ${-w * 0.24} ${h * 0.47} C${-w * 0.4} ${h * 0.3} ${-w * 0.47} ${h * 0.05} ${inner[0]} ${inner[1]}Z`;
   p.fill(white, '#ffffff');
   p.inside(white, () => {
@@ -70,16 +70,16 @@ function eye(p: Pen, d: Wearing): void {
     p.cel(oval(x, -h * 0.01, rx, ry), d.eyeColour, {
       line: 2.2,
       on: () => {
-        p.fill(`M${-w} ${-h} H${w} V${-h * 0.06} Q0 ${h * 0.06} ${-w} ${-h * 0.06}Z`, mix(d.eyeColour, INK, 0.52)); // prettier-ignore
+        p.fill(`M${-w} ${-h} H${w} V${-h * 0.06} Q0 ${h * 0.06} ${-w} ${-h * 0.06}Z`, mix(d.eyeColour, INK, 0.34)); // prettier-ignore
         p.fill(oval(x, h * 0.3, rx * 0.62, h * 0.09), mix(d.eyeColour, '#ffffff', 0.42));
-        p.fill(oval(x, h * 0.0, rx * 0.46, ry * 0.5), '#120e18');
+        p.fill(oval(x, h * 0.0, rx * 0.5, rx * 0.56), '#120e18');
       },
     });
     p.fill(oval(x - rx * 0.36, -h * 0.17, w * 0.1, h * 0.12), '#ffffff');
     p.fill(oval(x + rx * 0.44, h * 0.2, w * 0.05, h * 0.05), '#ffffff');
   });
   // The top lid is the one heavy line on the face.
-  p.stroke([inner[0] - 1, inner[1] + 3, -w * 0.3, top - h * 0.05, w * 0.2, top - h * 0.08, outer[0] + 1.5, outer[1] + 2], d.lashes === 'none' ? 4.6 : 5.6, INK, 0.3, 0.75); // prettier-ignore
+  p.stroke([inner[0] - 1, inner[1] + 3, -w * 0.34, top - h * 0.11, w * 0.3, top - h * 0.14, outer[0] + 1, outer[1] + 2], d.lashes === 'none' ? 4.2 : 5.2, INK, 0.45, 0.6); // prettier-ignore
   p.stroke([outer[0], outer[1], w * 0.54, h * 0.1, w * 0.43, h * 0.32], 2.4, INK, 0.9, 0.2);
   p.stroke([w * 0.32, h * 0.46, w * 0.04, h * 0.56, -w * 0.24, h * 0.47], 2.2, INK, 0.3, 0.3);
   p.stroke([inner[0] - 0.5, inner[1], -w * 0.47, h * 0.02, -w * 0.4, h * 0.2], 1.6, INK, 0.7, 0.1);
@@ -106,15 +106,15 @@ function brows(p: Pen, d: Wearing, colour: string): void {
   // From the inside end to the outside one, for the eye on the right.
   const shape: Record<Wearing['brows'], [curve: number[], wide: number]> = {
     straight: [[-16, 3, 0, -4, 18, -3], 5],
-    arched: [[-15, 2, 4, -11, 19, 0], 3.8],
+    arched: [[-15, 2, 3, -10, 19, 0], 4],
     thick: [[-17, 4, 0, -5, 19, -2], 8],
     thin: [[-14, 1, 2, -7, 18, -1], 2.6],
-    fierce: [[-17, 9, -2, -2, 18, -8], 6],
+    fierce: [[-17, 7, -1, -4, 18, -6], 6],
     worried: [[-14, -6, 2, -6, 18, 3], 4.4],
   };
   const [curve, wide] = shape[d.brows];
   for (const { x, side, wide: size } of EYE_AT) {
-    p.at(x, y, () => p.stroke(curve, wide, colour, 0.75, 0.15), { flip: side < 0, wide: size });
+    p.at(x, y, () => p.stroke(curve, wide, colour, 0.75, 0.4), { flip: side < 0, wide: size });
   }
 }
 
@@ -123,7 +123,7 @@ function nose(p: Pen, d: Wearing, dark: string): void {
   const line = mix(dark, INK, 0.72);
   if (d.nose === 'small') p.stroke([x + 1, 24, x - 4, 29, x + 2, 30], 2.4, line, 0.3, 0.4);
   if (d.nose === 'pointed') {
-    p.fill(`M${x + 2} 12 L${x + 9} 31 L${x - 3} 30Z`, dark);
+    p.fill(`M${x + 2} 14 Q${x + 11} 24 ${x + 8} 30 Q${x + 3} 33 ${x - 3} 30Z`, dark);
     p.stroke([x + 1, 13, x - 5, 28, x - 4, 30, x + 3, 31], 2.4, line, 0.1, 0.4);
   }
   if (d.nose === 'button') {

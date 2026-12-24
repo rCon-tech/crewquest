@@ -72,7 +72,7 @@ character, run `node scripts/icons.ts` in `apps/web`.
 - **The friends are the characters.** Everybody else is made up for the story and drawn in pixels from
   a `look`.
 - **Drawing people** happens in two places. `apps/web/src/lib/art` draws them big and smooth, like a TV
-  cartoon: a thin line, flat colour and one hard shadow. `person.ts` puts them together from `face.ts`,
+  cartoon: a thin line, flat colour, one shadow and soft corners. `person.ts` puts them together from `face.ts`,
   `hair.ts` and `hats.ts`. `apps/web/src/lib/world/people.ts` draws the same person as a small pixel
   figure on the map, with shapes lit by `ink.ts` and hair built lock by lock.
 - **Designing your character** is `Designer.tsx`, when a story starts and from the You button after that.
