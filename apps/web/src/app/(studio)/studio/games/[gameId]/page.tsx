@@ -51,6 +51,10 @@ function isReady(friend: Friend, photos: Photo[]) {
   return theirs.every((p) => p.check === 'passed') && (friend.drawnOnly || theirs.length > 0);
 }
 
+/**
+ * Each stage has one main button: add friends, save what was read, make the game, then play it.
+ * Anything else on the page waits behind an Opener.
+ */
 export default async function GamePage({ params }: { params: Promise<{ gameId: string }> }) {
   const organiser = await requireOrganiser();
   const { gameId } = await params;
@@ -67,6 +71,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const latest = await latestRun(db(), game.id);
   const live = game.status === 'ready' ? readPack(game.pack) : null;
   const story = live && (await latestRun(db(), game.id, 'story'));
+  const storyTitle = live?.ok ? (live.pack.story?.title ?? null) : null;
   const draft = canEdit ? await waitingDraft(db(), game.id) : null;
   const read = canEdit ? await latestRun(db(), game.id, 'read') : null;
   const canRead = canEdit && !draft && read?.run.status !== 'running';
@@ -101,27 +106,29 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
       )}
       {game.status === 'generating' && <BeingMade step={latest?.step ?? null} />}
       {game.status === 'ready' && (
-        <MadeGame gameId={game.id} costUsd={Number(latest?.run.costUsd ?? 0)} guest={guest} />
-      )}
-      {live?.ok && (
-        <MakeStory
+        <MadeGame
           gameId={game.id}
-          title={live.pack.story?.title ?? null}
-          notes={await storyNotes(db(), game.id)}
-          run={
-            story && {
-              status: story.run.status,
-              step: story.step,
-              error: story.run.error,
-              costUsd: Number(story.run.costUsd),
-            }
+          storyTitle={storyTitle}
+          costUsd={Number(latest?.run.costUsd ?? 0)}
+          storyCostUsd={
+            storyTitle && story?.run.status === 'succeeded' ? Number(story.run.costUsd) : null
           }
-          spentUsd={await monthSpend(db())}
-          limitUsd={monthLimitUsd()}
-          hasKey={hasPhotoChecks()}
           guest={guest}
-          mayTry={await mayTry('story')}
-        />
+        >
+          {live?.ok && (
+            <MakeStory
+              gameId={game.id}
+              title={storyTitle}
+              notes={await storyNotes(db(), game.id)}
+              run={story && { status: story.run.status, step: story.step, error: story.run.error }}
+              spentUsd={await monthSpend(db())}
+              limitUsd={monthLimitUsd()}
+              hasKey={hasPhotoChecks()}
+              guest={guest}
+              mayTry={await mayTry('story')}
+            />
+          )}
+        </MadeGame>
       )}
 
       {draft && (
@@ -202,7 +209,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                       <FriendFields friend={f} />
                     </Form>
                     <form action={removeFriendAction.bind(null, game.id, f.id)}>
-                      <button type="submit" className="gb-button gb-red">
+                      <button type="submit" className="gb-quiet">
                         Remove {f.displayName}
                       </button>
                     </form>
@@ -213,9 +220,9 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           ))}
         </ul>
         {canEdit && friends.length < CAST_MAX && (
-          <div className="gb-panel">
-            <h3 className="text-xl">Add a friend</h3>
-            <p className="mb-4 text-slate">You’ll add their photos after this.</p>
+          <details className="gb-panel" open={blockers.length > 0 && !draft}>
+            <Opener>Add a friend</Opener>
+            <p className="mt-3 mb-4 text-slate">You’ll add their photos after this.</p>
             <Form
               action={addFriendAction.bind(null, game.id)}
               submit="Add friend"
@@ -224,7 +231,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
             >
               <FriendFields />
             </Form>
-          </div>
+          </details>
         )}
       </section>
 

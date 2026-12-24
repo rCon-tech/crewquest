@@ -64,7 +64,7 @@ export function FriendPhotos({
                   )}
                   {!isQuarantined(p) && (
                     <form action={removePhotoAction.bind(null, gameId, p.id)}>
-                      <button type="submit" className="gb-button gb-red">
+                      <button type="submit" className="gb-quiet">
                         Remove
                       </button>
                     </form>

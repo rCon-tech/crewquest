@@ -153,6 +153,13 @@
     transform: translateY(4px);
   }
 
+  /* Anything that isn't the main button where it sits, such as removing a photo. */
+  .gb-quiet {
+    padding-block: 0.5rem;
+    color: var(--color-indigo);
+    text-decoration: underline;
+  }
+
   .gb-button:disabled {
     opacity: 0.55;
   }

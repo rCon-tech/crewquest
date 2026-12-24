@@ -110,113 +110,128 @@ export function AddContext({
     });
   }
 
-  const title = <h2 className="text-xl">Got it written down already?</h2>;
+  const title = (
+    <Opener>
+      <span>
+        Got it written down already?
+        <span className="block text-base font-normal text-slate">
+          Add a Word file or your WhatsApp chat
+        </span>
+      </span>
+    </Opener>
+  );
   if (closed) {
     return (
-      <section className="gb-panel flex flex-col gap-3">
+      <details className="gb-panel">
         {title}
-        <p>{closed}</p>
-      </section>
+        <p className="mt-3">{closed}</p>
+      </details>
     );
   }
   return (
     <section className="gb-panel flex flex-col gap-3">
-      {title}
       {problem && !chosen && <p>{problem}</p>}
-      <p>
-        Add a Word file about your group, or your WhatsApp chat. Claude fills in what it can about
-        everyone, and you check it before it’s used.
-      </p>
-      <label
-        className={`gb-button self-start has-focus-visible:outline-4 has-focus-visible:outline-offset-2 has-focus-visible:outline-ember ${pending ? 'opacity-55' : 'cursor-pointer'}`}
-      >
-        {chosen ? 'Pick a different file' : 'Add a file'}
-        <input
-          type="file"
-          accept={ACCEPT}
-          disabled={pending}
-          className="sr-only"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            // Cleared so picking the same file again still counts as a change.
-            e.target.value = '';
-            if (file) open(file);
-          }}
-        />
-      </label>
-      {!chosen && (
-        <details>
-          <Opener>How do I get my WhatsApp chat?</Opener>
-          <ol className="mt-3 flex list-decimal flex-col gap-1 pl-6">
-            <li>Open the group in WhatsApp.</li>
-            <li>On iPhone, tap the group’s name at the top. On Android, tap ⋮ and then More.</li>
-            <li>Tap Export chat, then Without media.</li>
-            <li>Save it to your phone’s files, then add it here.</li>
-          </ol>
-          <p className="mt-3 text-slate">
-            If it won’t let you, somebody has turned on Advanced chat privacy for the group.
-          </p>
-        </details>
-      )}
-
-      {chosen?.kind === 'notes' && (
-        <p>
-          <b className="break-words">{chosen.file}</b> has about{' '}
-          {chosen.text.split(/\s+/).length.toLocaleString('en-GB')} words. Phone numbers, emails,
-          postcodes and links have been taken out.
-        </p>
-      )}
-      {chosen?.kind === 'chat' && (
-        <>
+      <details>
+        {title}
+        <div className="mt-3 flex flex-col gap-3">
           <p>
-            <b>Who’s in the game?</b> Only their messages leave your phone or computer, without any
-            phone numbers, emails, postcodes, links or photos. If there are a lot, Claude reads a
-            selection.
+            Add a Word file about your group, or your WhatsApp chat. Claude fills in what it can
+            about everyone, and you check it before it’s used.
           </p>
-          <ul className="flex flex-col gap-3">
-            {chosen.senders.map((s) => (
-              <SenderRow
-                key={s.name}
-                sender={s}
-                friends={friends}
-                pick={picks[s.name]}
-                onPick={(pick) => setPicks({ ...picks, [s.name]: pick })}
-              />
-            ))}
-          </ul>
-          <label className="flex items-start gap-3">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="gb-check"
-            />
-            <span>
-              Everyone I’ve picked is 18 or over, and happy for their messages to be used to make
-              this game.
-            </span>
-          </label>
-        </>
-      )}
-      {chosen && (
-        <>
-          <p className="text-slate">
-            We don’t keep {chosen.kind === 'chat' ? 'the chat' : 'the file'}, only what you approve.
-            Anthropic, who make Claude, can hold what it read for up to 30 days. {cost}
-          </p>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={send}
-            className="gb-button gb-green self-start"
+          <label
+            className={`${chosen ? 'gb-quiet' : 'gb-button'} self-start has-focus-visible:outline-4 has-focus-visible:outline-offset-2 has-focus-visible:outline-ember ${pending ? 'opacity-55' : 'cursor-pointer'}`}
           >
-            {pending ? 'Sending…' : 'Let Claude read it'}
-          </button>
-        </>
-      )}
-      <p role="status" className={error ? 'rounded-md bg-ember px-3 py-1 text-paper' : ''}>
-        {error ?? (pending && !chosen ? 'Opening it…' : '')}
-      </p>
+            {chosen ? 'Pick a different file' : 'Add a file'}
+            <input
+              type="file"
+              accept={ACCEPT}
+              disabled={pending}
+              className="sr-only"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                // Cleared so picking the same file again still counts as a change.
+                e.target.value = '';
+                if (file) open(file);
+              }}
+            />
+          </label>
+          {!chosen && (
+            <details>
+              <Opener>How do I get my WhatsApp chat?</Opener>
+              <ol className="mt-3 flex list-decimal flex-col gap-1 pl-6">
+                <li>Open the group in WhatsApp.</li>
+                <li>
+                  On iPhone, tap the group’s name at the top. On Android, tap ⋮ and then More.
+                </li>
+                <li>Tap Export chat, then Without media.</li>
+                <li>Save it to your phone’s files, then add it here.</li>
+              </ol>
+              <p className="mt-3 text-slate">
+                If it won’t let you, somebody has turned on Advanced chat privacy for the group.
+              </p>
+            </details>
+          )}
+
+          {chosen?.kind === 'notes' && (
+            <p>
+              <b className="break-words">{chosen.file}</b> has about{' '}
+              {chosen.text.split(/\s+/).length.toLocaleString('en-GB')} words. Phone numbers,
+              emails, postcodes and links have been taken out.
+            </p>
+          )}
+          {chosen?.kind === 'chat' && (
+            <>
+              <p>
+                <b>Who’s in the game?</b> Only their messages leave your phone or computer, without
+                any phone numbers, emails, postcodes, links or photos. If there are a lot, Claude
+                reads a selection.
+              </p>
+              <ul className="flex flex-col gap-3">
+                {chosen.senders.map((s) => (
+                  <SenderRow
+                    key={s.name}
+                    sender={s}
+                    friends={friends}
+                    pick={picks[s.name]}
+                    onPick={(pick) => setPicks({ ...picks, [s.name]: pick })}
+                  />
+                ))}
+              </ul>
+              <label className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="gb-check"
+                />
+                <span>
+                  Everyone I’ve picked is 18 or over, and happy for their messages to be used to
+                  make this game.
+                </span>
+              </label>
+            </>
+          )}
+          {chosen && (
+            <>
+              <p className="text-slate">
+                We don’t keep {chosen.kind === 'chat' ? 'the chat' : 'the file'}, only what you
+                approve. Anthropic, who make Claude, can hold what it read for up to 30 days. {cost}
+              </p>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={send}
+                className="gb-button gb-green self-start"
+              >
+                {pending ? 'Sending…' : 'Let Claude read it'}
+              </button>
+            </>
+          )}
+          <p role="status" className={error ? 'rounded-md bg-ember px-3 py-1 text-paper' : ''}>
+            {error ?? (pending && !chosen ? 'Opening it…' : '')}
+          </p>
+        </div>
+      </details>
     </section>
   );
 }

@@ -83,38 +83,54 @@ export function BeingMade({
   );
 }
 
+/** A finished game. Playing it is the only button; the story and any changes open underneath. */
 export function MadeGame({
   gameId,
+  storyTitle,
   costUsd,
+  storyCostUsd,
   guest,
+  children,
 }: {
   gameId: string;
+  /** The story it has now, if any. */
+  storyTitle: string | null;
   costUsd: number;
+  storyCostUsd: number | null;
   guest: boolean;
+  /** Asking for a story, or how it's going. */
+  children?: React.ReactNode;
 }) {
   return (
     <section className="gb-panel flex flex-col gap-3">
-      <h2 className="text-xl">Your game is ready</h2>
+      <h2 className="text-xl">
+        {storyTitle ? 'Your game and story are ready' : 'Your game is ready'}
+      </h2>
+      {storyTitle && <p>{storyTitle}</p>}
       <p>Anyone with its link can play it, so only share it with your group.</p>
       <Link href={`/play/${gameId}`} className="gb-button gb-red self-start text-xl">
-        Play it
+        Play
       </Link>
       {!guest && (
-        <>
-          <p className="text-slate">It cost {dollars(costUsd)} to make.</p>
-          <details>
-            <Opener>Change it or make it again</Opener>
-            <p className="my-3">
-              This takes the game offline until you make it again, everyone gets a new character,
-              and it’ll need a new story. Making it again costs about the same.
-            </p>
-            <form action={reopenGameAction.bind(null, gameId)}>
-              <button type="submit" className="gb-button gb-amber">
-                Take it offline and change it
-              </button>
-            </form>
-          </details>
-        </>
+        <p className="text-slate">
+          It cost {dollars(costUsd)} to make
+          {storyCostUsd !== null && `, and ${dollars(storyCostUsd)} for the story`}.
+        </p>
+      )}
+      {children}
+      {!guest && (
+        <details>
+          <Opener>Change it or make it again</Opener>
+          <p className="my-3">
+            This takes the game offline until you make it again, everyone gets a new character, and
+            it’ll need a new story. Making it again costs about the same.
+          </p>
+          <form action={reopenGameAction.bind(null, gameId)}>
+            <button type="submit" className="gb-button gb-amber">
+              Take it offline and change it
+            </button>
+          </form>
+        </details>
       )}
     </section>
   );
