@@ -1,6 +1,7 @@
 import { parsePack, type Pack, type Story } from '@crewquest/pack-schema';
 import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import type { AnyDb } from './games';
+import { mayStart } from './invites';
 import * as schema from './schema';
 import { EDITABLE_STATUSES, type Game } from './studio';
 
@@ -33,7 +34,7 @@ export async function monthSpend(db: AnyDb): Promise<number> {
 }
 
 export type StartRunResult =
-  { ok: true; runId: string } | { ok: false; why: 'monthly_limit' | 'not_editable' };
+  { ok: true; runId: string } | { ok: false; why: 'monthly_limit' | 'not_editable' | 'used_up' };
 
 /** Locks the game and opens a run, if this month has room for the most it could cost. */
 export async function startRun(
@@ -48,6 +49,10 @@ export async function startRun(
     .values({ gameId, organiserId, limitUsd: String(limits.runUsd) })
     .returning({ id: generationRuns.id });
   const undo = () => db.delete(generationRuns).where(eq(generationRuns.id, run.id));
+  if (!(await mayStart(db, organiserId, 'game', run.id))) {
+    await undo();
+    return { ok: false, why: 'used_up' };
+  }
   if ((await monthSpend(db)) > limits.monthUsd) {
     await undo();
     return { ok: false, why: 'monthly_limit' };
@@ -168,6 +173,10 @@ async function startSideRun(
   if (live.length === 0 || going.length > 1) {
     await undo();
     return { ok: false, why: 'not_editable' };
+  }
+  if (!(await mayStart(db, organiserId, kind, run.id))) {
+    await undo();
+    return { ok: false, why: 'used_up' };
   }
   if ((await monthSpend(db)) > limits.monthUsd) {
     await undo();

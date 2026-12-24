@@ -1,7 +1,8 @@
 import { auth, currentUser } from '@clerk/nextjs/server';
-import { db, ensureOrganiser, findOrganiser, type Organiser } from '@crewquest/db';
+import { db, ensureOrganiser, findOrganiser, guestFor, type Organiser } from '@crewquest/db';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
+import { guestIdOn } from './invitations';
 import { studioReady } from './studio-config';
 
 /**
@@ -17,7 +18,12 @@ export const signedInOrganiser = cache(async (next = '/studio'): Promise<Organis
   const user = await currentUser();
   const email = user?.primaryEmailAddress?.emailAddress;
   if (!email) throw new Error('This account has no email address');
-  return ensureOrganiser(db(), userId, email);
+  const guestId = guestIdOn(user.publicMetadata);
+  const guest = await guestFor(db(), guestId, email);
+  if (guestId && !guest) notFound();
+  // Its page says the link has been switched off.
+  if (guest && !guest.open) redirect(`/join/${guest.linkId}`);
+  return ensureOrganiser(db(), userId, email, guest?.id);
 });
 
 /**

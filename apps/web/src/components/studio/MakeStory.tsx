@@ -17,6 +17,8 @@ export function MakeStory({
   spentUsd,
   limitUsd,
   hasKey,
+  guest,
+  mayTry,
 }: {
   gameId: string;
   /** The story it has now, if any. */
@@ -27,11 +29,16 @@ export function MakeStory({
   spentUsd: number;
   limitUsd: number;
   hasKey: boolean;
+  /** They joined through an invite link: one story, on somebody else's money. */
+  guest: boolean;
+  mayTry: boolean;
 }) {
   if (run?.status === 'running') return <BeingMade title="Writing your story" step={run.step} />;
   const problem = run?.status === 'failed' ? run.error : null;
   const ask = !hasKey ? (
     <p>This version of the site is missing ANTHROPIC_API_KEY, so stories can’t be written yet.</p>
+  ) : !mayTry ? (
+    <p>You’ve used up your goes. Ask whoever invited you if you need another.</p>
   ) : spentUsd + STORY_LIMIT_USD > limitUsd ? (
     <p>There isn’t room for a story this month. The limit starts again on the 1st.</p>
   ) : (
@@ -44,10 +51,14 @@ export function MakeStory({
       <p className="text-slate">
         Leave out surnames and what company it is. Anything you skip, Claude makes up.
       </p>
-      <p className="text-slate">
-        This can’t cost more than {dollars(STORY_LIMIT_USD)}. Games and stories have cost{' '}
-        {dollars(spentUsd)} of this month’s {dollars(limitUsd)} limit.
-      </p>
+      {guest ? (
+        <p className="font-bold">You can have one story, so say everything you want in it.</p>
+      ) : (
+        <p className="text-slate">
+          This can’t cost more than {dollars(STORY_LIMIT_USD)}. Games and stories have cost{' '}
+          {dollars(spentUsd)} of this month’s {dollars(limitUsd)} limit.
+        </p>
+      )}
     </Form>
   );
   return (
@@ -62,16 +73,18 @@ export function MakeStory({
           <Link href={`/play/${gameId}#story`} className="gb-button gb-red self-start text-xl">
             Play the story
           </Link>
-          {!problem && run && (
+          {!guest && !problem && run && (
             <p className="text-slate">It cost {dollars(run.costUsd)} to write.</p>
           )}
-          <details open={problem !== null}>
-            <Opener>Write a different one</Opener>
-            <p className="my-3">
-              The new story takes the place of this one, and anyone part-way through starts again.
-            </p>
-            {ask}
-          </details>
+          {(!guest || mayTry) && (
+            <details open={problem !== null}>
+              <Opener>Write a different one</Opener>
+              <p className="my-3">
+                The new story takes the place of this one, and anyone part-way through starts again.
+              </p>
+              {ask}
+            </details>
+          )}
         </>
       ) : (
         <>

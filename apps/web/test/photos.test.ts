@@ -8,6 +8,7 @@ const check = vi.hoisted(() => vi.fn<() => Promise<PhotoVerdict>>());
 const setup = vi.hoisted(() => ({ store: true, checks: true }));
 const data = vi.hoisted(() => ({
   addPhoto: vi.fn(),
+  usePhotoCheck: vi.fn(async () => true),
   savePhotoVerdict: vi.fn(async () => true),
   photoFileDeleted: vi.fn(async () => {}),
   forgetPhotos: vi.fn(async () => {}),

@@ -15,6 +15,7 @@ import {
   isDeletable,
   isEditable,
   isQuarantined,
+  mayCreateGame,
   ownPhoto,
   removeFriend,
   reopenGame,
@@ -24,8 +25,10 @@ import {
   startStoryRun,
   updateFriend,
   updateGame,
+  usePhotoCheck,
   waitingDraft,
   type FriendInput,
+  type StartRunResult,
 } from '@crewquest/db';
 import { CAST_MAX } from '@crewquest/pack-schema';
 import { revalidatePath } from 'next/cache';
@@ -51,6 +54,18 @@ export type FormState = { error?: string; saved?: number };
 
 const LOCKED = 'This game can’t be changed right now. Refresh the page to see where it’s up to.';
 
+/** Why a go didn't start, for whichever thing it was. */
+const notStarted = (
+  why: Exclude<StartRunResult, { ok: true }>['why'],
+  words: { noRoom: string; locked: string },
+): FormState => ({
+  error: {
+    monthly_limit: `This month’s spending limit doesn’t leave room for ${words.noRoom}.`,
+    not_editable: words.locked,
+    used_up: 'You’ve used up your goes at this. Ask whoever invited you if you need another.',
+  }[why],
+});
+
 function saved(gameId: string): FormState {
   revalidatePath(`/studio/games/${gameId}`);
   return { saved: Date.now() };
@@ -68,6 +83,9 @@ export async function createGameAction(_prev: FormState, form: FormData): Promis
   const organiser = await requireOrganiser();
   const input = readGame(form);
   if (!input.ok) return { error: input.error };
+  if (!(await mayCreateGame(db(), organiser.id))) {
+    return { error: 'Your invite was for one game, and you’ve already started it.' };
+  }
   const id = await createGame(db(), organiser.id, input.value);
   redirect(`/studio/games/${id}`);
 }
@@ -108,14 +126,7 @@ export async function makeGameAction(gameId: string): Promise<FormState> {
     runUsd: RUN_LIMIT_USD,
     monthUsd: monthLimitUsd(),
   });
-  if (!run.ok) {
-    return {
-      error:
-        run.why === 'monthly_limit'
-          ? 'This month’s spending limit doesn’t leave room for another game.'
-          : LOCKED,
-    };
-  }
+  if (!run.ok) return notStarted(run.why, { noRoom: 'another game', locked: LOCKED });
   after(() => makeGame(db(), organiser.id, gameId, run.runId, startedAt));
   return saved(gameId);
 }
@@ -138,14 +149,11 @@ export async function makeStoryAction(
     runUsd: STORY_LIMIT_USD,
     monthUsd: monthLimitUsd(),
   });
-  if (!run.ok) {
-    return {
-      error:
-        run.why === 'monthly_limit'
-          ? 'This month’s spending limit doesn’t leave room for a story.'
-          : 'A story is already being written for this game. Refresh the page to see it.',
-    };
-  }
+  if (!run.ok)
+    return notStarted(run.why, {
+      noRoom: 'a story',
+      locked: 'A story is already being written for this game. Refresh the page to see it.',
+    });
   after(() => makeStory(db(), organiser.id, gameId, run.runId, startedAt));
   return saved(gameId);
 }
@@ -165,14 +173,7 @@ export async function readContextAction(gameId: string, input: Source): Promise<
     runUsd: READ_LIMIT_USD,
     monthUsd: monthLimitUsd(),
   });
-  if (!run.ok) {
-    return {
-      error:
-        run.why === 'monthly_limit'
-          ? 'This month’s spending limit doesn’t leave room for this.'
-          : LOCKED,
-    };
-  }
+  if (!run.ok) return notStarted(run.why, { noRoom: 'this', locked: LOCKED });
   after(() => readContext(db(), organiser.id, gameId, run.runId, source.data, startedAt));
   return saved(gameId);
 }
@@ -234,6 +235,8 @@ export async function dropDraftAction(gameId: string, draftId: string): Promise<
 /** Takes a finished game offline so it can be changed and made again. */
 export async function reopenGameAction(gameId: string): Promise<void> {
   const organiser = await requireOrganiser();
+  // Making it again would be a second game, so for a guest there'd be no way back.
+  if (organiser.guestId) return;
   if (await reopenGame(db(), organiser.id, gameId)) await deleteSprites(gameId);
   revalidatePath(`/studio/games/${gameId}`);
 }
@@ -297,7 +300,8 @@ export async function uploadPhotoAction(
 export async function recheckPhotoAction(gameId: string, photoId: string): Promise<void> {
   const organiser = await requireOrganiser();
   const photo = await ownPhoto(db(), organiser.id, photoId, { editable: true });
-  if (photo && photosReady()) await recheckPhoto(photo);
+  if (photo && photosReady() && (await usePhotoCheck(db(), organiser.id)))
+    await recheckPhoto(photo);
   revalidatePath(`/studio/games/${gameId}`);
 }
 

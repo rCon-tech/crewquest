@@ -63,6 +63,37 @@ export const organisers = pgTable('organisers', {
   adultConfirmedAt: timestamp('adult_confirmed_at', { withTimezone: true }),
   /** Can work the review queue. */
   isReviewer: boolean('is_reviewer').notNull().default(false),
+  /** Set for someone who joined through an invite link. They get one game and one story. */
+  guestId: uuid('guest_id').references(() => inviteGuests.id),
+  /** How many times Claude has been asked to check a photo of theirs. */
+  photoChecks: integer('photo_checks').notNull().default(0),
+  createdAt: created(),
+});
+
+/** A link that lets people into the studio. The id is the unguessable token in it. */
+export const inviteLinks = pgTable('invite_links', {
+  id: text('id').primaryKey(),
+  /** Who it's for, in the words of whoever made it. */
+  label: text('label').notNull(),
+  maxPeople: integer('max_people').notNull(),
+  /** Places taken. Kept here, not counted, so two people can't both take the last one. */
+  taken: integer('taken').notNull().default(0),
+  switchedOffAt: timestamp('switched_off_at', { withTimezone: true }),
+  createdAt: created(),
+});
+
+/** Someone who gave their email on an invite link. They've joined once an organiser has their id. */
+export const inviteGuests = pgTable('invite_guests', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  linkId: text('link_id')
+    .notNull()
+    .references(() => inviteLinks.id),
+  /** Lower case. */
+  email: text('email').notNull().unique(),
+  /** Clerk's invitation, which is what lets them sign up. */
+  clerkInvitationId: text('clerk_invitation_id'),
+  emailsSent: integer('emails_sent').notNull().default(0),
+  lastSentAt: timestamp('last_sent_at', { withTimezone: true }),
   createdAt: created(),
 });
 
