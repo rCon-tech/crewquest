@@ -6,6 +6,11 @@ import { Form } from './Form';
 import { KeepFresh } from './KeepFresh';
 import { Opener } from './Opener';
 
+export const usedUp = (paid: boolean) =>
+  paid
+    ? 'You’ve had all the goes that come with this game.'
+    : 'You’ve used up your goes. Ask whoever invited you if you need another.';
+
 /** Everything is ready: the button that spends money, and what it can cost. */
 export function MakeGame({
   gameId,
@@ -14,6 +19,7 @@ export function MakeGame({
   limitUsd,
   hasKey,
   guest,
+  paid,
   mayTry,
 }: {
   gameId: string;
@@ -24,6 +30,8 @@ export function MakeGame({
   hasKey: boolean;
   /** They joined through an invite link: one game, on somebody else's money. */
   guest: boolean;
+  /** They've bought this game, so what it costs us is none of their concern. */
+  paid: boolean;
   mayTry: boolean;
 }) {
   const room = spentUsd + RUN_LIMIT_USD <= limitUsd;
@@ -39,6 +47,8 @@ export function MakeGame({
         <p className="font-bold">
           You can make one game and can’t change it afterwards, so check everyone first.
         </p>
+      ) : paid ? (
+        <p className="font-bold">It’s paid for. Check everyone first, then make it.</p>
       ) : (
         <p className="text-slate">
           This can’t cost more than {dollars(RUN_LIMIT_USD)}. Games have cost {dollars(spentUsd)} of
@@ -48,7 +58,7 @@ export function MakeGame({
       {!hasKey ? (
         <p>This version of the site is missing ANTHROPIC_API_KEY, so games can’t be made yet.</p>
       ) : !mayTry ? (
-        <p>You’ve used up your goes. Ask whoever invited you if you need another.</p>
+        <p>{usedUp(paid)}</p>
       ) : !room ? (
         <p>There isn’t room for another game this month. The limit starts again on the 1st.</p>
       ) : (
@@ -86,11 +96,13 @@ export function BeingMade({
 export function MadeGame({
   gameId,
   costUsd,
-  guest,
+  mayRemake,
 }: {
   gameId: string;
-  costUsd: number;
-  guest: boolean;
+  /** Null for anyone who isn't paying for what Claude does. */
+  costUsd: number | null;
+  /** Guests can't, and customers only once. */
+  mayRemake: boolean;
 }) {
   return (
     <section className="gb-panel flex flex-col gap-3">
@@ -99,22 +111,23 @@ export function MadeGame({
       <Link href={`/play/${gameId}`} className="gb-button gb-red self-start text-xl">
         Play it
       </Link>
-      {!guest && (
-        <>
-          <p className="text-slate">It cost {dollars(costUsd)} to make.</p>
-          <details>
-            <Opener>Change it or make it again</Opener>
-            <p className="my-3">
-              This takes the game offline until you make it again, everyone gets a new character,
-              and it’ll need a new story. Making it again costs about the same.
-            </p>
-            <form action={reopenGameAction.bind(null, gameId)}>
-              <button type="submit" className="gb-button gb-amber">
-                Take it offline and change it
-              </button>
-            </form>
-          </details>
-        </>
+      {costUsd !== null && <p className="text-slate">It cost {dollars(costUsd)} to make.</p>}
+      {mayRemake && (
+        <details>
+          <Opener>Change it or make it again</Opener>
+          <p className="my-3">
+            This takes the game offline until you make it again, everyone gets a new character, and
+            it’ll need a new story.{' '}
+            {costUsd !== null
+              ? 'Making it again costs about the same.'
+              : 'You can do this once, at no extra cost.'}
+          </p>
+          <form action={reopenGameAction.bind(null, gameId)}>
+            <button type="submit" className="gb-button gb-amber">
+              Take it offline and change it
+            </button>
+          </form>
+        </details>
       )}
     </section>
   );

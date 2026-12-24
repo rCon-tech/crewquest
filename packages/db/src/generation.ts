@@ -2,6 +2,7 @@ import { parsePack, type Pack, type Story } from '@crewquest/pack-schema';
 import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import type { AnyDb } from './games';
 import { mayStart } from './invites';
+import { whyNotPaidGo } from './payments';
 import * as schema from './schema';
 import { EDITABLE_STATUSES, type Game } from './studio';
 
@@ -34,14 +35,34 @@ export async function monthSpend(db: AnyDb): Promise<number> {
 }
 
 export type StartRunResult =
-  { ok: true; runId: string } | { ok: false; why: 'monthly_limit' | 'not_editable' | 'used_up' };
+  | { ok: true; runId: string }
+  | { ok: false; why: 'monthly_limit' | 'not_editable' | 'used_up' | 'unpaid' };
+
+/**
+ * What a run may spend. `sale` is set when the organiser has to have paid for the game, and says
+ * whether that's with real money.
+ */
+export type RunLimits = { runUsd: number; monthUsd: number; sale?: { live: boolean } };
+
+/** Why the organiser may not have this go, if they may not. */
+async function refusal(
+  db: AnyDb,
+  organiserId: string,
+  gameId: string,
+  kind: GenerationRun['kind'],
+  runId: string,
+  sale: RunLimits['sale'],
+): Promise<'used_up' | 'unpaid' | null> {
+  if (sale) return whyNotPaidGo(db, gameId, kind, sale.live, runId);
+  return (await mayStart(db, organiserId, kind, runId)) ? null : 'used_up';
+}
 
 /** Locks the game and opens a run, if this month has room for the most it could cost. */
 export async function startRun(
   db: AnyDb,
   organiserId: string,
   gameId: string,
-  limits: { runUsd: number; monthUsd: number },
+  limits: RunLimits,
 ): Promise<StartRunResult> {
   // Recorded before the total is read, so two runs starting together each see the other.
   const [run] = await db
@@ -49,9 +70,10 @@ export async function startRun(
     .values({ gameId, organiserId, limitUsd: String(limits.runUsd) })
     .returning({ id: generationRuns.id });
   const undo = () => db.delete(generationRuns).where(eq(generationRuns.id, run.id));
-  if (!(await mayStart(db, organiserId, 'game', run.id))) {
+  const why = await refusal(db, organiserId, gameId, 'game', run.id, limits.sale);
+  if (why) {
     await undo();
-    return { ok: false, why: 'used_up' };
+    return { ok: false, why };
   }
   if ((await monthSpend(db)) > limits.monthUsd) {
     await undo();
@@ -125,14 +147,12 @@ export async function publishRun(
   await endRun(db, runId, 'succeeded', null);
 }
 
-type Limits = { runUsd: number; monthUsd: number };
-
 /** Opens a run to write a live game's story. The game isn't locked, so people can go on playing it. */
-export const startStoryRun = (db: AnyDb, organiserId: string, gameId: string, limits: Limits) =>
+export const startStoryRun = (db: AnyDb, organiserId: string, gameId: string, limits: RunLimits) =>
   startSideRun(db, organiserId, gameId, 'story', ['ready'], limits);
 
 /** Opens a run to read a file about the group, while the game can still be changed. */
-export const startReadRun = (db: AnyDb, organiserId: string, gameId: string, limits: Limits) =>
+export const startReadRun = (db: AnyDb, organiserId: string, gameId: string, limits: RunLimits) =>
   startSideRun(db, organiserId, gameId, 'read', EDITABLE_STATUSES, limits);
 
 /** Opens a run that doesn't lock the game. Only one of a kind goes at a time. */
@@ -142,7 +162,7 @@ async function startSideRun(
   gameId: string,
   kind: 'story' | 'read',
   statuses: Game['status'][],
-  limits: Limits,
+  limits: RunLimits,
 ): Promise<StartRunResult> {
   const [run] = await db
     .insert(generationRuns)
@@ -174,9 +194,10 @@ async function startSideRun(
     await undo();
     return { ok: false, why: 'not_editable' };
   }
-  if (!(await mayStart(db, organiserId, kind, run.id))) {
+  const why = await refusal(db, organiserId, gameId, kind, run.id, limits.sale);
+  if (why) {
     await undo();
-    return { ok: false, why: 'used_up' };
+    return { ok: false, why };
   }
   if ((await monthSpend(db)) > limits.monthUsd) {
     await undo();

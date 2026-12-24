@@ -11,6 +11,7 @@ import {
   monthSpend,
   storyNotes,
   waitingDraft,
+  whyNotPaidGo,
   type Friend,
   type Photo,
 } from '@crewquest/db';
@@ -22,6 +23,7 @@ import { Form } from '@/components/studio/Form';
 import { FriendPhotos } from '@/components/studio/FriendPhotos';
 import { BeingMade, MadeGame, MakeGame } from '@/components/studio/MakeGame';
 import { MakeStory } from '@/components/studio/MakeStory';
+import { PayForGame, PaymentOnItsWay } from '@/components/studio/PayForGame';
 import { Opener } from '@/components/studio/Opener';
 import { ReviewDraft } from '@/components/studio/ReviewDraft';
 import { FriendFields, GameFields } from '@/components/studio/fields';
@@ -31,6 +33,7 @@ import { monthLimitUsd, READ_LIMIT_USD } from '@/lib/make/cost';
 import { dollars } from '@/lib/make/progress';
 import type { Draft } from '@/lib/make/read';
 import { isReviewer, requireOrganiser } from '@/lib/organiser';
+import { paymentNow, roomToSell, saleFor, SOLD_OUT } from '@/lib/payments';
 import { hasPhotoChecks } from '@/lib/photo-check';
 import { missingPhotoSettings } from '@/lib/photos';
 import {
@@ -60,7 +63,19 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const { game, friends } = found;
   const canEdit = isEditable(game);
   const guest = organiser.guestId !== null;
-  const mayTry = (kind: 'game' | 'story' | 'read') => mayStart(db(), organiser.id, kind);
+  const sale = saleFor(organiser, isReviewer(organiser));
+  // If Stripe can't be reached the page still works, and shows what we last knew.
+  const payment =
+    sale &&
+    (await paymentNow(db(), gameId, sale.live).catch((error: unknown) => {
+      console.error('Couldn’t check a payment', gameId, error);
+      return null;
+    }));
+  const unpaid = sale !== undefined && payment?.payment.status !== 'paid';
+  const mayTry = async (kind: 'game' | 'story' | 'read') =>
+    sale
+      ? (await whyNotPaidGo(db(), gameId, kind, sale.live)) === null
+      : mayStart(db(), organiser.id, kind);
   const photos = await gamePhotos(db(), organiser.id, gameId);
   const missing = missingPhotoSettings();
   const blockers = canEdit ? await generationBlockers(db(), game.id) : [];
@@ -71,6 +86,25 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const read = canEdit ? await latestRun(db(), game.id, 'read') : null;
   const canRead = canEdit && !draft && read?.run.status !== 'running';
   const readRoom = canRead && (await monthSpend(db())) + READ_LIMIT_USD <= monthLimitUsd();
+
+  const pay =
+    sale &&
+    unpaid &&
+    (payment?.session?.status === 'complete' ? (
+      <PaymentOnItsWay />
+    ) : (
+      <PayForGame
+        gameId={game.id}
+        live={sale.live}
+        closed={
+          !hasPhotoChecks()
+            ? 'Games can’t be made at the moment.'
+            : !(await roomToSell(db(), sale.live))
+              ? SOLD_OUT
+              : null
+        }
+      />
+    ));
 
   return (
     <div className="flex flex-col gap-6 py-6">
@@ -88,7 +122,8 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
         </p>
       )}
       {canEdit && blockers.length > 0 && <Checklist blockers={blockers} />}
-      {canEdit && blockers.length === 0 && (
+      {canEdit && blockers.length === 0 && pay}
+      {canEdit && blockers.length === 0 && !unpaid && (
         <MakeGame
           gameId={game.id}
           problem={latest?.run.status === 'failed' ? latest.run.error : null}
@@ -96,14 +131,20 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           limitUsd={monthLimitUsd()}
           hasKey={hasPhotoChecks()}
           guest={guest}
+          paid={sale !== undefined}
           mayTry={await mayTry('game')}
         />
       )}
       {game.status === 'generating' && <BeingMade step={latest?.step ?? null} />}
       {game.status === 'ready' && (
-        <MadeGame gameId={game.id} costUsd={Number(latest?.run.costUsd ?? 0)} guest={guest} />
+        <MadeGame
+          gameId={game.id}
+          costUsd={guest || sale ? null : Number(latest?.run.costUsd ?? 0)}
+          mayRemake={!guest && (!sale || (await mayTry('game')))}
+        />
       )}
-      {live?.ok && (
+      {live?.ok && unpaid && !live.pack.story && pay}
+      {live?.ok && (!unpaid || live.pack.story) && (
         <MakeStory
           gameId={game.id}
           title={live.pack.story?.title ?? null}
@@ -120,6 +161,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           limitUsd={monthLimitUsd()}
           hasKey={hasPhotoChecks()}
           guest={guest}
+          paid={sale !== undefined}
           mayTry={await mayTry('story')}
         />
       )}
@@ -141,14 +183,16 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           closed={
             !hasPhotoChecks()
               ? 'This version of the site is missing ANTHROPIC_API_KEY, so files can’t be read yet.'
-              : !(await mayTry('read'))
-                ? 'You can add one file, and yours has been read. Fill in the rest below.'
-                : !readRoom
-                  ? 'There isn’t room to read a file this month. The limit starts again on the 1st.'
-                  : null
+              : unpaid
+                ? 'Once your game is paid for, Claude can read a Word file or your WhatsApp chat and fill in more about everyone.'
+                : !(await mayTry('read'))
+                  ? 'You can add one file, and yours has been read. Fill in the rest below.'
+                  : !readRoom
+                    ? 'There isn’t room to read a file this month. The limit starts again on the 1st.'
+                    : null
           }
           cost={
-            guest
+            guest || sale
               ? 'You can only do this once.'
               : `Reading it can’t cost more than ${dollars(READ_LIMIT_USD)}.`
           }
@@ -245,6 +289,9 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           <p className="my-4">
             This removes the game and everything about your friends, photos included. It can’t be
             undone.{guest && !canEdit && ' You won’t be able to make another.'}
+            {sale &&
+              !unpaid &&
+              ' You’ve paid for it, and what you paid doesn’t move to a new game.'}
           </p>
           <form action={deleteGameAction.bind(null, game.id)}>
             <button type="submit" className="gb-button gb-red">

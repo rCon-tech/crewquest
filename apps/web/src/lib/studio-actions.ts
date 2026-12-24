@@ -27,6 +27,7 @@ import {
   updateGame,
   usePhotoCheck,
   waitingDraft,
+  whyNotPaidGo,
   type FriendInput,
   type StartRunResult,
 } from '@crewquest/db';
@@ -38,7 +39,9 @@ import { monthLimitUsd, READ_LIMIT_USD, RUN_LIMIT_USD, STORY_LIMIT_USD } from '.
 import { readContext, type Draft, type Source } from './make/read';
 import { makeGame } from './make/run';
 import { makeStory } from './make/story';
-import { requireOrganiser, requireReviewer, signedInOrganiser } from './organiser';
+import { siteUrl } from './invitations';
+import { isReviewer, requireOrganiser, requireReviewer, signedInOrganiser } from './organiser';
+import { cancelCheckout, checkoutFor, roomToSell, saleFor, sales, SOLD_OUT } from './payments';
 import { hasPhotoChecks } from './photo-check';
 import { deleteSprites } from './photo-store';
 import { deletePhotos, deleteRejectedFile, photosReady, recheckPhoto, takePhoto } from './photos';
@@ -63,6 +66,7 @@ const notStarted = (
     monthly_limit: `This month’s spending limit doesn’t leave room for ${words.noRoom}.`,
     not_editable: words.locked,
     used_up: 'You’ve used up your goes at this. Ask whoever invited you if you need another.',
+    unpaid: 'This game hasn’t been paid for yet. Refresh the page to pay for it.',
   }[why],
 });
 
@@ -109,10 +113,42 @@ export async function deleteGameAction(gameId: string): Promise<void> {
   const photos = await gamePhotos(db(), organiser.id, gameId);
   // A quarantined photo has frozen the game, so there's nothing here to delete.
   if (photos.some(isQuarantined)) redirect(`/studio/games/${gameId}`);
+  const selling = sales();
+  if (selling) {
+    // If Stripe can't be reached, the checkout still runs out by itself within a day.
+    await cancelCheckout(db(), gameId, selling.live).catch((error: unknown) =>
+      console.error('Couldn’t shut a checkout', gameId, error),
+    );
+  }
   await deletePhotos(photos);
   await deleteSprites(gameId);
   await deleteGame(db(), organiser.id, gameId);
   redirect('/studio');
+}
+
+/** Sends the organiser to Stripe to pay for a game that's ready to make. */
+export async function payAction(gameId: string): Promise<FormState> {
+  const organiser = await requireOrganiser();
+  const sale = saleFor(organiser, isReviewer(organiser));
+  if (!sale) return saved(gameId);
+  const found = await gameWithFriends(db(), organiser.id, gameId);
+  if (!found) return { error: LOCKED };
+  // Nobody pays for something we can't make.
+  if (!hasPhotoChecks()) return { error: 'Games can’t be made at the moment.' };
+  if (found.game.status !== 'ready') {
+    const blocked = (await generationBlockers(db(), gameId)).length > 0;
+    if (!isEditable(found.game) || blocked) return { error: LOCKED };
+  }
+  if (!(await roomToSell(db(), sale.live))) return { error: SOLD_OUT };
+  let result;
+  try {
+    result = await checkoutFor(db(), found.game, sale.live, await siteUrl());
+  } catch (error) {
+    console.error('Checkout failed', gameId, error);
+    return { error: 'The checkout didn’t open, and you haven’t been charged. Please try again.' };
+  }
+  if ('url' in result) redirect(result.url);
+  return saved(gameId);
 }
 
 /** Starts making the game and answers at once. The page shows how it's getting on. */
@@ -125,6 +161,7 @@ export async function makeGameAction(gameId: string): Promise<FormState> {
   const run = await startRun(db(), organiser.id, gameId, {
     runUsd: RUN_LIMIT_USD,
     monthUsd: monthLimitUsd(),
+    sale: saleFor(organiser, isReviewer(organiser)),
   });
   if (!run.ok) return notStarted(run.why, { noRoom: 'another game', locked: LOCKED });
   after(() => makeGame(db(), organiser.id, gameId, run.runId, startedAt));
@@ -148,6 +185,7 @@ export async function makeStoryAction(
   const run = await startStoryRun(db(), organiser.id, gameId, {
     runUsd: STORY_LIMIT_USD,
     monthUsd: monthLimitUsd(),
+    sale: saleFor(organiser, isReviewer(organiser)),
   });
   if (!run.ok)
     return notStarted(run.why, {
@@ -172,6 +210,7 @@ export async function readContextAction(gameId: string, input: Source): Promise<
   const run = await startReadRun(db(), organiser.id, gameId, {
     runUsd: READ_LIMIT_USD,
     monthUsd: monthLimitUsd(),
+    sale: saleFor(organiser, isReviewer(organiser)),
   });
   if (!run.ok) return notStarted(run.why, { noRoom: 'this', locked: LOCKED });
   after(() => readContext(db(), organiser.id, gameId, run.runId, source.data, startedAt));
@@ -237,6 +276,9 @@ export async function reopenGameAction(gameId: string): Promise<void> {
   const organiser = await requireOrganiser();
   // Making it again would be a second game, so for a guest there'd be no way back.
   if (organiser.guestId) return;
+  // Nor for someone who has had every go they paid for.
+  const sale = saleFor(organiser, isReviewer(organiser));
+  if (sale && (await whyNotPaidGo(db(), gameId, 'game', sale.live)) === 'used_up') return;
   if (await reopenGame(db(), organiser.id, gameId)) await deleteSprites(gameId);
   revalidatePath(`/studio/games/${gameId}`);
 }

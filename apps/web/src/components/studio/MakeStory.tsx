@@ -4,7 +4,7 @@ import { dollars } from '@/lib/make/progress';
 import { makeStoryAction } from '@/lib/studio-actions';
 import { readNotes } from '@/lib/studio-input';
 import { Form } from './Form';
-import { BeingMade } from './MakeGame';
+import { BeingMade, usedUp } from './MakeGame';
 import { Opener } from './Opener';
 import { StoryFields } from './fields';
 
@@ -18,6 +18,7 @@ export function MakeStory({
   limitUsd,
   hasKey,
   guest,
+  paid,
   mayTry,
 }: {
   gameId: string;
@@ -31,6 +32,8 @@ export function MakeStory({
   hasKey: boolean;
   /** They joined through an invite link: one story, on somebody else's money. */
   guest: boolean;
+  /** They've bought this game, and its story comes with it. */
+  paid: boolean;
   mayTry: boolean;
 }) {
   if (run?.status === 'running') return <BeingMade title="Writing your story" step={run.step} />;
@@ -38,7 +41,7 @@ export function MakeStory({
   const ask = !hasKey ? (
     <p>This version of the site is missing ANTHROPIC_API_KEY, so stories can’t be written yet.</p>
   ) : !mayTry ? (
-    <p>You’ve used up your goes. Ask whoever invited you if you need another.</p>
+    <p>{usedUp(paid)}</p>
   ) : spentUsd + STORY_LIMIT_USD > limitUsd ? (
     <p>There isn’t room for a story this month. The limit starts again on the 1st.</p>
   ) : (
@@ -53,6 +56,8 @@ export function MakeStory({
       </p>
       {guest ? (
         <p className="font-bold">You can have one story, so say everything you want in it.</p>
+      ) : paid ? (
+        <p>This comes with your game.</p>
       ) : (
         <p className="text-slate">
           This can’t cost more than {dollars(STORY_LIMIT_USD)}. Games and stories have cost{' '}
@@ -73,10 +78,10 @@ export function MakeStory({
           <Link href={`/play/${gameId}#story`} className="gb-button gb-red self-start text-xl">
             Play the story
           </Link>
-          {!guest && !problem && run && (
+          {!guest && !paid && !problem && run && (
             <p className="text-slate">It cost {dollars(run.costUsd)} to write.</p>
           )}
-          {(!guest || mayTry) && (
+          {((!guest && !paid) || mayTry) && (
             <details open={problem !== null}>
               <Opener>Write a different one</Opener>
               <p className="my-3">
