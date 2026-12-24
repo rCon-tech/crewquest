@@ -61,7 +61,7 @@ export async function ask<T>(run: Run, q: Question<T>): Promise<T> {
     if (timeLeft < SHORTEST_CALL_MS) throw new MakeError(TIME_UP);
     if (!run.budget.hold(most)) {
       throw new MakeError(
-        'This was going to cost more than the limit for one go, so it stopped. Try again: it carries on from what it had finished.',
+        'This was more work than one go allows, so it stopped. Try again: it carries on from what it had finished.',
       );
     }
     // Until Claude says what a call used, it counts as the most it could have cost.

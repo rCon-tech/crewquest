@@ -37,12 +37,23 @@ export async function requireOrganiser(next?: string): Promise<Organiser> {
 }
 
 /**
- * Whether someone works the review queue. REVIEWER_EMAIL, set in Vercel, names the first one, so
- * nobody has to edit the database. Clerk has confirmed the address belongs to them.
+ * Whether this is the person who runs CrewQuest, named by REVIEWER_EMAIL in Vercel. Clerk has
+ * confirmed the address belongs to them. Only they see everyone's games and what those cost.
  */
-export function isReviewer(organiser: Organiser): boolean {
+export function isOwner(organiser: Organiser): boolean {
   const named = process.env.REVIEWER_EMAIL?.trim().toLowerCase();
-  return organiser.isReviewer || (Boolean(named) && organiser.email.toLowerCase() === named);
+  return Boolean(named) && organiser.email.toLowerCase() === named;
+}
+
+/** Whether someone works the review queue: the owner, or anyone the database says does. */
+export const isReviewer = (organiser: Organiser): boolean =>
+  organiser.isReviewer || isOwner(organiser);
+
+/** Anyone else is told the page doesn't exist. */
+export async function requireOwner(): Promise<Organiser> {
+  const organiser = await requireOrganiser('/studio/god');
+  if (!isOwner(organiser)) notFound();
+  return organiser;
 }
 
 export async function requireReviewer(): Promise<Organiser> {
