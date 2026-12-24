@@ -15,12 +15,14 @@ export function Pad({
   onA,
   onCrew,
   onMap,
+  onYou,
   busy,
 }: {
   onHold: (dir: Dir | null) => void;
   onA: () => void;
   onCrew: () => void;
   onMap: () => void;
+  onYou: () => void;
   /** Someone's talking, so only A does anything. */
   busy: boolean;
 }) {
@@ -61,6 +63,9 @@ export function Pad({
           A
         </button>
         <div className="flex gap-2">
+          <button type="button" disabled={busy} onClick={onYou} className="gb-chip">
+            You
+          </button>
           <button type="button" disabled={busy} onClick={onCrew} className="gb-chip">
             Crew
           </button>

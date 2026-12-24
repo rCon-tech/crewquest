@@ -3,6 +3,7 @@ import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import type { AnyDb } from './games';
 import { mayStart } from './invites';
 import { whyNotPaidGo } from './payments';
+import { countedCost } from './owner';
 import * as schema from './schema';
 import { EDITABLE_STATUSES, type Game } from './studio';
 
@@ -25,7 +26,7 @@ const stepsCost = sql`(select coalesce(sum(${generationSteps.costUsd}), 0) from 
 export async function monthSpend(db: AnyDb): Promise<number> {
   const [row] = await db
     .select({
-      usd: sql<string>`coalesce(sum(case when ${generationRuns.status} = 'running' then ${generationRuns.limitUsd} else ${generationRuns.costUsd} end), 0)`,
+      usd: countedCost,
     })
     .from(generationRuns)
     .where(

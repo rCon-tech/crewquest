@@ -1,3 +1,4 @@
+import { designSchema, type Design } from '../art/design';
 import { withBuild } from './you';
 import {
   foundOn,
@@ -8,7 +9,7 @@ import {
   type CrewMember,
   type Fight,
 } from '@crewquest/engine';
-import { lookSchema, STORY_TEXT, type Line, type Look, type Pack, type Person, type Story } from '@crewquest/pack-schema'; // prettier-ignore
+import { STORY_TEXT, type Line, type Pack, type Person, type Story } from '@crewquest/pack-schema'; // prettier-ignore
 import { z } from 'zod';
 import type { Setting, StoryPlace } from '../stage/story-places';
 import { mapIds, mapOf, solid, type Dir, type Exit, type MapId, type Placed, type Role, type Spot } from '../world/maps'; // prettier-ignore
@@ -21,7 +22,7 @@ import { mapIds, mapOf, solid, type Dir, type Exit, type MapId, type Placed, typ
 export type You = {
   name: string;
   they: 'she' | 'he' | 'they';
-  look: Look;
+  look: Design;
   /** What you call whoever sends you off. */
   guide: string;
 };
@@ -369,7 +370,7 @@ const saveSchema = z.object({
   you: z.object({
     name: z.string().min(1).max(NAME_MAX),
     they: z.enum(['she', 'he', 'they']),
-    look: lookSchema,
+    look: designSchema,
     guide: z.string().min(1).max(GUIDE_MAX),
   }),
   map: z.string(),

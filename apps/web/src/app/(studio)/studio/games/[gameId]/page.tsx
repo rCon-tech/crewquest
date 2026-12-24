@@ -29,11 +29,10 @@ import { ReviewDraft } from '@/components/studio/ReviewDraft';
 import { FriendFields, GameFields } from '@/components/studio/fields';
 import { nextStep } from '@/lib/next-step';
 import { FriendReady, GameStatus } from '@/components/studio/Status';
-import { monthLimitUsd, READ_LIMIT_USD } from '@/lib/make/cost';
-import { dollars } from '@/lib/make/progress';
+import { monthLimitUsd, READ_LIMIT_USD, RUN_LIMIT_USD, STORY_LIMIT_USD } from '@/lib/make/cost';
 import type { Draft } from '@/lib/make/read';
 import { isReviewer, requireOrganiser } from '@/lib/organiser';
-import { paymentNow, roomToSell, saleFor, SOLD_OUT } from '@/lib/payments';
+import { paymentNow, priceText, roomToSell, saleFor, sales, SOLD_OUT } from '@/lib/payments';
 import { hasPhotoChecks } from '@/lib/photo-check';
 import { missingPhotoSettings } from '@/lib/photos';
 import {
@@ -54,6 +53,10 @@ function isReady(friend: Friend, photos: Photo[]) {
   return theirs.every((p) => p.check === 'passed') && (friend.drawnOnly || theirs.length > 0);
 }
 
+/**
+ * Each stage has one main button: add friends, save what was read, make the game, then play it.
+ * Anything else on the page waits behind an Opener.
+ */
 export default async function GamePage({ params }: { params: Promise<{ gameId: string }> }) {
   const organiser = await requireOrganiser();
   const { gameId } = await params;
@@ -82,10 +85,11 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
   const latest = await latestRun(db(), game.id);
   const live = game.status === 'ready' ? readPack(game.pack) : null;
   const story = live && (await latestRun(db(), game.id, 'story'));
+  const storyTitle = live?.ok ? (live.pack.story?.title ?? null) : null;
   const draft = canEdit ? await waitingDraft(db(), game.id) : null;
   const read = canEdit ? await latestRun(db(), game.id, 'read') : null;
   const canRead = canEdit && !draft && read?.run.status !== 'running';
-  const readRoom = canRead && (await monthSpend(db())) + READ_LIMIT_USD <= monthLimitUsd();
+  const left = monthLimitUsd() - (await monthSpend(db()));
 
   const pay =
     sale &&
@@ -127,11 +131,11 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
         <MakeGame
           gameId={game.id}
           problem={latest?.run.status === 'failed' ? latest.run.error : null}
-          spentUsd={await monthSpend(db())}
-          limitUsd={monthLimitUsd()}
+          room={left >= RUN_LIMIT_USD}
           hasKey={hasPhotoChecks()}
           guest={guest}
           paid={sale !== undefined}
+          freeForNow={sales() ? null : priceText}
           mayTry={await mayTry('game')}
         />
       )}
@@ -139,31 +143,30 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
       {game.status === 'ready' && (
         <MadeGame
           gameId={game.id}
-          costUsd={guest || sale ? null : Number(latest?.run.costUsd ?? 0)}
+          storyTitle={storyTitle}
           mayRemake={!guest && (!sale || (await mayTry('game')))}
-        />
-      )}
-      {live?.ok && unpaid && !live.pack.story && pay}
-      {live?.ok && (!unpaid || live.pack.story) && (
-        <MakeStory
-          gameId={game.id}
-          title={live.pack.story?.title ?? null}
-          notes={await storyNotes(db(), game.id)}
-          run={
-            story && {
-              status: story.run.status,
-              step: story.step,
-              error: story.run.error,
-              costUsd: Number(story.run.costUsd),
-            }
-          }
-          spentUsd={await monthSpend(db())}
-          limitUsd={monthLimitUsd()}
-          hasKey={hasPhotoChecks()}
-          guest={guest}
-          paid={sale !== undefined}
-          mayTry={await mayTry('story')}
-        />
+          onlyOnce={sale !== undefined}
+        >
+          {live?.ok && unpaid && !storyTitle && (
+            <details>
+              <Opener>Give it a story</Opener>
+              {pay}
+            </details>
+          )}
+          {live?.ok && !unpaid && (
+            <MakeStory
+              gameId={game.id}
+              title={storyTitle}
+              notes={await storyNotes(db(), game.id)}
+              run={story && { status: story.run.status, step: story.step, error: story.run.error }}
+              room={left >= STORY_LIMIT_USD}
+              hasKey={hasPhotoChecks()}
+              guest={guest}
+              paid={sale !== undefined}
+              mayTry={await mayTry('story')}
+            />
+          )}
+        </MadeGame>
       )}
 
       {draft && (
@@ -187,15 +190,11 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                 ? 'Once your game is paid for, Claude can read a Word file or your WhatsApp chat and fill in more about everyone.'
                 : !(await mayTry('read'))
                   ? 'You can add one file, and yours has been read. Fill in the rest below.'
-                  : !readRoom
+                  : left < READ_LIMIT_USD
                     ? 'There isn’t room to read a file this month. The limit starts again on the 1st.'
                     : null
           }
-          cost={
-            guest || sale
-              ? 'You can only do this once.'
-              : `Reading it can’t cost more than ${dollars(READ_LIMIT_USD)}.`
-          }
+          once={guest || sale !== undefined}
         />
       )}
 
@@ -246,7 +245,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
                       <FriendFields friend={f} />
                     </Form>
                     <form action={removeFriendAction.bind(null, game.id, f.id)}>
-                      <button type="submit" className="gb-button gb-red">
+                      <button type="submit" className="gb-quiet">
                         Remove {f.displayName}
                       </button>
                     </form>
@@ -257,9 +256,9 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
           ))}
         </ul>
         {canEdit && friends.length < CAST_MAX && (
-          <div className="gb-panel">
-            <h3 className="text-xl">Add a friend</h3>
-            <p className="mb-4 text-slate">You’ll add their photos after this.</p>
+          <details className="gb-panel" open={blockers.length > 0 && !draft}>
+            <Opener>Add a friend</Opener>
+            <p className="mt-3 mb-4 text-slate">You’ll add their photos after this.</p>
             <Form
               action={addFriendAction.bind(null, game.id)}
               submit="Add friend"
@@ -268,7 +267,7 @@ export default async function GamePage({ params }: { params: Promise<{ gameId: s
             >
               <FriendFields />
             </Form>
-          </div>
+          </details>
         )}
       </section>
 

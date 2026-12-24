@@ -6,5 +6,6 @@ export * from './generation';
 export * from './ids';
 export * from './invites';
 export * from './payments';
+export * from './owner';
 export * from './photos';
 export * from './studio';

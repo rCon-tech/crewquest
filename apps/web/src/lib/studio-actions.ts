@@ -63,7 +63,7 @@ const notStarted = (
   words: { noRoom: string; locked: string },
 ): FormState => ({
   error: {
-    monthly_limit: `This month’s spending limit doesn’t leave room for ${words.noRoom}.`,
+    monthly_limit: `There isn’t room for ${words.noRoom} this month. The limit starts again on the 1st.`,
     not_editable: words.locked,
     used_up: 'You’ve used up your goes at this. Ask whoever invited you if you need another.',
     unpaid: 'This game hasn’t been paid for yet. Refresh the page to pay for it.',

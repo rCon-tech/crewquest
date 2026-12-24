@@ -66,7 +66,7 @@ export function ReviewDraft({
         </details>
       </Form>
       <form action={dropDraftAction.bind(null, gameId, draftId)}>
-        <button type="submit" className="gb-button gb-red">
+        <button type="submit" className="gb-quiet">
           Throw it all away
         </button>
       </form>

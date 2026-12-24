@@ -71,11 +71,16 @@ character, run `node scripts/icons.ts` in `apps/web`.
   `packages/pack-schema/src/story.ts` has the shape and its checks.
 - **The friends are the characters.** Everybody else is made up for the story and drawn in pixels from
   a `look`.
-- **Drawing people** happens in `apps/web/src/lib/world`: `people.ts` draws the pixel figures on the
-  map, with shapes lit by `ink.ts` and hair built lock by lock in `hair.ts`. `apps/web/src/lib/art` draws the
-  same looks big and smooth, inked like a cartoon, for setting up, talking and the start of a battle. A look's `build`
-  sets the face and shoulders. Choosing she, he or they sets the player's starting look
-  (`apps/web/src/lib/story/you.ts`), and anything they then pick for themselves stays.
+- **Drawing people** happens in two places. `apps/web/src/lib/art` draws them big and smooth, like a TV
+  cartoon: a thin line, flat colour, one shadow and soft corners. `person.ts` puts them together from `face.ts`,
+  `hair.ts` and `hats.ts`. `apps/web/src/lib/world/people.ts` draws the same person as a small pixel
+  figure on the map, with shapes lit by `ink.ts` and hair built lock by lock.
+- **Designing your character** is `Designer.tsx`, when a story starts and from the You button after that.
+  A `Design` (`apps/web/src/lib/art/design.ts`) is a pack's `look` with many more choices, and `wearing`
+  fills in whatever a look leaves out. `wardrobe.ts` lists what the designer offers. To add a choice, put
+  it in both, then draw it big and small. Choosing she, he or they sets the starting look
+  (`apps/web/src/lib/story/you.ts`), and anything you then pick for yourself stays. Keep outfits, badges
+  and faces our own, never those of a character from another game or show.
 - **The world** is in `apps/web/src/lib/world`: the layouts as text, how they join up, and the painting.
   It's all drawn in code for this game. Claude never makes a map, and `apps/web/test/world.test.ts`
   checks that everywhere can be reached.
@@ -122,7 +127,8 @@ each email in Clerk. `packages/db/src/invites.ts` has the rules.
 Setting a game up is free. Making it costs €14.99, once, and the friends play for free. Players never
 see any of this. `apps/web/src/lib/payments.ts` has the price and the rules.
 
-- **Nothing is for sale until Stripe's keys are set.** `STRIPE_SECRET_KEY` switches it on. A test key
+- **Payment is skipped until Stripe's keys are set.** Until then everyone goes straight to **Make the game**,
+  which shows the price crossed out and "Free while we're testing". `STRIPE_SECRET_KEY` switches payment on. A test key
   (`sk_test_`) only works off the live site, so nobody can use a test card to get a real game. A live key
   only works on the live site, and also needs `STRIPE_WEBHOOK_SECRET`. Set each in the matching Vercel
   environment, and never put a live key in Preview.
@@ -201,7 +207,16 @@ deletes its cut-out photos. While a game is live, anyone with its link can see t
 - All games together can spend $20 a calendar month. Set `GENERATION_MONTHLY_LIMIT_USD` to change it.
   A go only starts if the month has room for its full $3.
 - `generation_runs` keeps each go's cost, even after its game is deleted. Photo checks aren't counted.
+- Organisers never see what Claude costs. The owner sees it in God Mode.
 - Prices are written in `cost.ts`. Update them if the model changes.
+
+## God Mode
+
+`/studio/god` lists everyone's games, who made each one and what it cost, counting every go, failed ones
+included. Deleted games stay on it by cost alone, because their names are gone. Only the person whose
+sign-in email is `REVIEWER_EMAIL` can open it (`requireOwner()`); for anyone else, other reviewers
+included, the page doesn't exist. Its queries are in `packages/db/src/owner.ts` and leave out the
+friends' names, photos and answers.
 
 ## Ground rules
 
