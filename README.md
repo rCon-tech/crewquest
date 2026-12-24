@@ -122,6 +122,31 @@ each email in Clerk. `packages/db/src/invites.ts` has the rules.
 - **Switching a link off** keeps out everyone who hasn't joined yet, even with an invitation. People
   who have joined stay.
 
+## Paying for a game
+
+Setting a game up is free. Making it costs €14.99, once, and the friends play for free. Players never
+see any of this. `apps/web/src/lib/payments.ts` has the price and the rules.
+
+- **Payment is skipped until Stripe's keys are set.** Until then everyone goes straight to **Make the game**,
+  which shows the price crossed out and "Free while we're testing". `STRIPE_SECRET_KEY` switches payment on. A test key
+  (`sk_test_`) only works off the live site, so nobody can use a test card to get a real game. A live key
+  only works on the live site, and also needs `STRIPE_WEBHOOK_SECRET`. Set each in the matching Vercel
+  environment, and never put a live key in Preview.
+- **Who pays.** Guests from an invite link don't: they were promised a free game. The reviewer pays with
+  test cards, to see what customers see, but not for real. Everyone else pays.
+- **Stripe Managed Payments is the seller.** It works out the VAT, sends receipts and answers disputes.
+  It has to be switched on in the Stripe dashboard, and Stripe reviews each business before live sales.
+- **What a payment buys** is `PAID_GOES` in `packages/db/src/payments.ts`: the game and its story, one more
+  go at each, and one file read. The functions that start a run enforce it.
+- **How we know it's paid.** Stripe tells `/api/stripe/webhook`, and the game's page asks Stripe itself
+  while a checkout is open. The webhook needs these events: `checkout.session.completed`,
+  `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`,
+  `checkout.session.expired`, `charge.refunded` and `charge.dispute.created`.
+- **Refunds** are given in Stripe's dashboard. A full refund or a dispute stops any more goes, but a
+  finished game stays up.
+- **Not selling what we can't make.** A checkout only opens if the month's spending limit has room for
+  that game and story, and for every game already sold and not made.
+
 ## Photos
 
 - **The organiser speaks for their friends.** Friends don't approve anything in the app. The organiser

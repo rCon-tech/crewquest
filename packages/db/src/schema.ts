@@ -249,6 +249,39 @@ export const generationRuns = pgTable(
   ],
 );
 
+/**
+ * One checkout for one game. Kept when the game is deleted, as a record of the sale, which is why the
+ * ids here aren't foreign keys. Card details never come near us: Stripe has them.
+ */
+export const payments = pgTable(
+  'payments',
+  {
+    /** Stripe carries this as the checkout's client_reference_id. */
+    id: uuid('id').primaryKey().defaultRandom(),
+    gameId: text('game_id').notNull(),
+    organiserId: uuid('organiser_id').notNull(),
+    /** `closed`: the checkout ran out or its payment failed, so nothing was paid. */
+    status: text('status', { enum: ['pending', 'paid', 'refunded', 'closed'] })
+      .notNull()
+      .default('pending'),
+    /** Real money, not Stripe's test mode. The two never count for each other. */
+    live: boolean('live').notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    currency: text('currency').notNull(),
+    stripeSessionId: text('stripe_session_id').unique(),
+    stripePaymentIntentId: text('stripe_payment_intent_id'),
+    createdAt: created(),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+  },
+  (t) => [
+    // So that two taps, or two tabs, can't pay for the same game twice.
+    uniqueIndex('payments_one_open_idx')
+      .on(t.gameId, t.live)
+      .where(sql`${t.status} in ('pending', 'paid')`),
+    index('payments_intent_idx').on(t.stripePaymentIntentId),
+  ],
+);
+
 /** One step of a generation run, with its token use and cost, so cost per game is measured. */
 export const generationSteps = pgTable(
   'generation_steps',

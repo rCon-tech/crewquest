@@ -5,6 +5,11 @@ import { Form } from './Form';
 import { KeepFresh } from './KeepFresh';
 import { Opener } from './Opener';
 
+export const usedUp = (paid: boolean) =>
+  paid
+    ? 'You’ve had all the goes that come with this game.'
+    : 'You’ve used up your goes. Ask whoever invited you if you need another.';
+
 /** Everything is ready: the button that spends money. What it costs is only for the owner, in God Mode. */
 export function MakeGame({
   gameId,
@@ -12,6 +17,8 @@ export function MakeGame({
   room,
   hasKey,
   guest,
+  paid,
+  freeForNow,
   mayTry,
 }: {
   gameId: string;
@@ -22,6 +29,10 @@ export function MakeGame({
   hasKey: boolean;
   /** They joined through an invite link: one game, on somebody else's money. */
   guest: boolean;
+  /** They've bought this game. */
+  paid: boolean;
+  /** What it'll be sold for, while nobody is asked to pay yet. */
+  freeForNow: string | null;
   mayTry: boolean;
 }) {
   return (
@@ -37,10 +48,16 @@ export function MakeGame({
           You can make one game and can’t change it afterwards, so check everyone first.
         </p>
       )}
+      {paid && <p className="font-bold">It’s paid for. Check everyone first, then make it.</p>}
+      {freeForNow && (
+        <p>
+          <s className="text-slate">{freeForNow}</s> <b>Free while we’re testing</b>
+        </p>
+      )}
       {!hasKey ? (
         <p>This version of the site is missing ANTHROPIC_API_KEY, so games can’t be made yet.</p>
       ) : !mayTry ? (
-        <p>You’ve used up your goes. Ask whoever invited you if you need another.</p>
+        <p>{usedUp(paid)}</p>
       ) : !room ? (
         <p>There isn’t room for another game this month. The limit starts again on the 1st.</p>
       ) : (
@@ -79,13 +96,16 @@ export function BeingMade({
 export function MadeGame({
   gameId,
   storyTitle,
-  guest,
+  mayRemake,
+  onlyOnce,
   children,
 }: {
   gameId: string;
   /** The story it has now, if any. */
   storyTitle: string | null;
-  guest: boolean;
+  /** Guests can't, and customers only once. */
+  mayRemake: boolean;
+  onlyOnce: boolean;
   /** Asking for a story, or how it's going. */
   children?: React.ReactNode;
 }) {
@@ -100,12 +120,12 @@ export function MadeGame({
         Play
       </Link>
       {children}
-      {!guest && (
+      {mayRemake && (
         <details>
           <Opener>Change it or make it again</Opener>
           <p className="my-3">
             This takes the game offline until you make it again, everyone gets a new character, and
-            it’ll need a new story.
+            it’ll need a new story.{onlyOnce && ' You can do this once, at no extra charge.'}
           </p>
           <form action={reopenGameAction.bind(null, gameId)}>
             <button type="submit" className="gb-button gb-amber">

@@ -2,7 +2,7 @@ import GamePage from '@/app/(studio)/studio/games/[gameId]/page';
 import { schema, type Organiser } from '@crewquest/db';
 import demo from '@crewquest/pack-schema/fixtures/thursday-lot.pack.json';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeAll, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { memoryDb } from '../../../packages/db/test/memory';
 
 const now = vi.hoisted(() => ({ db: undefined as unknown, organiser: undefined as unknown }));
@@ -24,6 +24,7 @@ vi.mock('@/lib/studio-actions', () => {
       'dropDraftAction',
       'makeGameAction',
       'makeStoryAction',
+      'payAction',
       'readContextAction',
       'recheckPhotoAction',
       'removeFriendAction',
@@ -55,6 +56,8 @@ beforeAll(async () => {
   now.organiser = organiser;
 });
 
+afterEach(() => vi.unstubAllEnvs());
+
 type Run = Partial<typeof schema.generationRuns.$inferInsert>;
 
 /** The page for a game at some stage. */
@@ -65,8 +68,9 @@ async function page(stage: {
   story?: boolean;
   draft?: boolean;
   runs?: Run[];
+  paid?: boolean;
 }) {
-  const { status = 'draft', friends = 5, drawnOnly = true, story, draft, runs = [] } = stage;
+  const { status = 'draft', friends = 5, drawnOnly = true, story, draft, runs = [], paid } = stage;
   const id = `game-${Math.random()}`;
   const pack = { ...demo, story: story ? demo.story : undefined };
   await db.insert(schema.games).values({
@@ -90,6 +94,17 @@ async function page(stage: {
     await db
       .insert(schema.generationRuns)
       .values({ gameId: id, organiserId: organiser.id, limitUsd: '1', ...run });
+  }
+  if (paid) {
+    await db.insert(schema.payments).values({
+      gameId: id,
+      organiserId: organiser.id,
+      status: 'paid',
+      live: false,
+      amountCents: 1499,
+      currency: 'eur',
+      paidAt: new Date(Date.now() - 60_000),
+    });
   }
   const html = renderToStaticMarkup(await GamePage({ params: Promise.resolve({ gameId: id }) }));
   // What Claude costs is for the owner's God Mode page, never for the person making a game.
@@ -143,4 +158,24 @@ it('only offers playing once a game is made, whatever its story is up to', async
   const both = await page({ ...ready, story: true, runs: [made, written] });
   expect(buttons(both)).toEqual(['Play']);
   expect(both).toContain('Write a different story');
+});
+
+it('skips paying while nothing is for sale, and says what it’ll be', async () => {
+  const html = await page({});
+  expect(html).toContain('€14.99');
+  expect(html).toContain('Free while we’re testing');
+  expect(buttons(html)).toEqual(['Make the game']);
+});
+
+it('asks for payment first once games are for sale', async () => {
+  vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_1');
+  expect(buttons(await page({ friends: 0 }))).toEqual(['Add friend']);
+  const unpaid = await page({});
+  expect(buttons(unpaid)).toEqual(['Pay €14.99']);
+  expect(unpaid).not.toContain('Free while');
+  expect(buttons(await page({ paid: true }))).toEqual(['Make the game']);
+  expect(buttons(await page({ status: 'ready', runs: [made] }))).toEqual(['Play']);
+  const again = 'Change it or make it again';
+  expect(await page({ status: 'ready', paid: true, runs: [made] })).toContain(again);
+  expect(await page({ status: 'ready', paid: true, runs: [made, made] })).not.toContain(again);
 });
