@@ -1,30 +1,19 @@
 'use client';
 
-import type { Look, Story } from '@crewquest/pack-schema';
+import type { Story } from '@crewquest/pack-schema';
 import { useState } from 'react';
+import type { Design } from '@/lib/art/design';
 import { GUIDE_MAX, NAME_MAX, tidyName, type You } from '@/lib/story/play';
-import { HAIR_COLOURS, lookFor, SKIN, TOPS } from '@/lib/story/you';
+import { lookFor } from '@/lib/story/you';
 import { MessageBox } from '../MessageBox';
+import { Designer } from './Designer';
 import { Drawn } from './Drawn';
 
-const HAIR: { style: Look['hair']; label: string }[] = [
-  { style: 'short', label: 'Short' },
-  { style: 'swept', label: 'Swept' },
-  { style: 'long', label: 'Long' },
-  { style: 'bob', label: 'Bob' },
-  { style: 'ponytail', label: 'Ponytail' },
-  { style: 'bun', label: 'Bun' },
-  { style: 'curly', label: 'Curly' },
-  { style: 'quiff', label: 'Quiff' },
-  { style: 'buzz', label: 'Buzzed' },
-  { style: 'bald', label: 'None' },
-];
 type Step = 'name' | 'they' | 'look' | 'guide';
 const STEPS: Step[] = ['name', 'they', 'look', 'guide'];
-const ASKS: Record<Step, string> = {
+const ASKS: Record<Exclude<Step, 'look'>, string> = {
   name: 'Shh. You’re asleep. Before you wake up: what do people call you?',
   they: 'And when you’re not in the room, what do they say?',
-  look: 'What do you see in the mirror? Take your time. It’s a dream.',
   guide: 'Someone’s about to need your help. Who is it? A boss, a nan, a legend. Your call.',
 };
 
@@ -33,11 +22,7 @@ export function NewGame({ story, onStart }: { story: Story; onStart: (you: You) 
   const [step, setStep] = useState<Step>('name');
   const [you, setYou] = useState<You>({ name: '', they: 'they', look: lookFor('they'), guide: story.guide.name }); // prettier-ignore
   /** What you've chosen for yourself, which stays put if you go back and change the rest. */
-  const [picked, setPicked] = useState<Partial<Look>>({});
-  const wear = (look: Partial<Look>) => {
-    setPicked({ ...picked, ...look });
-    setYou({ ...you, look: { ...you.look, ...look } });
-  };
+  const [picked, setPicked] = useState<Partial<Design>>({});
   const at = STEPS.indexOf(step);
   const ready =
     tidyName(you.name) !== '' && (step !== 'guide' || tidyName(you.guide, GUIDE_MAX) !== '');
@@ -54,20 +39,26 @@ export function NewGame({ story, onStart }: { story: Story; onStart: (you: You) 
         next();
       }}
     >
-      <div
-        className={`gb-screen gb-dream relative flex items-end justify-center overflow-hidden ${step === 'look' ? 'aspect-[10/8]' : 'h-[min(52dvh,32rem)]'}`}
-      >
-        <Drawn
+      {step === 'look' ? (
+        <Designer
           look={you.look}
-          crop={step === 'look' ? 'half' : 'full'}
-          mood="warm"
-          className={`gb-breathe w-auto ${step === 'look' ? 'h-[97%]' : 'mb-2 h-[94%]'}`}
+          name={tidyName(you.name)}
+          onChange={(look, changed) => {
+            setPicked({ ...picked, ...changed });
+            setYou({ ...you, look });
+          }}
         />
-        {tidyName(you.name) && (
-          <p className="gb-frame absolute top-2 left-2 px-2 text-lg">{tidyName(you.name)}</p>
-        )}
-      </div>
-      <MessageBox key={step} text={ASKS[step]} />
+      ) : (
+        <>
+          <div className="gb-screen gb-dream relative flex h-[min(52dvh,32rem)] items-end justify-center overflow-hidden">
+            <Drawn look={you.look} crop="full" className="gb-breathe mb-2 h-[94%] w-auto" />
+            {tidyName(you.name) && (
+              <p className="gb-frame absolute top-2 left-2 px-2 text-lg">{tidyName(you.name)}</p>
+            )}
+          </div>
+          <MessageBox key={step} text={ASKS[step]} />
+        </>
+      )}
 
       {step === 'name' && (
         <input
@@ -96,48 +87,6 @@ export function NewGame({ story, onStart }: { story: Story; onStart: (you: You) 
           ))}
         </div>
       )}
-      {step === 'look' && (
-        <div className="gb-panel flex flex-col gap-2">
-          <Swatches
-            label="Skin"
-            colours={SKIN}
-            now={you.look.skin}
-            onPick={(skin) => wear({ skin })}
-          />
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Hair">
-            {HAIR.map(({ style, label }) => (
-              <button
-                key={style}
-                type="button"
-                aria-pressed={you.look.hair === style}
-                onClick={() => wear({ hair: style })}
-                className={`gb-tag ${you.look.hair === style ? 'bg-gold' : ''}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <Swatches
-            label="Hair colour"
-            colours={HAIR_COLOURS}
-            now={you.look.hairColour}
-            onPick={(hairColour) => wear({ hairColour })}
-          />{' '}
-          {/* prettier-ignore */}
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Extras">
-            <Extra label="Glasses" on={you.look.eyes === 'glasses'} onChange={(on) => wear({ eyes: on ? 'glasses' : 'open' })} /> {/* prettier-ignore */}
-            <Extra label="Beard" on={you.look.faceHair === 'beard'} onChange={(on) => wear({ faceHair: on ? 'beard' : 'none' })} /> {/* prettier-ignore */}
-            <Extra label="Cap" on={you.look.hat === 'cap'} onChange={(on) => wear({ hat: on ? 'cap' : 'none', hatColour: you.look.top })} /> {/* prettier-ignore */}
-          </div>
-          <Swatches
-            label="Top"
-            colours={TOPS}
-            now={you.look.top}
-            onPick={(top) => wear({ top, hatColour: top })}
-          />{' '}
-          {/* prettier-ignore */}
-        </div>
-      )}
       {step === 'guide' && (
         <label className="flex flex-col gap-1">
           <span className="text-lilac">{story.guide.role}</span>
@@ -151,7 +100,9 @@ export function NewGame({ story, onStart }: { story: Story; onStart: (you: You) 
         </label>
       )}
 
-      <div className="mt-auto flex gap-3">
+      <div
+        className={`mt-auto flex gap-3 ${step === 'look' ? 'sticky bottom-0 z-10 -mx-2 bg-[#382c80] px-2 pt-2' : ''}`}
+      >
         {at > 0 && (
           <button type="button" onClick={() => setStep(STEPS[at - 1])} className="gb-button">
             Back
@@ -162,56 +113,5 @@ export function NewGame({ story, onStart }: { story: Story; onStart: (you: You) 
         </button>
       </div>
     </form>
-  );
-}
-
-function Swatches({
-  label,
-  colours,
-  now,
-  onPick,
-}: {
-  label: string;
-  colours: string[];
-  now: string;
-  onPick: (colour: string) => void;
-}) {
-  // prettier-ignore
-  return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
-      {colours.map((colour, i) => (
-        <button
-          key={colour}
-          type="button"
-          aria-label={`${label} ${i + 1}`}
-          aria-pressed={now === colour}
-          onClick={() => onPick(colour)}
-          className={`size-9 rounded-lg border-3 border-ink ${now === colour ? 'gb-picked' : ''}`}
-          style={{ background: colour }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function Extra({
-  label,
-  on,
-  onChange,
-}: {
-  label: string;
-  on: boolean;
-  onChange: (on: boolean) => void;
-}) {
-  // prettier-ignore
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={() => onChange(!on)}
-      className={`gb-tag ${on ? 'bg-gold' : ''}`}
-    >
-      {label}
-    </button>
   );
 }

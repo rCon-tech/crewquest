@@ -71,11 +71,16 @@ character, run `node scripts/icons.ts` in `apps/web`.
   `packages/pack-schema/src/story.ts` has the shape and its checks.
 - **The friends are the characters.** Everybody else is made up for the story and drawn in pixels from
   a `look`.
-- **Drawing people** happens in `apps/web/src/lib/world`: `people.ts` draws the pixel figures on the
-  map, with shapes lit by `ink.ts` and hair built lock by lock in `hair.ts`. `apps/web/src/lib/art` draws the
-  same looks big and smooth, inked like a cartoon, for setting up, talking and the start of a battle. A look's `build`
-  sets the face and shoulders. Choosing she, he or they sets the player's starting look
-  (`apps/web/src/lib/story/you.ts`), and anything they then pick for themselves stays.
+- **Drawing people** happens in two places. `apps/web/src/lib/art` draws them big and smooth, like a TV
+  cartoon: a thin line, flat colour, one shadow and soft corners. `person.ts` puts them together from `face.ts`,
+  `hair.ts` and `hats.ts`. `apps/web/src/lib/world/people.ts` draws the same person as a small pixel
+  figure on the map, with shapes lit by `ink.ts` and hair built lock by lock.
+- **Designing your character** is `Designer.tsx`, when a story starts and from the You button after that.
+  A `Design` (`apps/web/src/lib/art/design.ts`) is a pack's `look` with many more choices, and `wearing`
+  fills in whatever a look leaves out. `wardrobe.ts` lists what the designer offers. To add a choice, put
+  it in both, then draw it big and small. Choosing she, he or they sets the starting look
+  (`apps/web/src/lib/story/you.ts`), and anything you then pick for yourself stays. Keep outfits, badges
+  and faces our own, never those of a character from another game or show.
 - **The world** is in `apps/web/src/lib/world`: the layouts as text, how they join up, and the painting.
   It's all drawn in code for this game. Claude never makes a map, and `apps/web/test/world.test.ts`
   checks that everywhere can be reached.

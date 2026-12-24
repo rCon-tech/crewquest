@@ -1,31 +1,43 @@
-import type { Look } from '@crewquest/pack-schema';
+import type { Design } from '../art/design';
 import type { You } from './play';
 
 /** Who you are before you've changed anything. What you call yourself sets where you start from. */
 
-export const SKIN = ['#f8d8b8', '#f0c8a0', '#d8a070', '#a86c44', '#704830', '#4c3020'];
-export const HAIR_COLOURS = ['#241814', '#5c3820', '#a86830', '#e8c060', '#d05830', '#b8bcc8', '#8c50c8']; // prettier-ignore
-export const TOPS = ['#d84848', '#3c78d8', '#3ca068', '#f0b030', '#8858c8', '#e878a8', '#38405c'];
-
 const PLAIN = {
-  skin: SKIN[1],
-  hairColour: HAIR_COLOURS[1],
+  skin: '#f0c8a0',
+  hairColour: '#5c3820',
   faceHair: 'none',
   eyes: 'open',
   hat: 'none',
-  top: TOPS[0],
-  shoes: '#e8ecf0',
+  top: '#d84848',
+  shoes: '#f4f0e8',
   props: [],
-} satisfies Partial<Look>;
+  height: 'medium',
+  eyeColour: '#3c8c5c',
+  mouth: 'smile',
+  nose: 'small',
+  marks: 'none',
+  glasses: 'none',
+  printColour: '#f0b030',
+  outerColour: '#38988c',
+  trim: '#f0b030',
+  neckwear: 'none',
+  neckwearColour: '#f0b030',
+  wristColour: '#38405c',
+  bag: 'none',
+  bagColour: '#7c5438',
+  earrings: 'none',
+  wrists: 'none',
+} satisfies Partial<Design>;
 
-const START: Record<You['they'], Look> = {
-  she: { ...PLAIN, trousers: '#4c5c94', build: 'soft', hair: 'long', outer: 'open', outerColour: '#4868a8', neck: 'crew' }, // prettier-ignore
-  he: { ...PLAIN, trousers: '#a08a68', build: 'broad', hair: 'short', outer: 'none', neck: 'hood' }, // prettier-ignore
-  they: { ...PLAIN, trousers: '#484c5c', build: 'even', hair: 'bob', outer: 'jacket', outerColour: '#38406c', neck: 'hood' }, // prettier-ignore
+const START: Record<You['they'], Design> = {
+  she: { ...PLAIN, build: 'soft', face: 'oval', eyeShape: 'gentle', lashes: 'soft', brows: 'arched', hair: 'long', neck: 'crew', sleeves: 'short', print: 'none', outer: 'bomber', trousers: '#38405c', legwear: 'slim', footwear: 'hightops', shoeTrim: '#38988c', pose: 'hip' }, // prettier-ignore
+  he: { ...PLAIN, build: 'broad', face: 'square', eyeShape: 'keen', lashes: 'none', brows: 'thick', hair: 'quiff', neck: 'hood', sleeves: 'long', print: 'none', outer: 'none', trousers: '#a08a68', legwear: 'cargos', footwear: 'trainers', shoeTrim: '#d84848', pose: 'ready' }, // prettier-ignore
+  they: { ...PLAIN, build: 'even', face: 'oval', eyeShape: 'keen', lashes: 'none', brows: 'straight', hair: 'messy', top: '#f0b030', neck: 'crew', sleeves: 'short', print: 'none', outer: 'open', outerColour: '#4c5c94', trousers: '#686c80', legwear: 'jeans', footwear: 'hightops', shoeTrim: '#4c5c94', pose: 'pockets' }, // prettier-ignore
 };
 
 /** Your look, keeping everything you've picked for yourself. */
-export const lookFor = (they: You['they'], picked: Partial<Look> = {}): Look => ({
+export const lookFor = (they: You['they'], picked: Partial<Design> = {}): Design => ({
   ...START[they],
   ...picked,
 });

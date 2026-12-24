@@ -1,4 +1,4 @@
-import type { Look } from '@crewquest/pack-schema';
+import type { Design } from '../art/design';
 import { oval, type Lock, type Mask, type Ramp, type Sheet } from './ink';
 
 /**
@@ -46,7 +46,7 @@ const FALL: Tuft[] = [
   [[-18, 22, -34, 46, -33, 78, -29, 104], 10, { shine: 0.4 }],
 ];
 
-const STYLES: Partial<Record<Look['hair'], Style>> = {
+const STYLES: Partial<Record<Design['hair'], Style>> = {
   short: {
     // The top, sticking up a little.
     back: [
@@ -173,6 +173,53 @@ const STYLES: Partial<Record<Look['hair'], Style>> = {
   },
 };
 
+const { short, swept, long, bob, quiff } = STYLES as Record<string, Style>;
+/** Parted in the middle, down to the ears. */
+const PARTED = long.front.slice(4);
+/** The rest, made out of those. */
+Object.assign(STYLES, {
+  messy: short,
+  pixie: swept,
+  undercut: quiff,
+  wavy: long,
+  spiky: {
+    ...short,
+    back: [
+      ...mirror([
+        [[8, 24, 26, 22, 32, 20, 40, 24], 11],
+        [[8, 20, 22, 10, 30, 8, 37, 8], 11],
+      ]),
+      [[8, 24, 26, 22, 32, 20, 40, 24], 11, { tone: -1 }],
+      [[8, 20, 22, 10, 30, 8, 37, 8], 11, { tone: -1 }],
+      [[4, 20, 12, 8, 16, 2, 21, -2], 11],
+      [[-4, 20, -10, 8, -10, 2, -12, -3], 11],
+    ],
+  },
+  curtains: { cap: CAP, front: [...short.front.slice(0, 2), ...PARTED] },
+  mullet: {
+    ...short,
+    back: [
+      [[-12, 30, -28, 50, -24, 70, -30, 88], 15, { tone: -1 }],
+      [[12, 30, 28, 50, 24, 70, 30, 88], 15, { tone: -1 }],
+    ],
+  },
+  spacebuns: { cap: CAP, front: bob.front.slice(4) },
+  bunches: {
+    cap: CAP,
+    back: [...mirror([[[18, 28, 46, 12, 46, 50, 37, 76], 14]], { shine: 0.4 }), [[18, 28, 46, 12, 46, 50, 37, 76], 14, { tone: -1 }]], // prettier-ignore
+    front: [...short.front.slice(0, 2), ...PARTED],
+  },
+  braids: {
+    cap: CAP,
+    back: [...mirror([[[18, 34, 34, 44, 36, 80, 34, 112], 9]], { tip: 4 }), [[18, 34, 34, 44, 36, 80, 34, 112], 9, { tip: 4, tone: -1 }]], // prettier-ignore
+    front: [...short.front.slice(0, 2), ...PARTED],
+  },
+  locs: {
+    ...long,
+    front: long.front.map(([curve, wide, more]): Tuft => [curve, wide * 0.72, { ...more, shine: undefined, tip: 3 }]), // prettier-ignore
+  },
+} satisfies Partial<Record<Design['hair'], Style>>);
+
 const CURLS: [x: number, y: number, r: number][] = [
   [26, 60, 6.4],
   [-26, 60, 6.4],
@@ -205,12 +252,12 @@ export class Hair {
   constructor(
     private readonly s: Sheet,
     private readonly fit: Fit,
-    private readonly look: Look,
+    private readonly hair: Design['hair'],
     private readonly ramp: Ramp,
     /** Under a hat, nothing sticks up. */
     private readonly covered: boolean,
   ) {
-    this.style = STYLES[look.hair];
+    this.style = STYLES[hair];
     if (covered)
       this.allowed = s.mask(this.at('M-25 33 Q-36 42 -42 74 V200 H42 V74 Q36 42 25 33Z'));
     else if (this.style?.combed) {
@@ -242,10 +289,13 @@ export class Hair {
     const { allowed } = this;
     if (!this.covered) this.allowed = undefined;
     this.style?.back?.forEach((t) => this.grow(t, this.fit.behind));
-    if (this.look.hair === 'ponytail' && !this.covered) {
+    if (this.hair === 'ponytail' && !this.covered) {
       this.s.form(this.round(2, 19, 17, 12), this.ramp, 10 * this.fit.across);
     }
-    if (this.look.hair === 'bun' && !this.covered) {
+    if (this.hair === 'spacebuns' && !this.covered) {
+      for (const x of [-21, 21]) this.s.form(this.round(x, 7, 10.5, 9), this.ramp, 8 * this.fit.across); // prettier-ignore
+    }
+    if (this.hair === 'bun' && !this.covered) {
       const { s, ramp } = this;
       s.form(this.round(1, 5.5, 12, 9), ramp, 8 * this.fit.across);
       this.grow([[-9, 8, -6, -3, 6, -2, 10, 5], 5, { shine: 0.4 }]);
@@ -256,10 +306,10 @@ export class Hair {
 
   /** The hair over the top of the face. */
   front(face: Mask, shadow: string): void {
-    const { s, ramp, look } = this;
+    const { s, ramp, hair } = this;
     const { across } = this.fit;
-    if (look.hair === 'bald') return;
-    if (look.hair === 'buzz') {
+    if (hair === 'bald') return;
+    if (hair === 'buzz' || hair === 'mohawk') {
       const cap = s.form(this.at('M-23.4 46 C-27.6 7 27.6 7 23.4 46 L21.8 44 L20.4 34 Q17 29 12 28.6 Q0 25.6 -12 28.6 Q-17 29 -20.4 34 L-21.8 44Z'), ramp, 13 * across); // prettier-ignore
       // Cropped close, so it's grain and not locks.
       for (let y = 12; y < 44; y += 2.6) {
@@ -268,11 +318,18 @@ export class Hair {
           s.tint(this.round(x + jog, y, 0.5, 0.7), ramp[0], 0.35, cap);
         }
       }
+      if (hair === 'mohawk' && !this.covered) {
+        this.grow([[3, 24, 14, 16, 12, 4, 15, -3], 12, { tone: -1 }]);
+        this.grow([[-3, 24, -14, 16, -12, 4, -15, -3], 12, { shine: 0.4 }]);
+        this.grow([[0, 6, 1, 14, -2, 24, 0, 36], 14, { shine: 0.4 }]);
+      }
       return;
     }
-    if (look.hair === 'curly') {
+    if (hair === 'curly' || hair === 'afro') {
+      const big = hair === 'afro' ? 1.22 : 1;
       s.tint(this.at('M-24 40 Q0 48 24 40 V20 H-24Z'), shadow, 0.34, face);
-      for (const [x, y, r] of CURLS) {
+      for (const [x0, y, r0] of CURLS) {
+        const [x, r] = [Math.abs(x0) > 20 ? x0 * big : x0, r0 * (Math.abs(x0) > 20 ? big : 1)];
         if (this.covered && y < 36) continue;
         s.form(this.round(x, y, r), ramp, r * 0.9 * across);
         // Each curl winds in on itself.
